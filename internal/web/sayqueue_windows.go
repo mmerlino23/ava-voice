@@ -4,7 +4,7 @@ package web
 
 import "golang.org/x/sys/windows"
 
-// sayQueueBusy reports whether say.ps1's named lock exists: a reply is
+// sayQueueBusy reports whether say.ps1's named lock (Global\MikeSayQueue) exists: a reply is
 // waiting for the mic or playing.
 func sayQueueBusy() bool {
 	name, err := windows.UTF16PtrFromString(`Global\MikeSayQueue`)

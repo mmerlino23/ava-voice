@@ -577,7 +577,6 @@ func (s *Server) routeTable() ([]route, error) {
 		route{"GET /api/agents", accessDevice, s.handleAgents},
 		route{"GET /api/agents/{pane_id}/screen", accessDevice, s.handleAgentScreen},
 		route{"POST /api/agents/{pane_id}/input", accessDevice, s.handleAgentInput},
-		route{"GET /api/speaking", accessDevice, s.handleSpeaking},
 		route{"GET /api/listen", accessDevice, s.handleListenGet},
 		route{"POST /api/listen", accessDevice, s.handleListenSet},
 		route{"GET /api/spaces", accessDevice, s.handleSpaces},

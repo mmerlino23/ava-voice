@@ -4,7 +4,7 @@
 // knownAgents() only says how to run one. No herdr imports.
 
 // Where docs say what a factory project needs (a GitHub repository with CI).
-export const NEEDS_URL = "https://github.com/mmerlino23/herdr-sheepdog/blob/windows/docs/factory.md#what-you-need";
+export const NEEDS_URL = "https://github.com/mmerlino23/ava-voice/blob/windows/docs/factory.md#what-you-need";
 export const NEEDS = "A factory project needs a GitHub repository with CI (tests that run on each pull request).";
 const FOLDER = {
   fresh: () => "This folder is new and empty: use it for the project unless I name another one.",

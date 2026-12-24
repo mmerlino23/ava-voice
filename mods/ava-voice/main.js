@@ -1410,7 +1410,7 @@ export default class AvaVoice extends View {
       if (status.paused && status.phase !== "down") bannerHeights.push(40);
       const voiceHeight = status.phase === "ok" && !factoryOnly
         ? controls.gone
-          ? (controls.addVoice ? 45 : 0) + (questionCards.length ? 43 : 0) // the line, and what the cards' estimate leaves out: as much as the buttons' 88 does
+          ? (questionCards.length ? 43 : 0) // the line, and what the cards' estimate leaves out: as much as the buttons' 88 does
           : (controls.action ? 130 : controls.useHere || controls.hint || controls.install || voice.notice ? 88 : 58)
         : 0;
       const interactiveOutbox = outbox.entries.filter((e) => e.phase === "failed" || e.phase === "queued").length;

@@ -1,3 +1,5 @@
+> **Ava Voice** by Merlino. Based on Sheepdog by kccarlos (MIT). The original MIT license and copyright notice are kept in [LICENSE](LICENSE).
+
 <p align="center">
   <img src="assets/brand/logo/sheepdog-logo-color.svg" alt="sheepdog logo" width="120" height="120">
 </p>

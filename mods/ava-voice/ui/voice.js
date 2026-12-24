@@ -29,23 +29,11 @@ const chip = (t, id, label, enabled) =>
     .when(!enabled, (el) => el.opacity(0.4))
     .child(label);
 
-const addVoiceLine = (t, on) =>
-  h_flex()
-    .w_full()
-    .px(12)
-    .py(8)
-    .gap(8)
-    .items_center()
-    .border_b(1)
-    .border_color(t.border)
-    .child(div().flex_1().min_w(0).text_size(11.5).text_color(t.muted).child("You can also talk to Ava Voice."))
-    .child(button(t, "voice-add", "Add a voice", (_e, cx) => on.addVoice(cx)));
-
 // `controls`: model/voice.js's voiceControls. `state`: the controller's
 // snapshot ({ ptt, notice }). `on`: { talk, mute, stop, pttDown, pttUp,
 // useHere, action, addVoice }, each (cx) => void.
 export function voiceBar(t, controls, state, on) {
-  if (controls.gone) return addVoiceLine(t, on);
+  if (controls.gone) return div(); // Ava Voice: no paid voice to add; the Listening switch above hears instead
   const press = (id, label, enabled, handler) => chip(t, id, label, enabled).on_mouse_down("left", stop).on_click(enabled ? (_e, cx) => handler(cx) : () => {});
   const hold = controls.ptt.enabled;
   return v_flex()
