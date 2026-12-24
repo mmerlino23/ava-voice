@@ -12,7 +12,7 @@ export const projectState = (pr) => pr?.state || (pr?.running ? 'running' : 'sto
 /** Something of it still runs: a finished project can have an agent at work. */
 export const stateWord = (pr) => (pr?.blocked ? "can't start" : projectState(pr));
 export const canStop = (pr) => projectState(pr) === 'running' || (projectState(pr) === 'finished' && Boolean(pr?.live));
-export const CK_CANT = "Can't run the start checks: sheepdog did not answer in time. Check that sheepdog is running, then check again.";
+export const CK_CANT = "Can't run the start checks: ava-voice did not answer in time. Check that ava-voice is running, then check again.";
 export const EMPTY_CARD_HTML = `<section class="card" aria-label="No project"><h2>no project yet</h2><p class="muted">A project is one folder with a git repository and one goal. The coordinator plans the tasks, workers build them, reviewers check them, and you are asked only for decisions.</p><div class="ask-opts"><button type="button" class="ask-opt pri" data-new-project="1">${PLUS_ICO}New project</button></div></section>`;
 
 export async function loadNewProject(get) {
@@ -105,7 +105,7 @@ export function renderNewProjectHTML(rows, ui = {}) {
   const suggs = suggestionsOf(ui.spaces, ui.projects), head = suggs.slice(0, SUGG_CAP), rest = suggs.slice(SUGG_CAP);
   const suggBtn = (s) => `<button type="button" data-sugg="${esc(s.path)}" data-sugg-git="${s.git ? '1' : '0'}" aria-label="${esc(`${s.path}, ${s.git ? 'git repository' : 'not a git repository'}`)}"><span class="mono">${esc(s.path)}</span> <span class="small muted">${s.git ? 'git repository' : 'not a git repository'}</span></button>`;
   const suggHTML = suggs.length
-    ? `<div class="np-sugg"><span class="small muted">folders sheepdog knows</span><div class="sugg">${head.map(suggBtn).join('')}</div>${rest.length ? `<details class="sugg-more"><summary>Show ${rest.length} more folder${rest.length === 1 ? '' : 's'}</summary><div class="sugg">${rest.map(suggBtn).join('')}</div></details>` : ''}</div>`
+    ? `<div class="np-sugg"><span class="small muted">folders ava-voice knows</span><div class="sugg">${head.map(suggBtn).join('')}</div>${rest.length ? `<details class="sugg-more"><summary>Show ${rest.length} more folder${rest.length === 1 ? '' : 's'}</summary><div class="sugg">${rest.map(suggBtn).join('')}</div></details>` : ''}</div>`
     : (ui.spacesError ? '<p class="small muted">No folders to suggest: herdr cannot be reached. Type the folder&#39;s full path.</p>' : '');
   const canStart = Array.isArray(ui.checks) && ui.checks.length > 0 && !ui.checks.some((r) => r.status === 'fail') && !ui.checking && !ui.notGit && !ui.editor && !Object.keys(ui.errors || {}).length;
   const startBtn = canStart || ui.starting
@@ -114,7 +114,7 @@ export function renderNewProjectHTML(rows, ui = {}) {
   const pairHTML = ui.pairState?.pending?.kind === 'start' ? pairBoxHTML(ui.pairState, 'pair-code-np') : '';
   const many = (ui.projects || []).length >= 2;
   return `<div class="np-wrap" data-np-form="1"><a class="back" href="#${many ? '' : esc(encodeURIComponent(ui.backProject || ''))}" data-np-back="1">‹ ${many ? 'all projects' : 'board'}</a><h1 class="np-h1">new project</h1>` +
-    `<section class="card" aria-label="new project"><div class="np-field"><label class="np-lbl" for="np-folder">folder</label><span id="np-folder-hint" class="small muted">A git repository with a GitHub remote, on the computer that runs sheepdog.</span>` +
+    `<section class="card" aria-label="new project"><div class="np-field"><label class="np-lbl" for="np-folder">folder</label><span id="np-folder-hint" class="small muted">A git repository with a GitHub remote, on the computer that runs ava-voice.</span>` +
     `<input id="np-folder" name="folder" class="set-in full mono${ui.notGit ? ' bad' : ''}" type="text" value="${esc(ui.folder || '')}" placeholder="/path/to/your/repo" aria-describedby="np-folder-hint${ui.notGit ? ' np-folder-err' : ''}">` +
     `${ui.notGit ? `<p id="np-folder-err" class="ask-err" role="alert">${ERR_ICO}<span>This folder is not a git repository. Pick another folder, or make it one.</span></p>` : ''}${suggHTML}</div>` +
     `<div class="np-field"><label class="np-lbl" for="np-goal">goal</label><span id="np-goal-hint" class="small muted">What you want built, in your own words. The coordinator turns it into tasks.</span>` +

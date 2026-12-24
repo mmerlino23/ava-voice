@@ -5,8 +5,8 @@ import { isMobile } from './aec.js';
 import { openQuestions } from './approvals.js';
 import { isAppleMobile } from './pairing.js';
 
-const KEY = 'sheepdog.notify';
-const FRONT = 'sheepdog.front';
+const KEY = 'ava-voice.notify';
+const FRONT = 'ava-voice.front';
 const OLD_MS = 5 * 60_000; // a finish this old is no news, on the computer's clock: the browser reads what it missed after a sleep
 const FACTORY = 'factory:'; // a project's questions have this in place of an agent's pane
 

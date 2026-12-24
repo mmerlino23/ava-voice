@@ -16,7 +16,7 @@ export const REASON_TOO_OLD = 'protocol_too_old';
  * "embedded".
  */
 export function clientReady() {
-  return { type: 'client-ready', protocol: PROTOCOL, client: { name: 'sheepdog-voice', version: 'embedded', platform: 'web' } };
+  return { type: 'client-ready', protocol: PROTOCOL, client: { name: 'ava-voice-voice', version: 'embedded', platform: 'web' } };
 }
 
 /**
@@ -48,7 +48,7 @@ export class Handshake {
       if (p < MIN_DAEMON_PROTOCOL) {
         this.state = 'daemon_old';
         this.protocol = p;
-        return { consumed: true, close: true, message: 'The Ava Voice on your computer is too old for this page. Run sheepdog update on that computer, then reload this page.' };
+        return { consumed: true, close: true, message: 'The Ava Voice on your computer is too old for this page. Run ava-voice update on that computer, then reload this page.' };
       }
       this.state = 'ready';
       this.protocol = Math.min(p, PROTOCOL);

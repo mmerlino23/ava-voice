@@ -104,7 +104,7 @@ const FIRST = { ask: 'assistants-go', link: 'assistants-open', on: 'assistants-c
 
 // row is how things stand, as the rows of the setup page: { line, bad, note, code }. a: the answer of GET /api/assistants.
 export function row(a) {
-  if (a.code) return { bad: '✗ The list cannot be read.', note: 'On the computer, run:', code: 'sheepdog doctor' };
+  if (a.code) return { bad: '✗ The list cannot be read.', note: 'On the computer, run:', code: 'ava-voice doctor' };
   const [c] = a.connections;
   const other = a.request && !a.request.ended;
   return {
@@ -155,7 +155,7 @@ export function mountAssistants(el, { fetch = globalThis.fetch, changed = () => 
       const r = await fetch('/api/assistants' + path, req);
       return { ...(await r.json()), status: r.status };
     } catch (_) {
-      return { status: 0, error: 'sheepdog did not answer' };
+      return { status: 0, error: 'ava-voice did not answer' };
     }
   }
 

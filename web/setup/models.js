@@ -32,7 +32,7 @@ export function modelsStatus(r) {
 
 // probeStatus is the inline result of the Test tool calling button.
 export function probeStatus(r) {
-  if (!r) return { kind: 'fail', text: 'sheepdog did not answer.' };
+  if (!r) return { kind: 'fail', text: 'ava-voice did not answer.' };
   if (r.ok) return { kind: 'ok', text: '✓ ' + r.detail };
   return { kind: 'fail', text: '✗ ' + (r.detail || 'The test failed.') + (r.fix ? ' — ' + r.fix : '') };
 }

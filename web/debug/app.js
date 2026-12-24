@@ -1,4 +1,4 @@
-// sheepdog /debug: a viewer of the event log plus the fake-injection
+// avaVoice /debug: a viewer of the event log plus the fake-injection
 // controls (plan §3.8, decision D10). Vanilla JS module, no build step.
 // Tabs: Swimlane (swimlane-view.js), Conversation (conversation-view.js),
 // Supervisor (supervisor-view.js over the orchestrator's transcript API), Events
@@ -914,7 +914,7 @@ function showTab(name) {
   if (name === 'swimlane') renderSwimlane(true);
   if (name === 'context') contextView.show(); else contextView.hide();
   if (name === 'events' && $('events-follow').checked) $('events').scrollTop = $('events').scrollHeight;
-  try { localStorage.setItem('sheepdog-debug-tab', name); } catch (_) { /* private mode */ }
+  try { localStorage.setItem('ava-voice-debug-tab', name); } catch (_) { /* private mode */ }
   const ts = selectedTime();
   if (ts) setTimeout(() => scrollTabTo(name, ts), 0);
 }
@@ -953,7 +953,7 @@ function pickTab() {
   const param = new URLSearchParams(location.search).get('tab');
   if (param) return showTab(param);
   let saved = null;
-  try { saved = localStorage.getItem('sheepdog-debug-tab'); } catch (_) { /* fine */ }
+  try { saved = localStorage.getItem('ava-voice-debug-tab'); } catch (_) { /* fine */ }
   return showTab(saved || 'swimlane');
 }
 
@@ -1019,7 +1019,7 @@ boot();
 // paste a voice-test run), inspect its items, or load an orchestrator transcript
 // (a JSONL url such as /testdata/brain/sample-run.jsonl in --dev mode,
 // JSONL text, or an array of messages) into the Supervisor tab.
-window.sheepdogDebug = {
+window.avaVoiceDebug = {
   conversation, swimlane, supervisor, context: contextView,
   addEvents: (list) => { for (const ev of list) { conversation.add(ev); swimlane.add(ev); onBrainEvent(ev); } scheduleConvRender(); scheduleSupervisorRender(); },
   clearEvents: () => { swimlane.clear(); renderSwimlane(true); },

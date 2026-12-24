@@ -1,4 +1,4 @@
-/* sheepdog brand tokens — single source of truth for web/setup, web/voice, web/debug.
+/* ava-voice brand tokens — single source of truth for web/setup, web/voice, web/debug.
    Light is the default; dark follows the system. Every page imports this file first
    and then uses ONLY these variables. No raw hex in page stylesheets. */
 
@@ -42,7 +42,7 @@
 
   /* shape */
   --radius-sm: 8px;  --radius: 14px;  --radius-lg: 22px;  --radius-pill: 999px;
-  --sticker-stroke: 3px;  /* the cream outline that makes anything read as "sheepdog" */
+  --sticker-stroke: 3px;  /* the cream outline that makes anything read as "ava-voice" */
 }
 
 @media (prefers-color-scheme: dark) {

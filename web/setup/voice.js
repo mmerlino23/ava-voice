@@ -42,7 +42,7 @@ export function pickReady(voice, ctx) {
 
 // modelsLine is the line under the pickers after a model list.
 export function modelsLine(r) {
-  if (!r) return { kind: 'fail', text: 'sheepdog did not answer, so only the configured model is offered.' };
+  if (!r) return { kind: 'fail', text: 'ava-voice did not answer, so only the configured model is offered.' };
   if (r.error) return { kind: 'fail', text: "Couldn't list the models (" + r.error + '), so only the configured model is offered.' };
   if (r.note) return { kind: 'muted', text: r.note };
   const n = (r.models || []).length;

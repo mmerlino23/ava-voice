@@ -73,12 +73,12 @@ export function phoneRow(p, devices) {
 }
 
 export function loginRow(svc) {
-  if (!svc.supported) return { line: 'Start it yourself', code: 'sheepdog start' };
-  return svc.installed ? { line: '✓ On', note: 'To undo:', code: 'sheepdog service uninstall' } : { line: 'Off', note: 'Also restarts it after a crash.' };
+  if (!svc.supported) return { line: 'Start it yourself', code: 'ava-voice start' };
+  return svc.installed ? { line: '✓ On', note: 'To undo:', code: 'ava-voice service uninstall' } : { line: 'Off', note: 'Also restarts it after a crash.' };
 }
 
 // checksRow is the Checks row and its list. r: /api/setup/checks, undefined
-// before the first answer, null when sheepdog did not answer. open: a check
+// before the first answer, null when avaVoice did not answer. open: a check
 // failed that the page does not already show above. The voice is not tried by
 // the checks: what the daemon says about its own connection counts.
 export function checksRow(r, s) {
@@ -87,7 +87,7 @@ export function checksRow(r, s) {
   const of = (status) => ((r && r.checks) || []).filter((c) => c.status === status);
   const voice = s.voice.problem && !s.voice.setup_needed && !alerts.some((a) => a.role === 'voice');
   const found = of('fail').filter((c) => !(voice && c.name === 'voice') && !alerts.some((a) => c.name.toLowerCase().includes(a.provider)));
-  if (!r || !r.checks) found.push({ name: 'Checks', detail: (r && r.error) || 'sheepdog did not answer', fix: 'run sheepdog start, then check again' });
+  if (!r || !r.checks) found.push({ name: 'Checks', detail: (r && r.error) || 'ava-voice did not answer', fix: 'run ava-voice start, then check again' });
   const fail = [...alerts.map((a) => ({ name: 'Models', detail: a.message, fix: a.fix })), ...(voice ? [{ name: 'Voice', detail: s.voice.problem }] : []), ...found];
   const warn = of('warn');
   const line = fail.length ? '✗ ' + fail.length + ' to fix' : warn.length ? '✓ Works, ' + many(warn.length, 'warning') : '✓ No problems found';

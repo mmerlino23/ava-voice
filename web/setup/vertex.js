@@ -52,7 +52,7 @@ export function validateBody(f, state) {
 
 // checkLine is the result line of a Vertex check: { kind, text }.
 export function checkLine(r) {
-  if (!r) return { kind: 'fail', text: '✗ sheepdog did not answer.' };
+  if (!r) return { kind: 'fail', text: '✗ ava-voice did not answer.' };
   if (r.status === 'fail') return { kind: 'fail', text: '✗ ' + r.detail + (r.fix ? ' — ' + r.fix : '') };
   if (r.status === 'warn') return { kind: 'ok', text: '! ' + r.detail + (r.fix ? ' — ' + r.fix : '') };
   return { kind: 'ok', text: '✓ ' + r.detail };

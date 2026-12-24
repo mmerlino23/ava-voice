@@ -56,19 +56,19 @@ export function deviceName(ua, touchPoints) {
   return os + ' · ' + browser;
 }
 
-// onThisComputer reports a page opened on the computer sheepdog runs on. Only
+// onThisComputer reports a page opened on the computer avaVoice runs on. Only
 // there does the typed short code work (pair.go) and /debug answer.
 export const onThisComputer = (href) => /^(localhost|127(\.\d+){3}|\[::1\])$/.test(new URL(href).hostname);
 
 // appLink is the link that hands the pairing to the Ava Voice app.
 export function appLink(hash) {
-  return 'sheepdog://pair#' + String(hash || '').replace(/^#/, '');
+  return 'ava-voice://pair#' + String(hash || '').replace(/^#/, '');
 }
 
 // signedText is what a device signs for a session; a browser signs an
 // empty pin line (it cannot be sure of the certificate it accepted).
 export function signedText(daemonId, deviceId, nonce, unix) {
-  return ['sheepdog-auth-v1', daemonId, '', deviceId, nonce, String(unix), 'session'].join('\n');
+  return ['ava-voice-auth-v1', daemonId, '', deviceId, nonce, String(unix), 'session'].join('\n');
 }
 
 export function b64url(bytes) {
@@ -80,8 +80,8 @@ export function b64url(bytes) {
 
 // Messages the page shows.
 export const MSG = {
-  used: 'This code was already used or has expired. Scan a new one: open the setup page on your computer, or run sheepdog pair.',
-  pair: 'Show the pairing code on your computer (its setup page, or sheepdog pair) and scan it with this device\'s camera.',
+  used: 'This code was already used or has expired. Scan a new one: open the setup page on your computer, or run ava-voice pair.',
+  pair: 'Show the pairing code on your computer (its setup page, or ava-voice pair) and scan it with this device\'s camera.',
   home: 'This app keeps its own pairing. Scan the pairing code with the camera, tap Copy the link for the Home Screen app, then come back and paste it here.',
   homeUsed: 'This link was already used or has expired. Scan a new code with the camera, tap Copy the link for the Home Screen app, then paste it here.',
   notLink: 'That is not a pairing link. Show a new code on your computer and copy its link.',
@@ -121,7 +121,7 @@ export async function pairHere(pairing, deps, gate, $) {
   const saved = await signIn(pairing.daemonId, deps).catch(() => ({ ok: false }));
   if (saved.reason === 'no_store') return gate(RESCAN.title, RESCAN.text); // a new key could not be kept, and the code would be spent
   if (saved.ok) {
-    const again = onThisComputer(location.href) ? 'sheepdog pair --browser here' : 'sheepdog pair';
+    const again = onThisComputer(location.href) ? 'ava-voice pair --browser here' : 'ava-voice pair';
     $('auth-start').classList.remove('hidden');
     $('auth-start').addEventListener('click', () => location.reload());
     return gate('Already paired', 'This browser is already paired with ' + (pairing.name || 'this computer') + '. To pair another one, run ' + again + ' on your computer and open the new link there.');
@@ -160,7 +160,7 @@ export async function signIn(daemonId, deps) {
 // renewSession refreshes computer.id from /api/hello and re-signs the session
 // cookie with IndexedDB's key. When no key is stored for this daemon (or the storage fails) and
 // /api/state answers 401 (a remote browser, or a rotated daemon id after
-// `sheepdog data clear --all`), it returns the pairing gate so the page stops
+// `avaVoice data clear --all`), it returns the pairing gate so the page stops
 // retrying; on loopback (/api/state 200) or while offline, gate is null.
 export async function renewSession(cachedDaemonId, deps) {
   const hello = await deps.fetch('/api/hello', { cache: 'no-store' })
@@ -213,7 +213,7 @@ export function keyStore(idb) {
     return Promise.race([work, new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(MSG.store)), STORE_MS); })]).finally(() => clearTimeout(timer));
   };
   const open = () => new Promise((resolve, reject) => {
-    const req = idb.open('sheepdog', 1);
+    const req = idb.open('ava-voice', 1);
     req.onupgradeneeded = () => req.result.createObjectStore('devices');
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);

@@ -27,7 +27,7 @@ export function nowGroups(app, questions = []) {
   for (const a of app.agents || []) {
     const group = groups[a.attention?.group] ? a.attention.group : 'done';
     if (asked.has(a.pane_id)) continue;
-    if (group !== 'needs_you' && projects.has(a.labels?.['sheepdog.project'])) continue;
+    if (group !== 'needs_you' && projects.has(a.labels?.['ava-voice.project'])) continue;
     groups[group].push(a);
   }
   const key = (a) => [a.attention?.pinned ? 0 : 1, a.attention?.group === 'done' && a.attention.unread ? 0 : 1, nameOf(a).toLowerCase()];

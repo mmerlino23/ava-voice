@@ -170,7 +170,7 @@ export class SupervisorView {
     const m = meterSegments(this.context);
     const box = document.createDocumentFragment();
     if (!m.known) {
-      box.appendChild(el('div', 'muted small', this.off ? `Orchestrator off (${this.off.reason}): no window to meter.` : (this.fixture ? 'A loaded transcript (sheepdogDebug.loadTranscript): no live window to meter; Refresh returns to the daemon\'s run.' : 'Waiting for /api/brain/context…')));
+      box.appendChild(el('div', 'muted small', this.off ? `Orchestrator off (${this.off.reason}): no window to meter.` : (this.fixture ? 'A loaded transcript (ava-voiceDebug.loadTranscript): no live window to meter; Refresh returns to the daemon\'s run.' : 'Waiting for /api/brain/context…')));
       this.meter.replaceChildren(box);
       return;
     }

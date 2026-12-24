@@ -2,7 +2,7 @@
 // page. The page gives it an element, its style and, if it must sign in again, its fetch.
 const $ = (id) => document.getElementById(id);
 const DOCS = 'https://github.com/kccarlos/herdr-sheepdog/blob/main/docs/commands.md#ask-from-claude-code';
-const REMOVE = 'claude mcp remove --scope user sheepdog';
+const REMOVE = 'claude mcp remove --scope user ava-voice';
 const box = (id, tag, text = '') => `<div class="copy"><${tag} id="cc-${id}">${text}</${tag}><button id="cc-copy-${id}" aria-describedby="cc-${id}">Copy</button></div><p id="cc-said-${id}" class="small muted" aria-live="polite"></p>`;
 const PAGE = `
 <details id="cc-box"><summary><b>Claude Code on <span id="cc-computer"></span></b></summary>
@@ -38,7 +38,7 @@ export function mountClaudeCode(el, { fetch = globalThis.fetch } = {}) {
     async load() {
       const [state, hello] = await Promise.all([get('/api/state'), get('/api/hello')]);
       if (!state.mcp_url) return false;
-      $('cc-add').textContent = 'claude mcp add --scope user --transport http sheepdog ' + state.mcp_url;
+      $('cc-add').textContent = 'claude mcp add --scope user --transport http ava-voice ' + state.mcp_url;
       $('cc-computer').textContent = $('cc-other').textContent = (hello.computer && hello.computer.name) || 'the computer Ava Voice runs on';
       return true;
     },

@@ -90,4 +90,4 @@ class PlaybackProcessor extends AudioWorkletProcessor {
   }
 }
 
-registerProcessor('sheepdog-playback', PlaybackProcessor);
+registerProcessor('ava-voice-playback', PlaybackProcessor);

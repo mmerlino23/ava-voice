@@ -82,4 +82,4 @@ class CaptureProcessor extends AudioWorkletProcessor {
   }
 }
 
-registerProcessor('sheepdog-capture', CaptureProcessor);
+registerProcessor('ava-voice-capture', CaptureProcessor);

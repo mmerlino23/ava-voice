@@ -1,4 +1,4 @@
-// The setup page (/setup): the page `sheepdog setup` opens. It talks
+// The setup page (/setup): the page `avaVoice setup` opens. It talks
 // only to /api/setup/*, /api/pair and /api/devices (loopback only), claude-code.js and assistants.js; keys are posted once
 // and never come back.
 import { datalistOptions, modelsStatus, probeStatus } from './models.js';
@@ -46,7 +46,7 @@ async function api(path, body) {
   if (body !== undefined) Object.assign(req, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   let r;
   try { r = await fetch('/api/setup/' + path, req); } catch (e) {
-    return { status: 'fail', detail: 'sheepdog did not answer', error: e.name === 'TimeoutError' ? 'sheepdog did not answer. Try again.' : AWAY };
+    return { status: 'fail', detail: 'ava-voice did not answer', error: e.name === 'TimeoutError' ? 'ava-voice did not answer. Try again.' : AWAY };
   }
   let data = {};
   try { data = await r.json(); } catch (_) { /* not JSON */ }
@@ -62,7 +62,7 @@ function setResult(el, status, text) {
   if (input && input !== el) input.setAttribute('aria-invalid', String(status === 'fail'));
 }
 
-const AWAY = 'sheepdog is not answering. Try again when it is back.';
+const AWAY = 'ava-voice is not answering. Try again when it is back.';
 const saveNote = () => { $('models-msg').textContent = state.voice.setup_needed ? '' : 'Restarts Ava Voice.'; };
 
 async function loadState() {
@@ -742,7 +742,7 @@ function liveValidate(input, result, kind, extra, onOk) {
     const mine = seq;
     const body = Object.assign({ kind, key }, extra ? extra() : {});
     timer = setTimeout(async () => {
-      const r = await api('validate', body).catch(() => ({ status: 'fail', detail: 'sheepdog did not answer' }));
+      const r = await api('validate', body).catch(() => ({ status: 'fail', detail: 'ava-voice did not answer' }));
       if (mine !== seq) return;
       setResult(result, r.status, keyLine(r, KEYS[kind] || presetById(state.presets, shownPreset).label));
       if (r.status !== 'fail' && onOk) onOk();
@@ -797,7 +797,7 @@ async function saveModels() {
   clearKeys();
   $('models-msg').textContent = voice === 'none' ? 'Saved. Restarting Ava Voice…' : 'Saved. Restarting Ava Voice with your keys…';
   const reloaded = await waitForReload(old, 20000);
-  if (!reloaded) { btn.disabled = saving = false; renderRows(); $('models-msg').textContent = 'Saved, but sheepdog did not come back yet. Run `sheepdog status` in a terminal.'; return; }
+  if (!reloaded) { btn.disabled = saving = false; renderRows(); $('models-msg').textContent = 'Saved, but ava-voice did not come back yet. Run `ava-voice status` in a terminal.'; return; }
   // The voice connects in the background: give it a few seconds.
   for (let i = 0; i < 16 && state.voice.status !== 'connected' && !state.voice.problem && !state.voice.no_voice; i++) {
     await new Promise((res) => setTimeout(res, 500));
@@ -856,7 +856,7 @@ async function saveService() {
   const old = state.boot;
   const r = await api('service', { install: true }).catch((e) => ({ error: String(e) }));
   if (r.handoff) await waitForReload(old, 30000);
-  loginFailed = r.error ? { line: 'Off', note: r.error } : { line: 'Off', note: 'The service did not install: see', code: 'sheepdog logs' };
+  loginFailed = r.error ? { line: 'Off', note: r.error } : { line: 'Off', note: 'The service did not install: see', code: 'ava-voice logs' };
   $('save-service').disabled = false;
   await loadState();
   if (state.service.installed) $('h-login').focus();

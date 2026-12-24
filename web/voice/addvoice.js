@@ -3,7 +3,7 @@
 
 import { esc } from '../static/markdown.js';
 
-const KEY = 'sheepdog.addVoice'; // '' → 'show' (a question was answered) → 'done'
+const KEY = 'ava-voice.addVoice'; // '' → 'show' (a question was answered) → 'done'
 
 export function createAddVoice(storage = globalThis.localStorage) {
   let step = '';

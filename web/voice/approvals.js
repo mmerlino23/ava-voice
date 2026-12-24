@@ -1,5 +1,5 @@
-// Open approval questions on /voice: mirrors mods/sheepdog/model/questions.js
-// and ApprovalFlow in SheepdogKit. Every tap goes through POST /api/pending/answer
+// Open approval questions on /voice: mirrors mods/avaVoice/model/questions.js
+// and ApprovalFlow in AvaVoiceKit. Every tap goes through POST /api/pending/answer
 // (the supervisor's AnswerTap rail) with an Idempotency-Key. Pure logic + safe
 // escaped HTML so node --test covers it without DOM globals.
 
@@ -56,7 +56,7 @@ export function newIdempotencyKey() {
 }
 
 /** Browser tab title with waiting-question count when > 0. */
-export function pageTitle(waitingCount, name = 'sheepdog voice') {
+export function pageTitle(waitingCount, name = 'ava-voice voice') {
   return waitingCount > 0 ? `(${waitingCount}) ${name}` : name;
 }
 

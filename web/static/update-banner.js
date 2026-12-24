@@ -1,6 +1,6 @@
 // The update banner shared by /setup and /voice: a small dismissible line under the header when
-// /api/state says a newer sheepdog exists or an upgrade is installed but not running yet
-// (dev/reference/update.md). Its Update button is POST /api/update (what `sheepdog update` does); the
+// /api/state says a newer avaVoice exists or an upgrade is installed but not running yet
+// (dev/reference/update.md). Its Update button is POST /api/update (what `avaVoice update` does); the
 // page reloads once the daemon runs the new version. A source checkout gets the command instead.
 // Never spoken; dismissing hides it for that version only.
 
@@ -12,11 +12,11 @@ export function bannerModel(u) {
   const to = u.restart_to || u.latest || 'the new version';
   if (u.state === 'installing') return { key: 'installing:' + to, text: `Installing Ava Voice ${to}… Ava Voice restarts when it is done.` };
   if (u.state === 'failed') return { key: 'failed:' + to, text: `The update to ${to} did not finish: ${u.error || 'no reason given'}. `, action: 'Try again' };
-  if (u.restart_pending) return { key: 'restart:' + (u.restart_to || ''), text: `sheepdog ${to} is installed. `, action: 'Restart now' };
+  if (u.restart_pending) return { key: 'restart:' + (u.restart_to || ''), text: `ava-voice ${to} is installed. `, action: 'Restart now' };
   if (!u.available || !u.latest) return null;
-  if (u.can_install) return { key: 'available:' + u.latest, text: `sheepdog ${u.latest} is available. `, action: 'Update' };
+  if (u.can_install) return { key: 'available:' + u.latest, text: `ava-voice ${u.latest} is available. `, action: 'Update' };
   // A source checkout: the command, or the docs.
-  return { key: 'available:' + u.latest, text: `sheepdog ${u.latest} is available. ${u.how ? 'To update, run ' : ''}`, code: u.how || null, link: u.how ? null : { href: UPDATE_DOC, label: 'How to update' } };
+  return { key: 'available:' + u.latest, text: `ava-voice ${u.latest} is available. ${u.how ? 'To update, run ' : ''}`, code: u.how || null, link: u.how ? null : { href: UPDATE_DOC, label: 'How to update' } };
 }
 
 /** The button: POST /api/update, then follow /api/state until the daemon runs a new version. */
@@ -42,10 +42,10 @@ export async function startUpdate(doc, current, { fetchFn = fetch, reload = () =
 }
 
 function dismissed(key, storage = typeof localStorage !== 'undefined' ? localStorage : null) {
-  try { return Boolean(storage && storage.getItem('sheepdog.update.dismissed') === key); } catch { return false; }
+  try { return Boolean(storage && storage.getItem('ava-voice.update.dismissed') === key); } catch { return false; }
 }
 function dismiss(key, storage = typeof localStorage !== 'undefined' ? localStorage : null) {
-  try { if (storage) storage.setItem('sheepdog.update.dismissed', key); } catch { /* private window: it just comes back */ }
+  try { if (storage) storage.setItem('ava-voice.update.dismissed', key); } catch { /* private window: it just comes back */ }
 }
 
 /** Builds the banner element for a model. */

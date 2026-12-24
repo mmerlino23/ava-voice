@@ -207,7 +207,7 @@ function render() {
   $('link-dot').className = 'dot ' + (down ? 'idle' : 'done');
   $('link-text').textContent = down ? 'not connected' : 'live';
   $('offline').hidden = !(down && data);
-  if (down && data) $('offline').textContent = `Can't reach sheepdog since ${clock(lastOK)}. Showing what it showed last; trying again.`;
+  if (down && data) $('offline').textContent = `Can't reach ava-voice since ${clock(lastOK)}. Showing what it showed last; trying again.`;
   const waiting = !data;
   $('loading').hidden = !waiting || (down && Date.now() - started > GIVE_UP_MS);
   $('unreachable').hidden = !waiting || $('loading').hidden === false;

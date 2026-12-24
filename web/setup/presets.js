@@ -85,7 +85,7 @@ export function autoFind(p, ctx) {
 // localLine is the running line of a local preset after a model list.
 export function localLine(p, r) {
   const name = (p && p.label) || 'The server';
-  if (!r) return { kind: 'fail', text: 'sheepdog did not answer.' };
+  if (!r) return { kind: 'fail', text: 'ava-voice did not answer.' };
   if (r.running === false) return { kind: 'fail', text: 'Not running: start ' + name + ', then press Check again.' };
   if (r.error) return { kind: 'fail', text: [r.error, r.fix].filter(Boolean).join(' ') };
   const n = (r.models || []).length;
@@ -113,7 +113,7 @@ export function pickGroups(models, toolInfo) {
 
 // geminiStatus is the line under the Gemini model input.
 export function geminiStatus(r) {
-  if (!r) return { kind: 'fail', text: 'sheepdog did not answer. You can still type the model name.' };
+  if (!r) return { kind: 'fail', text: 'ava-voice did not answer. You can still type the model name.' };
   if (r.error) return { kind: 'fail', text: [r.error, r.fix].filter(Boolean).join(' — ') };
   const n = (r.models || []).length;
   return { kind: 'ok', text: n + (n === 1 ? ' model' : ' models') + ' this key can use. The default is ' + r.default + '.' };
@@ -122,7 +122,7 @@ export function geminiStatus(r) {
 // anthropicModelsLine is the line under the Anthropic model input after
 // a model list: the error with its fix, or the count and the suggestion.
 export function anthropicModelsLine(r) {
-  if (!r) return { kind: 'fail', text: 'sheepdog did not answer. You can still type the model name.' };
+  if (!r) return { kind: 'fail', text: 'ava-voice did not answer. You can still type the model name.' };
   if (r.error) return { kind: 'fail', text: [r.error, r.fix].filter(Boolean).join(' — ') };
   const n = (r.models || []).length;
   const text = n + (n === 1 ? ' model' : ' models') + ' this key can use.';

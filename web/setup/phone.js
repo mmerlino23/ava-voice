@@ -3,9 +3,9 @@
 // phoneSaved is the message after phone access was saved on or off: '' once
 // the daemon is back (back) and its /api/setup/state phone says so.
 export function phoneSaved(enable, back, phone) {
-  if (!back) return 'Saved, but sheepdog has not come back yet. Check: sheepdog status';
+  if (!back) return 'Saved, but ava-voice has not come back yet. Check: ava-voice status';
   if (!!(phone && phone.enabled) === enable) return '';
-  return 'Phone access is still ' + (enable ? 'off' : 'on') + ': your choice was saved, but a SHEEPDOG_WEB_BIND set where sheepdog is started wins over it. Remove it there (your shell or a service file), then run: sheepdog restart';
+  return 'Phone access is still ' + (enable ? 'off' : 'on') + ': your choice was saved, but a AVA_VOICE_WEB_BIND set where ava-voice is started wins over it. Remove it there (your shell or a service file), then run: ava-voice restart';
 }
 
 // shellSwitch is the "Shell from your phone" switch's view of

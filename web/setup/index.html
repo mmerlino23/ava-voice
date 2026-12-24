@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Set up sheepdog</title>
+<title>Set up ava-voice</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <link rel="stylesheet" href="/static/tokens.css">
@@ -19,7 +19,7 @@
 </header>
 
 <main id="main">
-  <p id="offline" class="error hidden" role="alert">sheepdog is not answering. If it is restarting, this page reconnects by itself; otherwise run <code>sheepdog setup</code> again.</p>
+  <p id="offline" class="error hidden" role="alert">ava-voice is not answering. If it is restarting, this page reconnects by itself; otherwise run <code>ava-voice setup</code> again.</p>
 
   <button id="back" class="link hidden"><span aria-hidden="true">‹</span> All settings</button>
   <h2 id="title" tabindex="-1" aria-live="polite">Set up Ava Voice</h2>
@@ -59,7 +59,7 @@
           <a id="openai-get" class="small" href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">Get a paid key</a><button type="button" id="openai-replace" class="link small hidden" aria-label="Replace the OpenAI key">Replace</button>
           <input id="openai-key" type="password" autocomplete="off" spellcheck="false" placeholder="paste your key" aria-describedby="openai-result">
           <p id="openai-result" class="result" aria-live="polite"></p>
-          <p class="muted small">GPT-Live is billed per minute while a session is open. sheepdog opens it only for speech or a notice and closes it after 45 s of quiet.</p>
+          <p class="muted small">GPT-Live is billed per minute while a session is open. ava-voice opens it only for speech or a notice and closes it after 45 s of quiet.</p>
         </div>
       <p id="vertex-voice-wait" class="muted small hidden">Fill in the Google Cloud block below. Once it checks out, you can pick the model and the voice here.</p>
 
@@ -184,7 +184,7 @@
 
     <p class="summary" id="summary"></p>
 
-    <p class="muted small">Keys are saved only in <code id="env-file">~/.config/sheepdog/.env</code> (readable by you alone) and never shown again.</p>
+    <p class="muted small">Keys are saved only in <code id="env-file">~/.config/ava-voice/.env</code> (readable by you alone) and never shown again.</p>
     </div>
     <p id="data-use" class="muted small"></p>
     <div class="row" id="save-row">
@@ -282,7 +282,6 @@
   </section>
   </div>
 </main>
-<footer class="credit">Ava Voice by Merlino · Based on <a href="https://github.com/kccarlos/herdr-sheepdog" target="_blank" rel="noopener">Sheepdog by kccarlos</a> (MIT)</footer>
 <script type="module" src="/setup/setup.js"></script>
 <script type="module" src="/static/update-banner.js"></script>
 </body>

@@ -1,4 +1,4 @@
-// sheepdog /voice: the browser side of the audio pipe (plan §3.8, decisions
+// avaVoice /voice: the browser side of the audio pipe (plan §3.8, decisions
 // D2 and D11). Microphone → capture worklet (16 kHz PCM16 frames) → /ws;
 // /ws (24 kHz PCM16) → playback worklet (ring buffer) → speaker. No model
 // logic lives here: the page only moves audio and a few control messages
@@ -162,7 +162,7 @@ async function makeAudio() {
   await ctx.audioWorklet.addModule('/voice/audio-capture.worklet.js');
   await ctx.audioWorklet.addModule('/voice/audio-playback.worklet.js');
 
-  const playback = new AudioWorkletNode(ctx, 'sheepdog-playback', {
+  const playback = new AudioWorkletNode(ctx, 'ava-voice-playback', {
     numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [1],
   });
   playback.port.onmessage = (e) => onPlaybackMessage(e.data);
@@ -171,7 +171,7 @@ async function makeAudio() {
   state.playbackPolicySent = false;
   if (state.playbackProvider) setPlaybackPolicy(state.playbackProvider);
 
-  const capture = new AudioWorkletNode(ctx, 'sheepdog-capture', {
+  const capture = new AudioWorkletNode(ctx, 'ava-voice-capture', {
     numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1],
     processorOptions: { muted: state.muted, gate: state.gate.opts },
   });
@@ -1164,7 +1164,7 @@ function lockOutToAuthGate(gate) {
 
 let signInPromise = null;
 
-// reSignIn renews an expired or post-restart sheepdog_session cookie using the
+// reSignIn renews an expired or post-restart avaVoice_session cookie using the
 // paired key in IndexedDB, deduplicating concurrent 401 callers.
 function reSignIn() {
   if (signInPromise) return signInPromise;
@@ -1283,7 +1283,7 @@ function renderReloadBanner() {
     banner.classList.add('hidden');
     return;
   }
-  $('reload-text').textContent = `sheepdog restarted onto ${pending}; this page will reload when ${DEV ? 'you disconnect' : 'the call ends'}.`;
+  $('reload-text').textContent = `ava-voice restarted onto ${pending}; this page will reload when ${DEV ? 'you disconnect' : 'the call ends'}.`;
   banner.classList.remove('hidden');
 }
 
@@ -1461,12 +1461,12 @@ function letGo() {
 // daemon answers a mute like the end of a sentence (ws-contract.md).
 function wireHold() {
   const show = () => $('btn-hold').setAttribute('aria-pressed', String(state.hold));
-  try { state.hold = localStorage.getItem('sheepdog.hold') === '1'; } catch (_) { /* no storage: off */ }
+  try { state.hold = localStorage.getItem('ava-voice.hold') === '1'; } catch (_) { /* no storage: off */ }
   show();
   $('btn-hold').addEventListener('click', () => {
     state.hold = !state.hold;
     state.holdBy = '';
-    try { localStorage.setItem('sheepdog.hold', state.hold ? '1' : ''); } catch (_) { /* for this visit only */ }
+    try { localStorage.setItem('ava-voice.hold', state.hold ? '1' : ''); } catch (_) { /* for this visit only */ }
     setMuted(state.hold);
     show();
     render();
@@ -1506,7 +1506,7 @@ function wireHold() {
   document.addEventListener('visibilitychange', () => { if (document.hidden) letGo(); });
 }
 
-// wireMark is "Mark this moment": it saves the last 30 s for `sheepdog feedback`.
+// wireMark is "Mark this moment": it saves the last 30 s for `avaVoice feedback`.
 function wireMark() {
   const dialog = $('mark-dialog');
   let at = '';
@@ -1714,7 +1714,7 @@ async function init() {
 
   // Debug handle (console only): inspect state, inject 24 kHz PCM16 into
   // the playback path without a model, or flush it.
-  window.sheepdogVoice = { state, injectAudio: onAudio, flush: () => localFlush('stop') };
+  window.avaVoiceVoice = { state, injectAudio: onAudio, flush: () => localFlush('stop') };
 }
 
 init();

@@ -7,7 +7,7 @@
 
 export const TYPING_SETTLE_MS = 3000;
 export const DRAFT_TTL_MS = 60_000;
-export const RELOAD_STORAGE_KEY = 'sheepdog.voice.reload';
+export const RELOAD_STORAGE_KEY = 'ava-voice.voice.reload';
 
 export function mayReload({ userDisconnected, approvalsBusy, sinceTypedMs, dialogOpen }) {
   return Boolean(

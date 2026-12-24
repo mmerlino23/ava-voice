@@ -4,7 +4,7 @@
 
 const RETRY_MS = [500, 1000, 2000, 5000, 10000]; // after a lost connection, until one works
 const SMALL = 11, LARGE = 13; // px: a phone has the small ones, as in the app; at the computer's size they shrink to show the whole width, no further
-const OWN = 'sheepdog.terminal-computer-size';
+const OWN = 'ava-voice.terminal-computer-size';
 const PASTE = 60000; // bytes in one message; the daemon takes 64 KB
 
 /** The keys a phone's keyboard lacks: name, label, bytes (or the letter of an arrow), spoken name. */
