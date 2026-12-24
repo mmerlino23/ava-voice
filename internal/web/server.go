@@ -307,6 +307,8 @@ type Server struct {
 	deps         Deps
 	// voiceModels caches the live voice model lists (voicemodels.go).
 	voiceModels voiceModelCache
+	// listen is the built-in hearing (listen.go).
+	listen *listener
 	log         logging.Logger
 	mux         *http.ServeMux
 	hub         *hub
@@ -416,6 +418,7 @@ func New(deps Deps) (*Server, error) {
 		deps.TLS = id
 	}
 	s := &Server{deps: deps, log: deps.Logger, mux: http.NewServeMux(), closing: make(chan struct{}), audio: feedback.NewAudioLog(), limits: newRateLimiter()}
+	s.listen = &listener{s: s}
 	s.hub = newHub(s)
 	s.idem = newIdemStore(deps.Now)
 	if ch, ok := s.cardHost(); ok {
@@ -575,6 +578,8 @@ func (s *Server) routeTable() ([]route, error) {
 		route{"GET /api/agents/{pane_id}/screen", accessDevice, s.handleAgentScreen},
 		route{"POST /api/agents/{pane_id}/input", accessDevice, s.handleAgentInput},
 		route{"GET /api/speaking", accessDevice, s.handleSpeaking},
+		route{"GET /api/listen", accessDevice, s.handleListenGet},
+		route{"POST /api/listen", accessDevice, s.handleListenSet},
 		route{"GET /api/spaces", accessDevice, s.handleSpaces},
 		route{"GET /api/folders", accessDevice, s.handleFolders},
 		route{"POST /api/folders", accessDevice, s.handleFolderCreate},

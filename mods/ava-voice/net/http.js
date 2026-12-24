@@ -55,7 +55,11 @@ export function createHttp({ fetch, base }) {
   // Phone access on or off (the setup page's step): { ok, restarting }.
   const setPhone = (enable) => postJson("/api/setup/phone", { enable });
 
+  // The built-in hearing (internal/web/listen.go): { on, heard, sent_to, problem, … }.
+  const listen = (body) => (body ? postJson("/api/listen", body) : requestJson("/api/listen"));
+
   return {
+    listen,
     // The daemon's state. Anything without a `voice` is not avaVoice.
     async state() {
       const state = await requestJson("/api/state");

@@ -56,6 +56,9 @@ import { resetOverlay } from "./ui/reset.js";
 import { settingsOverlay } from "./ui/settings.js";
 import { historyWindow } from "./ui/task.js";
 import { railView } from "./ui/rail.js";
+import { listenBar } from "./ui/listen.js";
+import { div } from "gpui-kit";
+import { v_flex } from "gpui-base";
 
 
 // A new empty folder for a project under the home folder: the first
@@ -242,6 +245,41 @@ export default class AvaVoice extends View {
         clock: { now: () => Date.now(), sleep: (ms) => cx.sleep(ms) },
       });
       await this.live.run();
+    });
+    this.initListen(cx);
+  }
+
+  // The listening switch: every second, tell the daemon which terminal
+  // herdr-app has focused (where a sentence with no name goes) and read back
+  // what it heard.
+  initListen(cx) {
+    this.listenState = null;
+    cx.spawn(async (cx) => {
+      for (;;) {
+        let st = null;
+        try {
+          st = await this.http.listen({ focus: focused()?.terminal ?? "" });
+        } catch {
+          st = null;
+        }
+        if (JSON.stringify(st) !== JSON.stringify(this.listenState)) {
+          this.listenState = st;
+          cx.notify();
+        }
+        await cx.sleep(1000);
+      }
+    });
+  }
+
+  toggleListen(cx) {
+    const on = !this.listenState?.on;
+    later(cx, async (cx) => {
+      try {
+        this.listenState = await this.http.listen({ on, focus: focused()?.terminal ?? "" });
+      } catch (e) {
+        this.listenState = { on: false, problem: e.message || "Ava Voice did not answer." };
+      }
+      cx.notify();
     });
   }
 
@@ -1397,7 +1435,7 @@ export default class AvaVoice extends View {
         this.panelFocus?.focus();
         cx.notify();
       };
-      return panelView(t, {
+      const panel = panelView(t, {
         status,
         entries: status.phase === "down" ? [] : derived.entries,
         paging: { synced: snapshot.history.synced, canLoadOlder: canLoadOlder(snapshot.history), atMemoryLimit: atMemoryLimit(snapshot.history), loadingOlder: snapshot.loadingOlder },
@@ -1453,6 +1491,10 @@ export default class AvaVoice extends View {
       })
         .on_size_change(onSize)
         .when(Boolean(this.panelFocus), (el) => el.track_focus(this.panelFocus).on_key_down((event, cx) => this.onKey(event, cx)));
+      return v_flex()
+        .size_full()
+        .child(listenBar(t, this.listenState, (cx) => this.toggleListen(cx)))
+        .child(div().flex_1().min_h(0).child(panel));
     }
     if (this.welcome) this.welcome.want = null; // the rail shows no card
     return railView(t, status, { onOpen: () => this.openPanel() }).on_size_change(onSize);
