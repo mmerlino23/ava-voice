@@ -32,10 +32,10 @@ import (
 const rate = 24000
 
 var (
-	geminiVoice = map[string]string{"sheepdog": "Kore", "you": "Puck"}
-	sayVoice    = map[string]string{"sheepdog": "Samantha", "you": "Daniel"}
+	geminiVoice = map[string]string{"ava-voice": "Kore", "you": "Puck"}
+	sayVoice    = map[string]string{"ava-voice": "Samantha", "you": "Daniel"}
 	style       = map[string]string{
-		"sheepdog": "Say briskly and clearly, in a friendly voice, like an assistant giving a quick update in someone's earbuds, with no pauses between phrases",
+		"ava-voice": "Say briskly and clearly, in a friendly voice, like an assistant giving a quick update in someone's earbuds, with no pauses between phrases",
 		"you":      "Say casually, like someone asking a colleague a quick question while walking",
 	}
 )

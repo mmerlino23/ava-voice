@@ -33,7 +33,7 @@ var factoryDoctorRunner = func(ctx context.Context, o factory.DoctorOptions) []o
 }
 
 func printFactoryUsage(w io.Writer) {
-	fprintln(w, "usage: sheepdog factory <start|stop|status|log|settings|plan|task|recap|report|ask|answer|doctor> [flags] [folder]")
+	fprintln(w, "usage: ava-voice factory <start|stop|status|log|settings|plan|task|recap|report|ask|answer|doctor> [flags] [folder]")
 	fprintln(w, "  start <folder> --goal \"<sentence>\" [--max-running N] [--set NAME=VALUE ...]   start the factory coordinator for a repo; before its first plan it waits for your start (a goal ending in \"Start now.\" skips that); --set chooses models.<role> or max_running at its first start only")
 	fprintln(w, "  stop [<folder>]                      stop a started factory project and its runs")
 	fprintln(w, "  status [<folder>]                    one line per task: id, title, stage, last logged rule, age and why")
@@ -62,7 +62,7 @@ func printFactoryUsage(w io.Writer) {
 	fprintln(w, "           inside herdr-core, gh login, CI state and run read, matching origin")
 	fprintln(w, "           fetch and push URLs, and")
 	fprintln(w, "           codexbar. Exit 1 on FAIL.")
-	fprintln(w, "Agent? Run: sheepdog factory --skill")
+	fprintln(w, "Agent? Run: ava-voice factory --skill")
 	fprintln(w, "flags: --goal TEXT, --max-running N, --set NAME=VALUE, --proof OUTCOME=CMD, --artifact OUTCOME=PATH, --touched TEXT, --skipped TEXT, --reject WHY, --nothing-to-change, --code CODE, --head SHA, --self-check-misses N, --deletable TEXT, --class TEXT, --not-run TEXT, --cause CAUSE, --worker-change TEXT, --worker-change-kind KIND, --coordinator-change TEXT, --coordinator-change-kind KIND, --findings PATH, --why TEXT, --child JSON, --kind KIND, --task ID, --option TEXT, --recommend TEXT, --folder PATH, --config PATH, --hc-socket PATH, --no-canary, --json (factory doctor)")
 }
 
@@ -102,7 +102,7 @@ func runFactory(ctx context.Context, args []string, stdout, stderr io.Writer) in
 		printFactoryUsage(stdout)
 		return 0
 	default:
-		fprintf(stderr, "sheepdog factory: unknown subcommand %q\n\n", args[0])
+		fprintf(stderr, "ava-voice factory: unknown subcommand %q\n\n", args[0])
 		printFactoryUsage(stderr)
 		return 2
 	}
@@ -137,7 +137,7 @@ func runFactoryCmd(ctx context.Context, sub string, args []string, stdout, stder
 		return 2
 	}
 	if maxSet && (*maxRunning < flow.MaxRunningMin || *maxRunning > flow.MaxRunningMax) {
-		fprintf(stderr, "sheepdog factory start: max_running %d: allowed %d–%d\n", *maxRunning, flow.MaxRunningMin, flow.MaxRunningMax)
+		fprintf(stderr, "ava-voice factory start: max_running %d: allowed %d–%d\n", *maxRunning, flow.MaxRunningMin, flow.MaxRunningMax)
 		return 1
 	}
 	folder := ""
@@ -159,7 +159,7 @@ func runFactoryCmd(ctx context.Context, sub string, args []string, stdout, stder
 		err = postJSONInto(ctx, daemon.LocalURL(cfg.Web.Bind, cfg.Web.Port), "/api/factory/"+sub, body, &reply, timeout)
 	}
 	if err != nil {
-		fprintf(stderr, "sheepdog factory %s: %v\n", sub, err)
+		fprintf(stderr, "ava-voice factory %s: %v\n", sub, err)
 		return 1
 	}
 	if sub == "start" {
@@ -208,7 +208,7 @@ func runFactoryStatus(ctx context.Context, args []string, stdout, stderr io.Writ
 		}
 	}
 	if err != nil {
-		fprintf(stderr, "sheepdog factory status: %v\n", err)
+		fprintf(stderr, "ava-voice factory status: %v\n", err)
 		return 1
 	}
 	if len(tasks) == 0 {
@@ -244,7 +244,7 @@ func runFactoryLog(ctx context.Context, args []string, stdout, stderr io.Writer)
 		lines, summary, err = factory.ProjectLog(ctx, factory.Paths{DataDir: cfg.DataDir}, folder, *n)
 	}
 	if err != nil {
-		fprintf(stderr, "sheepdog factory log: %v\n", err)
+		fprintf(stderr, "ava-voice factory log: %v\n", err)
 		return 1
 	}
 	for _, l := range lines {
@@ -280,7 +280,7 @@ func runFactorySettings(ctx context.Context, args []string, stdout, stderr io.Wr
 		}
 	}
 	if err != nil {
-		fprintf(stderr, "sheepdog factory settings: %v\n", err)
+		fprintf(stderr, "ava-voice factory settings: %v\n", err)
 		return 1
 	}
 	for _, r := range resp.Rows {
@@ -304,7 +304,7 @@ func runFactorySettingsPropose(ctx context.Context, args []string, stdout, stder
 		return exit
 	}
 	if strings.TrimSpace(why) == "" {
-		fprintln(stderr, `sheepdog factory settings propose: --why "<why>" is missing: say why the setting should change`)
+		fprintln(stderr, `ava-voice factory settings propose: --why "<why>" is missing: say why the setting should change`)
 		return 2
 	}
 	// A run's token names the project; another terminal has none.
@@ -321,7 +321,7 @@ func runFactorySettingsPropose(ctx context.Context, args []string, stdout, stder
 		err = postJSONTimeout(ctx, base, "/api/factory/setting", body, 2*time.Minute)
 	}
 	if err != nil {
-		fprintf(stderr, "sheepdog factory settings propose: %v\n", err)
+		fprintf(stderr, "ava-voice factory settings propose: %v\n", err)
 		return 1
 	}
 	fprintf(stdout, "proposed %s %s: the owner decides on its card\n", name, cmp.Or(value, "(default)"))
@@ -339,7 +339,7 @@ func factoryProjectID(ctx context.Context, target string) (string, error) {
 	_, id, err := factoryGit().RepoProject(gctx, cmp.Or(target, "."), false)
 	var gitErr *world.GitError
 	if errors.As(err, &gitErr) && gitErr.RPC != nil {
-		err = errors.New("could not find this folder's project, because herdr-core does not answer; start it with: hc server start (or list a project's settings with: sheepdog factory settings <project id>)")
+		err = errors.New("could not find this folder's project, because herdr-core does not answer; start it with: hc server start (or list a project's settings with: ava-voice factory settings <project id>)")
 	} else if err == nil && id == "" {
 		err = errors.New("this folder has no factory project; run it in the project's folder")
 	}
@@ -347,12 +347,12 @@ func factoryProjectID(ctx context.Context, target string) (string, error) {
 }
 
 func factoryGit() *world.Git {
-	socket := cmp.Or(os.Getenv("HC_SOCKET"), os.Getenv("SHEEPDOG_HC_SOCKET"), (config.Herdr{}).HCSocketPath())
+	socket := cmp.Or(os.Getenv("HC_SOCKET"), os.Getenv("AVA_VOICE_HC_SOCKET"), (config.Herdr{}).HCSocketPath())
 	return world.NewGit(hc.NewClient(socket), nil, nil)
 }
 
 // runTokenEnv names the run's token the engine puts in each run's environment.
-const runTokenEnv = "SHEEPDOG_RUN_TOKEN"
+const runTokenEnv = "AVA_VOICE_RUN_TOKEN"
 
 // runFactoryPlan sends `plan apply|amend <file>` or `plan reject <task> --why` with the run's token.
 func runFactoryPlan(ctx context.Context, args []string, stdout, stderr io.Writer) int {
@@ -377,7 +377,7 @@ func runFactoryPlan(ctx context.Context, args []string, stdout, stderr io.Writer
 		err = errors.New(args[1] + " is not valid JSON")
 	}
 	if err != nil {
-		fprintf(stderr, "sheepdog factory plan %s: %v\n", args[0], err)
+		fprintf(stderr, "ava-voice factory plan %s: %v\n", args[0], err)
 		return 1
 	}
 	return sendFactoryReport(ctx, "factory plan "+args[0], "plan "+args[0], json.RawMessage(raw), "plan "+map[string]string{"apply": "applied", "amend": "amended"}[args[0]], stdout, stderr)
@@ -508,11 +508,11 @@ func runFactoryReport(ctx context.Context, args []string, stdout, stderr io.Writ
 	}
 	if len(proofs) > 0 {
 		if touchedArg == nil || strings.TrimSpace(*touchedArg) == "" {
-			fprintln(stderr, `sheepdog factory report ready: A ready report with proofs must list what the change touched (--touched "<places>").`)
+			fprintln(stderr, `ava-voice factory report ready: A ready report with proofs must list what the change touched (--touched "<places>").`)
 			return 1
 		}
 		if skippedArg == nil {
-			fprintln(stderr, `sheepdog factory report ready: A ready report with proofs must state what was skipped or not checked (--skipped "<what was left out>", or --skipped "" when nothing was skipped).`)
+			fprintln(stderr, `ava-voice factory report ready: A ready report with proofs must state what was skipped or not checked (--skipped "<what was left out>", or --skipped "" when nothing was skipped).`)
 			return 1
 		}
 	}
@@ -546,7 +546,7 @@ func runFactoryReport(ctx context.Context, args []string, stdout, stderr io.Writ
 		}
 		return sendFactoryReport(ctx, "factory report ready", "ready", body, msg, stdout, stderr)
 	}
-	fprintf(stderr, "sheepdog factory report ready: %v\n", err)
+	fprintf(stderr, "ava-voice factory report ready: %v\n", err)
 	return 1
 }
 
@@ -563,7 +563,7 @@ func runProofs(ctx context.Context, git *world.Git, head string, proofs []flow.P
 	if err != nil {
 		return err
 	}
-	proofDir := filepath.Join(gitDir, "sheepdog-proofs")
+	proofDir := filepath.Join(gitDir, "ava-voice-proofs")
 	for i := range proofs {
 		p := &proofs[i]
 		if p.Artifact != "" {
@@ -623,17 +623,17 @@ func readFindingsFlag(cmd, path string, stderr io.Writer) (string, int) {
 	}
 	f, err := os.Open(fp)
 	if err != nil {
-		fprintf(stderr, "sheepdog %s: %v\n", cmd, err)
+		fprintf(stderr, "ava-voice %s: %v\n", cmd, err)
 		return "", 1
 	}
 	raw, rerr := io.ReadAll(io.LimitReader(f, int64(proofOutputLimit)+1))
 	cerr := f.Close()
 	if err := cmp.Or(rerr, cerr); err != nil {
-		fprintf(stderr, "sheepdog %s: %v\n", cmd, err)
+		fprintf(stderr, "ava-voice %s: %v\n", cmd, err)
 		return "", 1
 	}
 	if len(raw) > proofOutputLimit {
-		fprintf(stderr, "sheepdog %s: findings file %s is over %d bytes\n", cmd, fp, proofOutputLimit)
+		fprintf(stderr, "ava-voice %s: findings file %s is over %d bytes\n", cmd, fp, proofOutputLimit)
 		return "", 1
 	}
 	return string(raw), 0
@@ -778,7 +778,7 @@ func runFactoryReportPlanReview(ctx context.Context, args []string, stdout, stde
 func sendFactoryReport(ctx context.Context, cmd, verb string, body any, okMsg string, stdout, stderr io.Writer) int {
 	raw, _ := json.Marshal(body)
 	if err := postFactoryReport(ctx, verb, raw); err != nil {
-		fprintf(stderr, "sheepdog %s: %v\n", cmd, err)
+		fprintf(stderr, "ava-voice %s: %v\n", cmd, err)
 		return 1
 	}
 	fprintln(stdout, okMsg)
@@ -827,7 +827,7 @@ func runFactoryAnswer(ctx context.Context, args []string, stdout, stderr io.Writ
 // factoryURL is the running daemon's address.
 func factoryURL() (string, error) {
 	// In a run's terminal the engine set SHEEPDOG_WEB_PORT: no config file needed.
-	if port, err := strconv.Atoi(os.Getenv("SHEEPDOG_WEB_PORT")); err == nil && port > 0 {
+	if port, err := strconv.Atoi(os.Getenv("AVA_VOICE_WEB_PORT")); err == nil && port > 0 {
 		return daemon.LocalURL("", port), nil
 	}
 	cfg, err := config.Load("")
@@ -859,7 +859,7 @@ func runFactoryDoctor(ctx context.Context, args []string, stdout, stderr io.Writ
 		return 2
 	}
 	if fs.NArg() > 1 || (fs.NArg() == 1 && *folderFlag != "") {
-		fprintln(stderr, "sheepdog factory doctor: pass either --folder PATH or one [folder] argument, not both")
+		fprintln(stderr, "ava-voice factory doctor: pass either --folder PATH or one [folder] argument, not both")
 		printFactoryUsage(stderr)
 		return 2
 	}

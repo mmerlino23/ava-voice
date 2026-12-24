@@ -30,7 +30,7 @@ func TestCoordinatorAliasStaysUniqueBesideSameNamedAgent(t *testing.T) {
 	}
 	coords := map[string]string{"hc:coord-1": "proj-1a2b3c4d", "hc:coord-2": "proj-9f9f9f9f"}
 	for pane, proj := range coords {
-		labels := map[string]string{"sheepdog.project": proj, "sheepdog.role": flow.RoleCoordinator}
+		labels := map[string]string{"ava-voice.project": proj, "ava-voice.role": flow.RoleCoordinator}
 		if _, _, err := st.ApplyWithProjectName(herdr.Transition{PaneID: pane, From: herdr.StateWorking, To: herdr.StateBlocked, At: at, Agent: "claude",
 			Name: "coord-" + proj[len("proj-"):], WorkspaceID: "ws-" + proj, Labels: labels, Source: "socket"}, "notes"); err != nil {
 			t.Fatal(err)

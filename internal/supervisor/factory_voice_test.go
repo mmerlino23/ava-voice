@@ -1413,7 +1413,7 @@ func TestFactoryVoiceStartRefusedByEngineStartChecks_KB_STA_18(t *testing.T) {
 	if b, err := exec.Command("git", "init", "-b", "main", repo).CombinedOutput(); err != nil {
 		t.Fatalf("git init: %v: %s", err, b)
 	}
-	if b, err := exec.Command("git", "-C", repo, "config", "--local", "sheepdog.projectId", "demo").CombinedOutput(); err != nil {
+	if b, err := exec.Command("git", "-C", repo, "config", "--local", "ava-voice.projectId", "demo").CombinedOutput(); err != nil {
 		t.Fatalf("git config projectId: %v: %s", err, b)
 	}
 	paths := factory.Paths{DataDir: dataDir}

@@ -171,11 +171,11 @@ func findStoredProjectWith(paths Paths, target string, match func(root, target s
 	case len(started) == 1:
 		return started[0], nil
 	case len(started) > 1:
-		return "", errors.New("multiple projects started; pass sheepdog factory status <folder>")
+		return "", errors.New("multiple projects started; pass ava-voice factory status <folder>")
 	case len(all) == 1:
 		return all[0], nil
 	case len(all) > 1:
-		return "", errors.New("multiple factory projects; pass sheepdog factory status <folder>")
+		return "", errors.New("multiple factory projects; pass ava-voice factory status <folder>")
 	case loadErr != nil:
 		return "", loadErr
 	default:

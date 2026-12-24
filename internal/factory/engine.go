@@ -330,7 +330,7 @@ func (e *Engine) startSet(folder, goal, plan string, set map[string]string, admi
 		}
 	}
 	if len(failed) > 0 {
-		return &StartChecksError{Msg: fmt.Sprintf("not starting; fix these first (sheepdog factory doctor %s shows every check):\n%s", folder, strings.Join(failed, "\n")), Results: results}
+		return &StartChecksError{Msg: fmt.Sprintf("not starting; fix these first (ava-voice factory doctor %s shows every check):\n%s", folder, strings.Join(failed, "\n")), Results: results}
 	}
 	root, id, err := e.repoProject(folder)
 	if err != nil {
@@ -864,14 +864,14 @@ func (e *Engine) observeCoordLocked(ctx context.Context, id string, s *flow.Stat
 		terms, err = e.coordTerminalsLocked(ctx, id, p.Run)
 		if err == nil {
 			for _, t := range terms {
-				if t.State != "live" || p.Run != nil && p.Run.ID != "" && p.Run.ID != t.Labels["sheepdog.run"] ||
+				if t.State != "live" || p.Run != nil && p.Run.ID != "" && p.Run.ID != t.Labels["ava-voice.run"] ||
 					(p.Run == nil || p.Run.ID == "") && p.RunID != "" && p.RunID != t.Address {
 					continue
 				}
 				if p.Run == nil {
 					p.Run = &flow.RunRecord{Role: flow.RoleCoordinator, CLI: "claude", State: flow.PhaseStarting}
 				}
-				p.Run.Address, p.Run.ID, p.Run.CreatedMS = t.Address, t.Labels["sheepdog.run"], t.CreatedMS
+				p.Run.Address, p.Run.ID, p.Run.CreatedMS = t.Address, t.Labels["ava-voice.run"], t.CreatedMS
 				choice := terminalChoice(t, flow.Candidate{CLI: p.Run.CLI, Model: p.Run.Model})
 				p.Run.CLI, p.Run.Model = choice.CLI, choice.Model
 				p.Run.StartedAt = cmp.Or(p.Run.StartedAt, e.now())
@@ -1159,7 +1159,7 @@ func (e *Engine) startPlanReviewLocked(ctx context.Context, id string, s *flow.S
 		e.acceptPlanLocked(id, s, "J16", asked, reason.Why, now)
 		return
 	}
-	choice, bin, n, code := intentCandidate(in), cmp.Or(e.Bin, "sheepdog"), len(s.Project.PlanReviews)+1, strings.ToLower(rand.Text()[:10])
+	choice, bin, n, code := intentCandidate(in), cmp.Or(e.Bin, "ava-voice"), len(s.Project.PlanReviews)+1, strings.ToLower(rand.Text()[:10])
 	var tasks []string
 	for _, t := range s.Tasks {
 		if t.Unreviewed && !flow.Ended(t) {
@@ -1185,7 +1185,7 @@ func (e *Engine) startPlanReviewLocked(ctx context.Context, id string, s *flow.S
 	pr := &s.Project.PlanReviews[n-1]
 	termID, _, abort, err := e.launchRunLocked(ctx, id, s, &pr.Run.RunTokenHash, &pr.Run.Run, false, flow.RunRecord{Role: flow.RolePlanReviewer, CLI: choice.CLI}, world.RunSpec{
 		Name: planReviewerName(id, n), Cwd: s.Project.Folder, ClaudeConfig: e.Paths.ClaudeConfig, Argv: argv, Prompt: prompt, Env: env,
-		Labels: map[string]string{"sheepdog.project": id, "sheepdog.role": flow.RolePlanReviewer, "sheepdog.model": choice.Model, "sheepdog.effort": choice.Effort},
+		Labels: map[string]string{"ava-voice.project": id, "ava-voice.role": flow.RolePlanReviewer, "ava-voice.model": choice.Model, "ava-voice.effort": choice.Effort},
 	}, hc.Terminal{})
 	if err != nil {
 		s.Project.PlanReviews = s.Project.PlanReviews[:n-1]
@@ -1213,7 +1213,7 @@ func planReviewPrompt(tmpl string, s flow.State, code, bin, findingsPath string)
 	}
 	facts := fmt.Sprintf("Goal: %s\nTasks under review:\n%s\nAccepted tasks:\n%s",
 		s.Project.Goal, cmp.Or(strings.Join(under, "\n"), "(none)"), cmp.Or(strings.Join(accepted, "\n"), "(none)"))
-	return fill(tmpl, "{facts}", facts, "{findings_path}", findingsPath, "{sheepdog}", bin, "{code}", code)
+	return fill(tmpl, "{facts}", facts, "{findings_path}", findingsPath, "{ava-voice}", bin, "{code}", code)
 }
 
 type launchWait struct{ Why, Key string }
@@ -1412,7 +1412,7 @@ func (e *Engine) startCoordLocked(ctx context.Context, id string, s *flow.State,
 		e.logProjectWaitLocked(id, s, "J7", "waiting", wait.Why, "J7:"+launchWaitFor(wait).Key)
 		return
 	}
-	adopt, bin := s.Project.Run == nil || s.Project.Run.State != flow.PhaseEnded, cmp.Or(e.Bin, "sheepdog")
+	adopt, bin := s.Project.Run == nil || s.Project.Run.State != flow.PhaseEnded, cmp.Or(e.Bin, "ava-voice")
 	if !adopt {
 		stopped := e.stopCoordWithBackoffLocked(ctx, id, s, now, true)
 		r, d := flow.FirstMatch(flow.CoordRows, flow.ProjectIn{Project: s.Project, Tasks: s.Tasks, Asks: s.Asks, Settings: s.Settings, Now: now, CoordFallbackReady: e.passCoordFallback})
@@ -1427,7 +1427,7 @@ func (e *Engine) startCoordLocked(ctx context.Context, id string, s *flow.State,
 		Name: coordName(id), Cwd: s.Project.Folder, ClaudeConfig: e.Paths.ClaudeConfig, Env: env,
 		Argv:   launchArgv(flow.RoleCoordinator, intentCandidate(in), s.Project.Folder, "", false),
 		Prompt: map[bool]string{true: firstPrompt(s.Project, bin), false: coordSummary(*s, bin, false)}[len(s.Tasks) == 0],
-		Labels: map[string]string{"sheepdog.project": id, "sheepdog.role": flow.RoleCoordinator, "sheepdog.model": in.Model, "sheepdog.effort": in.Effort},
+		Labels: map[string]string{"ava-voice.project": id, "ava-voice.role": flow.RoleCoordinator, "ava-voice.model": in.Model, "ava-voice.effort": in.Effort},
 	}, hc.Terminal{})
 	if abort {
 		return
@@ -1457,12 +1457,12 @@ func (e *Engine) coordTerminalsLocked(ctx context.Context, id string, rec *flow.
 		if hc.IsRemote(t.Address) {
 			continue
 		}
-		label := t.Labels["sheepdog.run"]
+		label := t.Labels["ava-voice.run"]
 		known := rec != nil && rec.ID != "" && label == rec.ID
 		if known && rec.CreatedMS != 0 && rec.CreatedMS != t.CreatedMS {
 			continue
 		}
-		if label != "" && (known || t.Labels["sheepdog.project"] == id && t.Labels["sheepdog.role"] == flow.RoleCoordinator) {
+		if label != "" && (known || t.Labels["ava-voice.project"] == id && t.Labels["ava-voice.role"] == flow.RoleCoordinator) {
 			owned = append(owned, t)
 		} else if t.Name == coordName(id) {
 			e.logOnce("factory.coordinator_name_collision", id, t.Address, fmt.Errorf("leaving terminal %s without this project's coordinator run label alone", t.Address))
@@ -1509,7 +1509,7 @@ func (e *Engine) stopCoordTerminalsLocked(ctx context.Context, id string, s flow
 		return err
 	}
 	for _, t := range terms {
-		if err := world.StopLabeledRun(ctx, e.HC, t.Address, t.Labels["sheepdog.run"], t.CreatedMS); err != nil {
+		if err := world.StopLabeledRun(ctx, e.HC, t.Address, t.Labels["ava-voice.run"], t.CreatedMS); err != nil {
 			return err
 		}
 	}
@@ -1702,9 +1702,9 @@ func (e *Engine) launchRunLocked(ctx context.Context, id string, s *flow.State, 
 			spec.Name = hcName(spec.Name + "-" + runID)
 		}
 	}
-	spec.Labels["sheepdog.run"], spec.Labels["sheepdog.cli"], spec.Env = runID, rec.CLI, env
+	spec.Labels["ava-voice.run"], spec.Labels["ava-voice.cli"], spec.Env = runID, rec.CLI, env
 	spec.Labels["herdr.space"] = id
-	rec.ID, rec.Model = runID, spec.Labels["sheepdog.model"]
+	rec.ID, rec.Model = runID, spec.Labels["ava-voice.model"]
 	now := e.now()
 	rec.State, rec.StartedAt, rec.LastActivity = flow.PhaseStarting, now, now
 	var abort bool
@@ -1712,7 +1712,7 @@ func (e *Engine) launchRunLocked(ctx context.Context, id string, s *flow.State, 
 	if term.State != "live" {
 		term, abort, err = world.StartTerminal(ctx, e.HC, spec, func() error {
 			tok := rand.Text()
-			*hash, *recp, env["SHEEPDOG_RUN_TOKEN"], minted = tokenHash(tok), &rec, tok, true
+			*hash, *recp, env["AVA_VOICE_RUN_TOKEN"], minted = tokenHash(tok), &rec, tok, true
 			if sErr := e.saveStateLocked(id, *s, false); sErr != nil {
 				*hash, *recp = prevHash, prevRec
 				e.logError("factory.commit_error", id, sErr)
@@ -1744,12 +1744,12 @@ func (e *Engine) launchRunLocked(ctx context.Context, id string, s *flow.State, 
 	choice := terminalChoice(term, flow.Candidate{CLI: rec.CLI, Model: rec.Model})
 	if !minted && (choice.CLI == world.CodexCLI || choice.CLI == world.AgyCLI && rec.SessionID == "") {
 		rec.SessionID, rec.Resumed = "", false
-		if prevRec != nil && prevRec.ID == term.Labels["sheepdog.run"] {
+		if prevRec != nil && prevRec.ID == term.Labels["ava-voice.run"] {
 			rec.SessionID, rec.Resumed, rec.StartedAt = prevRec.SessionID, prevRec.Resumed, prevRec.StartedAt
 		}
 	}
 	rec.ID, rec.CLI, rec.Model = "", choice.CLI, choice.Model
-	rec, _, _ = flow.StepRun(rec, flow.RunEvent{Kind: flow.EvLaunched, Address: term.Address, RunID: term.Labels["sheepdog.run"], CreatedMS: term.CreatedMS}, s.Settings, now)
+	rec, _, _ = flow.StepRun(rec, flow.RunEvent{Kind: flow.EvLaunched, Address: term.Address, RunID: term.Labels["ava-voice.run"], CreatedMS: term.CreatedMS}, s.Settings, now)
 	rec.Resumable, *recp = rec.SessionID != "", &rec
 	return term.Address, minted || len(term.Argv) > 0 && (term.Argv[len(term.Argv)-1] == spec.Prompt || term.Argv[len(term.Argv)-1] == "-i="+spec.Prompt), false, nil
 }
@@ -1774,7 +1774,7 @@ func terminalChoice(t hc.Terminal, fallback flow.Candidate) flow.Candidate {
 		}
 		return ""
 	}
-	cli, model, effort := t.Labels["sheepdog.cli"], t.Labels["sheepdog.model"], t.Labels["sheepdog.effort"]
+	cli, model, effort := t.Labels["ava-voice.cli"], t.Labels["ava-voice.model"], t.Labels["ava-voice.effort"]
 	if bin := world.ArgvCLI(t.Argv); bin == world.CodexCLI {
 		cli, model = world.CodexCLI, cmp.Or(model, arg("-m"))
 	} else if cli == "" && bin == world.AgyCLI {
@@ -2199,7 +2199,7 @@ func (e *Engine) execStartWorker(ctx context.Context, id string, s *flow.State, 
 	} else {
 		choice = terminalChoice(term, storedWorkerModel(*t))
 	}
-	sid, resume, bin := "", mode == flow.ContinueResume && prev != nil && prev.SessionID != "" && prev.CLI == choice.CLI, cmp.Or(e.Bin, "sheepdog")
+	sid, resume, bin := "", mode == flow.ContinueResume && prev != nil && prev.SessionID != "" && prev.CLI == choice.CLI, cmp.Or(e.Bin, "ava-voice")
 	if mode == flow.ContinueResume && !resume {
 		mode = flow.ContinueHandoff
 	}
@@ -2222,7 +2222,7 @@ func (e *Engine) execStartWorker(ctx context.Context, id string, s *flow.State, 
 	termID, delivered, abort, err := e.launchRunLocked(ctx, id, s, &a.RunTokenHash, &a.Run, adopt, flow.RunRecord{Role: flow.RoleWorker, CLI: choice.CLI, SessionID: sid, Resumed: resume}, world.RunSpec{
 		Name: name, Cwd: a.Worktree, ClaudeConfig: e.Paths.ClaudeConfig, Env: env,
 		Argv: launchArgv(flow.RoleWorker, choice, a.Worktree, sid, resume), Prompt: prompt,
-		Labels: map[string]string{"sheepdog.project": id, "sheepdog.role": flow.RoleWorker, "sheepdog.task": t.ID, "sheepdog.model": choice.Model, "sheepdog.effort": choice.Effort},
+		Labels: map[string]string{"ava-voice.project": id, "ava-voice.role": flow.RoleWorker, "ava-voice.task": t.ID, "ava-voice.model": choice.Model, "ava-voice.effort": choice.Effort},
 	}, term)
 	if counted && !abort {
 		a.Restarts++
@@ -2288,7 +2288,7 @@ func fill(tmpl string, pairs ...string) string {
 }
 
 func coordinatorPrompt(tmpl string, p flow.Project, bin string) string {
-	return fill(tmpl, "{folder}", p.Folder, "{goal}", p.Goal, "{sheepdog}", bin)
+	return fill(tmpl, "{folder}", p.Folder, "{goal}", p.Goal, "{ava-voice}", bin)
 }
 
 // firstPrompt is the coordinator's prompt until a plan is applied: it greets the owner and waits for start.
@@ -2299,7 +2299,7 @@ func firstPrompt(p flow.Project, bin string) string {
 func workerPrompt(tmpl string, t flow.Task, a flow.Attempt, bin string) string {
 	return fill(tmpl, "{id}", t.ID, "{title}", t.Title, "{brief}", cmp.Or(strings.TrimSpace(t.Brief), "(none)"),
 		"{not_doing}", cmp.Or(strings.TrimSpace(t.NotDoing), "(none)"), "{outcomes}", bullets(t.Outcomes), "{ready_cmd}", readyCmd(bin, t.Outcomes),
-		"{worktree}", a.Worktree, "{branch}", a.Branch, "{sheepdog}", bin)
+		"{worktree}", a.Worktree, "{branch}", a.Branch, "{ava-voice}", bin)
 }
 
 func (e *Engine) reviewerPromptWith(ctx context.Context, tmpl string, t flow.Task, a flow.Attempt, h, kind, diff, rejections string, round int, bin, findingsPath string) (string, error) {
@@ -2309,7 +2309,7 @@ func (e *Engine) reviewerPromptWith(ctx context.Context, tmpl string, t flow.Tas
 	}
 	return fill(tmpl, "{id}", t.ID, "{title}", t.Title, "{brief}", cmp.Or(strings.TrimSpace(t.Brief), "(none)"),
 		"{outcomes}", bullets(t.Outcomes), "{proofs}", proofs, "{rejections}", rejections, "{diff}", diff, "{kind}", kind, "{head}", h, "{round}", fmt.Sprint(round), "{code}", a.Review.Code,
-		"{sheepdog}", bin, "{findings_path}", findingsPath), nil
+		"{ava-voice}", bin, "{findings_path}", findingsPath), nil
 }
 
 func (e *Engine) retroPrompt(tmpl string, t flow.Task, a flow.Attempt, s flow.Settings, h, diff string, lines, round int, bin, findingsPath string) string {
@@ -2344,7 +2344,7 @@ func (e *Engine) retroPrompt(tmpl string, t flow.Task, a flow.Attempt, s flow.Se
 		"{brief}", cmp.Or(strings.TrimSpace(t.Brief), "(none)"),
 		"{not_doing}", cmp.Or(strings.TrimSpace(t.NotDoing), "(none)"),
 		"{outcomes}", bullets(t.Outcomes), "{case_file}", caseFile,
-		"{continue_lines}", fmt.Sprint(s.ContinueLines), "{code}", code, "{sheepdog}", bin, "{findings_path}", findingsPath)
+		"{continue_lines}", fmt.Sprint(s.ContinueLines), "{code}", code, "{ava-voice}", bin, "{findings_path}", findingsPath)
 }
 
 func (e *Engine) reviewDraftPath(id, task string, round int, code string) string {
@@ -2615,7 +2615,7 @@ func (e *Engine) execStartReviewer(ctx context.Context, id string, s *flow.State
 	var env map[string]string
 	if term.State == "live" {
 		choice = terminalChoice(term, flow.Candidate{})
-		if choice.CLI == "" || choice.Model == "" || (term.Labels["sheepdog.role"] != role && (isRetro || term.Labels["sheepdog.role"] != "")) || check(choice).Why != "" {
+		if choice.CLI == "" || choice.Model == "" || (term.Labels["ava-voice.role"] != role && (isRetro || term.Labels["ava-voice.role"] != "")) || check(choice).Why != "" {
 			term, adopt = hc.Terminal{}, false
 		} else if isRetro {
 			kind = flow.RoundRetro
@@ -2676,7 +2676,7 @@ func (e *Engine) execStartReviewer(ctx context.Context, id string, s *flow.State
 	}
 	a.Review.Kind = cmp.Or(a.Review.Kind, kind)
 	kind = a.Review.Kind
-	model, effort, bin := choice.Model, choice.Effort, cmp.Or(e.Bin, "sheepdog")
+	model, effort, bin := choice.Model, choice.Effort, cmp.Or(e.Bin, "ava-voice")
 	draftPath := e.reviewDraftPath(id, t.ID, round, a.Review.Code)
 	if choice.CLI != world.CodexCLI && draftPath != "" && guardTestPath(draftPath) == nil {
 		_ = os.MkdirAll(filepath.Dir(draftPath), 0o700)
@@ -2713,7 +2713,7 @@ func (e *Engine) execStartReviewer(ctx context.Context, id string, s *flow.State
 	termID, _, abort, err := e.launchRunLocked(ctx, id, s, &a.Review.RunTokenHash, &a.Review.Run, adopt, flow.RunRecord{Role: role, CLI: choice.CLI}, world.RunSpec{
 		Name: name, Cwd: a.Worktree, ClaudeConfig: e.Paths.ClaudeConfig,
 		Argv: argv, Prompt: prompt, Env: env,
-		Labels: map[string]string{"sheepdog.project": id, "sheepdog.role": role, "sheepdog.task": t.ID, "sheepdog.model": model, "sheepdog.effort": effort},
+		Labels: map[string]string{"ava-voice.project": id, "ava-voice.role": role, "ava-voice.task": t.ID, "ava-voice.model": model, "ava-voice.effort": effort},
 	}, term)
 	if err == nil {
 		a.Review.RunID = termID
@@ -2856,7 +2856,7 @@ func (e *Engine) deliverWorkerLocked(ctx context.Context, id, taskID string, s *
 func (e *Engine) execTellFindings(ctx context.Context, id string, s *flow.State, ti int, f flow.Facts) (string, bool, error) {
 	t := s.Tasks[ti]
 	a := &s.Tasks[ti].Attempts[len(s.Tasks[ti].Attempts)-1]
-	r, bin := a.Rounds[len(a.Rounds)-1], cmp.Or(e.Bin, "sheepdog")
+	r, bin := a.Rounds[len(a.Rounds)-1], cmp.Or(e.Bin, "ava-voice")
 	rc := readyCmd(bin, t.Outcomes)
 	if r.Kind == flow.RoundSendBack {
 		msg := fmt.Sprintf("The coordinator sent the task back: %s — change what it asks, commit, and run %s again.", r.Why, rc)
@@ -2920,12 +2920,12 @@ func (e *Engine) execNudgeReviewer(ctx context.Context, id string, s *flow.State
 	role := a.Review.Role()
 	var msg string
 	if role == flow.RoleRetro {
-		bin, draft := cmp.Or(e.Bin, "sheepdog"), e.reviewDraftPath(id, t.ID, a.Review.Round, a.Review.Code)
+		bin, draft := cmp.Or(e.Bin, "ava-voice"), e.reviewDraftPath(id, t.ID, a.Review.Round, a.Review.Code)
 		msg = fmt.Sprintf("You went idle without submitting a retro verdict. Write findings to %s and run `%s factory report retro <ship|fix|redesign> --code %s --head %s --cause <cause> --worker-change \"<text>\" --worker-change-kind <check|brief> --coordinator-change \"<text>\" --coordinator-change-kind <check|brief> --findings %s`.", draft, bin, a.Review.Code, a.Review.Head, draft)
 	} else if a.Review.Reviewer.CLI == world.CodexCLI {
 		msg = fmt.Sprintf("You went idle with no report tag. End your reply with `<report>{\"code\":%q,\"round\":%d,\"head\":%q,\"verdict\":\"pass\"|\"changes\",\"majors\":N}</report>`.", a.Review.Code, a.Review.Round, a.Review.Head)
 	} else {
-		bin := cmp.Or(e.Bin, "sheepdog")
+		bin := cmp.Or(e.Bin, "ava-voice")
 		draft := e.reviewDraftPath(id, t.ID, a.Review.Round, a.Review.Code)
 		msg = fmt.Sprintf("You went idle without submitting a verdict. Write any findings to %s and run `%s factory report review <pass|changes> --code %s --head %s --self-check-misses <n> --deletable \"<text or none>\" --findings %s` (omit the findings flag on pass with no findings).", draft, bin, a.Review.Code, a.Review.Head, draft)
 	}
@@ -3004,7 +3004,7 @@ func (e *Engine) execTellDiverged(ctx context.Context, id string, s *flow.State,
 	t, a := s.Tasks[ti], flow.OpenAttempt(s.Tasks[ti])
 	in := flow.In{Task: t, Facts: f}
 	why := flow.N7Why(in, false)
-	msg := fmt.Sprintf("%s. Then run %s.", why, readyCmd(cmp.Or(e.Bin, "sheepdog"), t.Outcomes))
+	msg := fmt.Sprintf("%s. Then run %s.", why, readyCmd(cmp.Or(e.Bin, "ava-voice"), t.Outcomes))
 	if flow.PRHeadDivergedOrForeign(in) {
 		msg = pullPrefix(a, f) + msg
 	}
@@ -3020,7 +3020,7 @@ func (e *Engine) execNudgeWorker(ctx context.Context, id string, s *flow.State, 
 	if a == nil || a.RunID == "" || a.Run == nil || a.Run.State == flow.PhaseEnded {
 		return "worker run ended: nudge dropped", false, nil
 	}
-	bin, what := cmp.Or(e.Bin, "sheepdog"), "the brief "+e.Paths.Brief(id, t.ID)
+	bin, what := cmp.Or(e.Bin, "ava-voice"), "the brief "+e.Paths.Brief(id, t.ID)
 	switch r := flow.NewestCovering(*a, flow.H(*a)); {
 	case t.LastRow == "N16" || t.LastRow == "N32":
 		what = fmt.Sprintf("PR #%d conflicts with the base: run `git fetch origin && git merge --no-edit origin/%s` (never rebase), resolve and commit", f.PR.Number, f.PR.Base)
@@ -3043,7 +3043,7 @@ func (e *Engine) execNudgeWorker(ctx context.Context, id string, s *flow.State, 
 func (e *Engine) execTellConflict(ctx context.Context, id string, s *flow.State, ti int, f flow.Facts) (string, bool, error) {
 	t, a := s.Tasks[ti], flow.OpenAttempt(s.Tasks[ti])
 	msg := fmt.Sprintf("%sPR #%d conflicts with the base at %s — merge the base into your branch (never rebase): `git fetch origin && git merge --no-edit origin/%s`, resolve, commit, and run %s again.",
-		pullPrefix(a, f), f.PR.Number, flow.H(*a), f.PR.Base, readyCmd(cmp.Or(e.Bin, "sheepdog"), t.Outcomes))
+		pullPrefix(a, f), f.PR.Number, flow.H(*a), f.PR.Base, readyCmd(cmp.Or(e.Bin, "ava-voice"), t.Outcomes))
 	dec, err := e.deliverWorkerLocked(ctx, id, t.ID, s, a, msg, false, "PR conflicts with the base")
 	return dec, false, err
 }
@@ -3104,7 +3104,7 @@ func (e *Engine) execTellCI(ctx context.Context, id string, s *flow.State, ti in
 			names = append(names, c.Name)
 		}
 	}
-	msg := fmt.Sprintf("%sCI failed on PR #%d at %s (%s) — fix it, commit, and run %s again.", pullPrefix(a, f), f.PR.Number, flow.H(*a), ciFailedWhat(flow.H(*a), run, names), readyCmd(cmp.Or(e.Bin, "sheepdog"), t.Outcomes))
+	msg := fmt.Sprintf("%sCI failed on PR #%d at %s (%s) — fix it, commit, and run %s again.", pullPrefix(a, f), f.PR.Number, flow.H(*a), ciFailedWhat(flow.H(*a), run, names), readyCmd(cmp.Or(e.Bin, "ava-voice"), t.Outcomes))
 	dec, err := e.deliverWorkerLocked(ctx, id, t.ID, s, a, msg, false, "CI failed (run "+run+")")
 	return dec, false, err
 }
@@ -3123,7 +3123,7 @@ func ciFailedWhat(h, run string, names []string) string {
 func (e *Engine) execTellBaseRed(ctx context.Context, id string, s *flow.State, ti int, f flow.Facts) (string, bool, error) {
 	t, a := s.Tasks[ti], flow.OpenAttempt(s.Tasks[ti])
 	msg := fmt.Sprintf("%sThe base branch has been red for %d+ minutes — merge the base into your branch (never rebase): `git fetch origin && git merge --no-edit origin/%s`, fix if needed, commit, and run %s.",
-		pullPrefix(a, f), s.Settings.MainRedMinutes, f.PR.Base, readyCmd(cmp.Or(e.Bin, "sheepdog"), t.Outcomes))
+		pullPrefix(a, f), s.Settings.MainRedMinutes, f.PR.Base, readyCmd(cmp.Or(e.Bin, "ava-voice"), t.Outcomes))
 	dec, err := e.deliverWorkerLocked(ctx, id, t.ID, s, a, msg, false, "base is red: merge base and say ready")
 	return dec, false, err
 }
@@ -3216,7 +3216,7 @@ func (e *Engine) execDispatchCI(ctx context.Context, _ string, s *flow.State, ti
 
 // prBody is the PR body and squash message, from task fields only (design.md 9.4).
 func prBody(t flow.Task) string {
-	return fmt.Sprintf("%s\n\n## Outcomes\n\n%s\n\n---\nOpened by the sheepdog factory.", cmp.Or(strings.TrimSpace(t.Brief), "(no brief)"), bullets(t.Outcomes))
+	return fmt.Sprintf("%s\n\n## Outcomes\n\n%s\n\n---\nOpened by the ava-voice factory.", cmp.Or(strings.TrimSpace(t.Brief), "(no brief)"), bullets(t.Outcomes))
 }
 
 // readPRLocked is the attempt's PR snapshot (design.md 7.3). A failed read
@@ -3514,7 +3514,7 @@ func (e *Engine) findProjectLocked(ctx context.Context, target string) (string, 
 		}
 		if target == "" && s.Project.Started {
 			if match.Project.ID != "" {
-				return "", flow.State{}, errors.New("multiple projects started; pass sheepdog factory stop <folder>")
+				return "", flow.State{}, errors.New("multiple projects started; pass ava-voice factory stop <folder>")
 			}
 			match = s
 		}

@@ -54,7 +54,7 @@ func (c *ClaudeCLI) workDir() (string, func(), error) {
 	if c.Dir != "" {
 		return c.Dir, func() {}, nil
 	}
-	d, err := os.MkdirTemp("", "sheepdog-claude-judge-")
+	d, err := os.MkdirTemp("", "ava-voice-claude-judge-")
 	if err != nil {
 		return "", nil, err
 	}

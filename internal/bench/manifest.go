@@ -112,9 +112,9 @@ func (m Manifest) Check(scs []Scenario) []string {
 		req := OpeningRequest(sc)
 		switch {
 		case !ok:
-			out = append(out, sc.ID+": no opening in the manifest (run sheepdog bench render)")
+			out = append(out, sc.ID+": no opening in the manifest (run ava-voice bench render)")
 		case o.Text != req.Text || o.Voice != req.Voice || o.Style != req.Style || o.Lang != req.Lang:
-			out = append(out, sc.ID+": the manifest's opening is stale (text, voice, style or language changed; run sheepdog bench render)")
+			out = append(out, sc.ID+": the manifest's opening is stale (text, voice, style or language changed; run ava-voice bench render)")
 		}
 	}
 	return out

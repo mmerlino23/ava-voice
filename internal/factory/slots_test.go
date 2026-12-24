@@ -1386,7 +1386,7 @@ func TestRedCIAfterYieldWaitsForSlot(t *testing.T) {
 
 	var launched []hc.RunParams
 	srv.OnRun = func(_ hc.Terminal, p hc.RunParams) {
-		if p.Labels["sheepdog.role"] == flow.RoleWorker {
+		if p.Labels["ava-voice.role"] == flow.RoleWorker {
 			launched = append(launched, p)
 		}
 	}

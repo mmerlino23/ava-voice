@@ -16,10 +16,10 @@ import (
 )
 
 func printEvalCalibUsage(w io.Writer) {
-	fprintln(w, "usage: sheepdog eval calib rubric                       (print the calibration rubric as JSON)")
-	fprintln(w, "       sheepdog eval calib check --items FILE           (validate an items file offline)")
-	fprintln(w, "       sheepdog eval calib judge --items FILE --out FILE [flags]")
-	fprintln(w, "       sheepdog eval calib agree --labels FILE --judge-file FILE [--json]")
+	fprintln(w, "usage: ava-voice eval calib rubric                       (print the calibration rubric as JSON)")
+	fprintln(w, "       ava-voice eval calib check --items FILE           (validate an items file offline)")
+	fprintln(w, "       ava-voice eval calib judge --items FILE --out FILE [flags]")
+	fprintln(w, "       ava-voice eval calib agree --labels FILE --judge-file FILE [--json]")
 	fprintln(w, "")
 	fprintln(w, "Judge calibration: transcript segments the user labels pass/fail/na per rubric")
 	fprintln(w, "item (items.json), the judge's verdicts on the same segments (judge.json, one")
@@ -73,7 +73,7 @@ func runEvalCalib(ctx context.Context, args []string, stdout, stderr io.Writer) 
 	case "check":
 		f, err := eval.LoadCalibFile(*items)
 		if err != nil {
-			fprintf(stderr, "sheepdog eval calib: %v\n", err)
+			fprintf(stderr, "ava-voice eval calib: %v\n", err)
 			return 1
 		}
 		pairs := 0
@@ -84,23 +84,23 @@ func runEvalCalib(ctx context.Context, args []string, stdout, stderr io.Writer) 
 		return 0
 	case "judge":
 		if *items == "" || *out == "" {
-			fprintln(stderr, "sheepdog eval calib judge: --items and --out are required")
+			fprintln(stderr, "ava-voice eval calib judge: --items and --out are required")
 			return 2
 		}
 		f, err := eval.LoadCalibFile(*items)
 		if err != nil {
-			fprintf(stderr, "sheepdog eval calib: %v\n", err)
+			fprintf(stderr, "ava-voice eval calib: %v\n", err)
 			return 1
 		}
 		if *envFile != "" {
 			if err := config.LoadEnvFile(*envFile); err != nil {
-				fprintf(stderr, "sheepdog eval calib: %v\n", err)
+				fprintf(stderr, "ava-voice eval calib: %v\n", err)
 				return 1
 			}
 		}
 		cfg, err := config.Load(*configPath)
 		if err != nil {
-			fprintf(stderr, "sheepdog: %v\n", err)
+			fprintf(stderr, "ava-voice: %v\n", err)
 			return 1
 		}
 		kind, model := judgeChoice(*judge, *judgeModel)
@@ -109,7 +109,7 @@ func runEvalCalib(ctx context.Context, args []string, stdout, stderr io.Writer) 
 		if kind != eval.BackendFake {
 			m, id, err := newJudgeModel(kind, model, judgeVertex{cfg.Gemini.Vertex.APIKey, cfg.Gemini.Vertex.Project, *ollamaURL}, make(chan struct{}, *parallel), logging.NopLogger{})
 			if err != nil {
-				fprintf(stderr, "sheepdog eval calib: judge: %v\n", err)
+				fprintf(stderr, "ava-voice eval calib: judge: %v\n", err)
 				return 1
 			}
 			// No rationale call: judge.json keeps only verdict and evidence.
@@ -127,7 +127,7 @@ func runEvalCalib(ctx context.Context, args []string, stdout, stderr io.Writer) 
 		if *segment {
 			sj, ok := j.(eval.SegmentJudge)
 			if !ok {
-				fprintln(stderr, "sheepdog eval calib judge: this judge cannot score segments")
+				fprintln(stderr, "ava-voice eval calib judge: this judge cannot score segments")
 				return 1
 			}
 			verdicts = eval.JudgeCalibSegments(ctx, sj, f, *parallel, progress)
@@ -136,12 +136,12 @@ func runEvalCalib(ctx context.Context, args []string, stdout, stderr io.Writer) 
 		}
 		fh, err := os.Create(*out)
 		if err != nil {
-			fprintf(stderr, "sheepdog eval calib: %v\n", err)
+			fprintf(stderr, "ava-voice eval calib: %v\n", err)
 			return 1
 		}
 		code := writeJSON(fh, stderr, verdicts)
 		if err := fh.Close(); err != nil && code == 0 {
-			fprintf(stderr, "sheepdog eval calib: %v\n", err)
+			fprintf(stderr, "ava-voice eval calib: %v\n", err)
 			code = 1
 		}
 		if code != 0 {
@@ -156,30 +156,30 @@ func runEvalCalib(ctx context.Context, args []string, stdout, stderr io.Writer) 
 		eval.WriteSpend(stdout, meter)
 		fprintf(stdout, "%d verdicts in %s\n", len(verdicts), time.Since(t0).Round(time.Second))
 		if errs > 0 {
-			fprintf(stderr, "sheepdog eval calib: %d judge calls failed\n", errs)
+			fprintf(stderr, "ava-voice eval calib: %d judge calls failed\n", errs)
 			return 1
 		}
 		return 0
 	case "agree":
 		if *labels == "" || *judgeFile == "" {
-			fprintln(stderr, "sheepdog eval calib agree: --labels and --judge-file are required")
+			fprintln(stderr, "ava-voice eval calib agree: --labels and --judge-file are required")
 			return 2
 		}
 		var ls []eval.CalibLabel
 		var vs []eval.CalibVerdict
 		if err := readJSONList(*labels, "labels", &ls); err != nil {
-			fprintf(stderr, "sheepdog eval calib: %v\n", err)
+			fprintf(stderr, "ava-voice eval calib: %v\n", err)
 			return 1
 		}
 		if err := readJSONList(*judgeFile, "verdicts", &vs); err != nil {
-			fprintf(stderr, "sheepdog eval calib: %v\n", err)
+			fprintf(stderr, "ava-voice eval calib: %v\n", err)
 			return 1
 		}
 		for _, l := range ls {
 			switch l.Label {
 			case "pass", "fail", "na":
 			default:
-				fprintf(stderr, "sheepdog eval calib: %s/%s: label %q, want pass, fail or na\n", l.ItemID, l.RubricID, l.Label)
+				fprintf(stderr, "ava-voice eval calib: %s/%s: label %q, want pass, fail or na\n", l.ItemID, l.RubricID, l.Label)
 				return 1
 			}
 		}
@@ -199,7 +199,7 @@ func writeJSON(w io.Writer, stderr io.Writer, v any) int {
 	enc.SetIndent("", "  ")
 	enc.SetEscapeHTML(false)
 	if err := enc.Encode(v); err != nil {
-		fprintf(stderr, "sheepdog eval calib: %v\n", err)
+		fprintf(stderr, "ava-voice eval calib: %v\n", err)
 		return 1
 	}
 	return 0

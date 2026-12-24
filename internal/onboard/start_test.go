@@ -175,30 +175,30 @@ func TestNewInstall(t *testing.T) {
 	}{
 		"nothing":                        {want: true},
 		"0.2.26's init config, no key":   {toml: config.Template(), want: true},
-		"other settings":                 {env: "SHEEPDOG_COMPUTER_NAME=test\nSHEEPDOG_WEB_BIND=0.0.0.0\n", toml: "[web]\nport = 7788\n", want: true},
-		"free trial":                     {env: "GEMINI_API_KEY=k\nSHEEPDOG_BRAIN_PROVIDER=gemini\nSHEEPDOG_GEMINI_BACKEND=aistudio\nSHEEPDOG_VOICE_PROVIDER=gemini\n"},
+		"other settings":                 {env: "AVA_VOICE_COMPUTER_NAME=test\nAVA_VOICE_WEB_BIND=0.0.0.0\n", toml: "[web]\nport = 7788\n", want: true},
+		"free trial":                     {env: "GEMINI_API_KEY=k\nAVA_VOICE_BRAIN_PROVIDER=gemini\nAVA_VOICE_GEMINI_BACKEND=aistudio\nAVA_VOICE_VOICE_PROVIDER=gemini\n"},
 		"a key only in the env file":     {env: "GEMINI_API_KEY=k\n"},
 		"a numbered key":                 {env: "GEMINI_API_KEY_2=k\n"},
 		"a key only in the environment":  {shell: "GEMINI_API_KEY"},
 		"OpenAI only in the environment": {shell: "OPENAI_API_KEY"},
 		"Vertex only in the environment": {shell: "VERTEX_API_KEY"},
 		"a key in config.toml":           {toml: "[gemini]\napi_key = \"k\"\n"},
-		"a choice whose key is gone":     {env: "SHEEPDOG_VOICE_PROVIDER=openai\n"},
-		"Vertex without a key":           {env: "SHEEPDOG_GEMINI_BACKEND=vertex\n"},
+		"a choice whose key is gone":     {env: "AVA_VOICE_VOICE_PROVIDER=openai\n"},
+		"Vertex without a key":           {env: "AVA_VOICE_GEMINI_BACKEND=vertex\n"},
 		"an orchestrator in config.toml": {toml: "[brain]\nprovider = \"deepseek\"\n"},
-		"no voice chosen":                {env: "SHEEPDOG_VOICE_ENABLED=false\n"},
+		"no voice chosen":                {env: "AVA_VOICE_VOICE_ENABLED=false\n"},
 
 		// The last daemon read another env file than the one here.
-		"it had keys":                 {last: `{"path":"FILE","had_keys":true}`, lastEnv: "SHEEPDOG_WEB_PORT=7788\n"},
-		"it had none, a choice is in": {last: `{"path":"FILE"}`, lastEnv: "SHEEPDOG_BRAIN_PROVIDER=deepseek\n"},
+		"it had keys":                 {last: `{"path":"FILE","had_keys":true}`, lastEnv: "AVA_VOICE_WEB_PORT=7788\n"},
+		"it had none, a choice is in": {last: `{"path":"FILE"}`, lastEnv: "AVA_VOICE_BRAIN_PROVIDER=deepseek\n"},
 		"a key was put in since":      {last: `{"path":"FILE"}`, lastEnv: "GEMINI_API_KEY=k\n"},
-		"nothing in it":               {last: `{"path":"FILE"}`, lastEnv: "SHEEPDOG_WEB_PORT=7788\n", want: true},
+		"nothing in it":               {last: `{"path":"FILE"}`, lastEnv: "AVA_VOICE_WEB_PORT=7788\n", want: true},
 		"the record is damaged":       {last: "{"},
 		"its file cannot be read":     {last: `{"path":"DIR"}`},
 	} {
 		t.Run(name, func(t *testing.T) {
 			for _, kv := range os.Environ() { // this computer's own keys and choices decide nothing
-				if k, _, _ := strings.Cut(kv, "="); strings.Contains(k, "API_KEY") || strings.HasPrefix(k, "SHEEPDOG_") {
+				if k, _, _ := strings.Cut(kv, "="); strings.Contains(k, "API_KEY") || strings.HasPrefix(k, "AVA_VOICE_") {
 					t.Setenv(k, "")
 					_ = os.Unsetenv(k)
 				}
@@ -213,7 +213,7 @@ func TestNewInstall(t *testing.T) {
 			if tc.shell != "" {
 				t.Setenv(tc.shell, "k")
 			}
-			t.Setenv("SHEEPDOG_DATA_DIR", dir)
+			t.Setenv("AVA_VOICE_DATA_DIR", dir)
 			if tc.last != "" {
 				lastEnv := filepath.Join(dir, "project.env")
 				record := strings.NewReplacer("FILE", lastEnv, "DIR", dir).Replace(tc.last)

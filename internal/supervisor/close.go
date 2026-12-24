@@ -92,7 +92,7 @@ func (s *Supervisor) closeAgent(ctx context.Context, req brain.CloseRequest) (st
 // directory.
 func (s *Supervisor) protectedWhy(row state.Agent) string {
 	if s.cfg.OwnPane != "" && row.PaneID == s.cfg.OwnPane {
-		return "runs in the pane sheepdog itself runs in"
+		return "runs in the pane ava-voice itself runs in"
 	}
 	raw := hc.LocalCwd(row.PaneID, row.Cwd)
 	if raw == "" {
@@ -108,7 +108,7 @@ func (s *Supervisor) protectedWhy(row state.Agent) string {
 			p = filepath.Clean(d)
 		}
 		if cwd == p {
-			return "works in sheepdog's own directory, where the user's own session supervising sheepdog usually runs"
+			return "works in ava-voice's own directory, where the user's own session supervising ava-voice usually runs"
 		}
 	}
 	return ""

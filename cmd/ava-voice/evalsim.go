@@ -23,7 +23,7 @@ import (
 )
 
 func printEvalSimUsage(w io.Writer) {
-	fprintln(w, "usage: sheepdog eval sim [flags]")
+	fprintln(w, "usage: ava-voice eval sim [flags]")
 	fprintln(w, "")
 	fprintln(w, "Simulated-user conversations (testdata/eval/sim/*.json): an LLM plays the user")
 	fprintln(w, "with a goal and talks, in text, to the real supervisor and orchestrator over a mock")
@@ -60,7 +60,7 @@ func printEvalSimUsage(w io.Writer) {
 	fprintln(w, "  --filter SUBSTR       only scenarios whose id contains SUBSTR")
 	fprintln(w, "  --fixtures PATH       screen fixture directory (default testdata/herdr)")
 	fprintln(w, "  --events DIR          write each run's daemon events as JSONL under DIR")
-	fprintln(w, "  --config PATH         config file (default ~/.config/sheepdog/config.toml)")
+	fprintln(w, "  --config PATH         config file (default ~/.config/ava-voice/config.toml)")
 	fprintln(w, "  --env-file PATH       load KEY=VALUE lines into the environment first")
 	fprintln(w, "  --prompts-dir PATH    prompt override directory (default config prompts.dir)")
 	fprintln(w, "  --screen MODE         the simulated phone screen the show tool puts cards on:")
@@ -118,15 +118,15 @@ func parseEvalSimFlags(args []string, stderr io.Writer) (evalSimOpts, int, bool)
 		return o, 2, false
 	}
 	if !eval.ValidScreenMode(o.screen) {
-		fprintf(stderr, "sheepdog eval sim: --screen %q: want visible, hidden or alternate\n", o.screen)
+		fprintf(stderr, "ava-voice eval sim: --screen %q: want visible, hidden or alternate\n", o.screen)
 		return o, 2, false
 	}
 	if _, err := eval.ParsePersonas(o.personas); err != nil {
-		fprintf(stderr, "sheepdog eval sim: --personas: %v\n", err)
+		fprintf(stderr, "ava-voice eval sim: --personas: %v\n", err)
 		return o, 2, false
 	}
 	if o.repeat < 1 || o.parallel < 1 || o.budget < 0 {
-		fprintln(stderr, "sheepdog eval sim: --repeat and --parallel must be at least 1, --budget-usd not negative")
+		fprintln(stderr, "ava-voice eval sim: --repeat and --parallel must be at least 1, --budget-usd not negative")
 		return o, 2, false
 	}
 	if o.live {
@@ -134,11 +134,11 @@ func parseEvalSimFlags(args []string, stderr io.Writer) (evalSimOpts, int, bool)
 		case brain.ProviderVertex, brain.ProviderDeepSeek, brain.ProviderAnthropic:
 		case brain.ProviderGemini:
 			if !o.allowAIStudio {
-				fprintln(stderr, "sheepdog eval sim: --provider gemini is the AI Studio free tier; pass --allow-ai-studio to use it anyway")
+				fprintln(stderr, "ava-voice eval sim: --provider gemini is the AI Studio free tier; pass --allow-ai-studio to use it anyway")
 				return o, 2, false
 			}
 		default:
-			fprintln(stderr, "sheepdog eval sim --live: --provider must be vertex, deepseek or anthropic")
+			fprintln(stderr, "ava-voice eval sim --live: --provider must be vertex, deepseek or anthropic")
 			return o, 2, false
 		}
 	}
@@ -146,15 +146,15 @@ func parseEvalSimFlags(args []string, stderr io.Writer) (evalSimOpts, int, bool)
 	case "", "none", brain.ProviderVertex, brain.ProviderDeepSeek, brain.ProviderAnthropic:
 	case brain.ProviderGemini:
 		if !o.allowAIStudio {
-			fprintln(stderr, "sheepdog eval sim: --fallback-provider gemini is the AI Studio free tier; pass --allow-ai-studio to use it anyway")
+			fprintln(stderr, "ava-voice eval sim: --fallback-provider gemini is the AI Studio free tier; pass --allow-ai-studio to use it anyway")
 			return o, 2, false
 		}
 	default:
-		fprintln(stderr, "sheepdog eval sim: --fallback-provider must be vertex, deepseek, anthropic, gemini or none")
+		fprintln(stderr, "ava-voice eval sim: --fallback-provider must be vertex, deepseek, anthropic, gemini or none")
 		return o, 2, false
 	}
 	if o.live && o.fallback != "" && o.fallback == o.provider {
-		fprintln(stderr, "sheepdog eval sim: --fallback-provider must differ from --provider")
+		fprintln(stderr, "ava-voice eval sim: --fallback-provider must differ from --provider")
 		return o, 2, false
 	}
 	return o, 0, true
@@ -168,25 +168,25 @@ func runEvalSim(ctx context.Context, args []string, stdout, stderr io.Writer) in
 	}
 	if o.envFile != "" {
 		if err := config.LoadEnvFile(o.envFile); err != nil {
-			fprintf(stderr, "sheepdog eval sim: %v\n", err)
+			fprintf(stderr, "ava-voice eval sim: %v\n", err)
 			return 1
 		}
 	}
 	cfg, err := config.Load(o.configPath)
 	if err != nil {
-		fprintf(stderr, "sheepdog: %v\n", err)
+		fprintf(stderr, "ava-voice: %v\n", err)
 		return 1
 	}
 	scenarios, err := loadSimScenarios(o.files, o.filter)
 	if err != nil {
-		fprintf(stderr, "sheepdog eval sim: %v\n", err)
+		fprintf(stderr, "ava-voice eval sim: %v\n", err)
 		return 1
 	}
 	// Daemon events go to the run files (--events), not the terminal.
 	log := logging.NopLogger{}
 	opts, err := evalSimOptions(o, cfg, log)
 	if err != nil {
-		fprintf(stderr, "sheepdog eval sim: %v\n", err)
+		fprintf(stderr, "ava-voice eval sim: %v\n", err)
 		return 1
 	}
 	started := time.Now()
@@ -205,7 +205,7 @@ func runEvalSim(ctx context.Context, args []string, stdout, stderr io.Writer) in
 		rep := eval.NewCampaignReport(started, simSetup(o, opts, cfg), o.repeat, runs, meter)
 		rep.NorthStar = eval.NorthStarBlock(runs, eval.NorthStarOptions{Tier: "1", Scenarios: scenarios, EventsDir: opts.EventsDir})
 		if err := writeSimReports(o.out, rep); err != nil {
-			fprintf(stderr, "sheepdog eval sim: %v\n", err)
+			fprintf(stderr, "ava-voice eval sim: %v\n", err)
 			return 1
 		}
 		fprintf(stderr, "reports: %s, %s\n", filepath.Join(o.out, "report.json"), filepath.Join(o.out, "report.md"))

@@ -78,7 +78,7 @@ func (n Notification) CollapseID() string {
 	return id
 }
 
-func (n Notification) title() string { return cmp.Or(n.Agent, "Sheepdog") }
+func (n Notification) title() string { return cmp.Or(n.Agent, "Ava Voice") }
 
 func (n Notification) priority() string { return "10" }
 
@@ -114,5 +114,5 @@ func (n Notification) Payload() map[string]any {
 	if n.Computer != "" {
 		sd["computer"] = n.Computer
 	}
-	return map[string]any{"aps": aps, "sheepdog": sd}
+	return map[string]any{"aps": aps, "ava-voice": sd}
 }

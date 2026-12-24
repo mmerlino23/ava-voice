@@ -146,7 +146,7 @@ func TestStoreRefusesRealHome(t *testing.T) {
 	if err != nil {
 		t.Skip(err)
 	}
-	p := Paths{DataDir: filepath.Join(home, ".local", "share", "sheepdog")}
+	p := Paths{DataDir: filepath.Join(home, ".local", "share", "ava-voice")}
 	if SaveState(p.State("guard-test"), flow.State{}) == nil {
 		t.Fatal("SaveState wrote under the real home")
 	}

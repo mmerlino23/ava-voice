@@ -76,7 +76,7 @@ func TestServeRuntimeLogRetentionAndRedaction(t *testing.T) {
 	cfg, data, _ := lifeSetup(t, "[events]\nretention_days = 3\n")
 	const secret = "sk-SecretThatMustNotBeLogged000"
 	t.Setenv("OPENAI_API_KEY", secret)
-	t.Setenv("SHEEPDOG_WEB_PORT", "0")
+	t.Setenv("AVA_VOICE_WEB_PORT", "0")
 	old := filepath.Join(data, "events", "2020-01-01.jsonl")
 	recent := filepath.Join(data, "events", time.Now().UTC().Format("2006-01-02")+".jsonl")
 	for _, p := range []string{old, recent} {

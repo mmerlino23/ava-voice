@@ -23,7 +23,7 @@ const activityAttributesType = "VoiceSessionAttributes"
 // startAlert is the alert Apple requires on a start. The relay and Apple
 // read it, so it names no agent and no question. It has no sound: the
 // notification about the same agent has one.
-var startAlert = map[string]string{"title": "Sheepdog", "body": "An agent is waiting for you"}
+var startAlert = map[string]string{"title": "Ava Voice", "body": "An agent is waiting for you"}
 
 // RegisterActivityStart stores a paired device's push-to-start token.
 func (s *Sender) RegisterActivityStart(deviceID, token, environment string) error {

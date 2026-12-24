@@ -94,8 +94,8 @@ func testHerdr() config.Herdr {
 
 func TestDetect(t *testing.T) {
 	panel := testPanel(map[string]string{
-		"mods/sheepdog/main.js":       "main",
-		"mods/sheepdog/model/view.js": "view",
+		"mods/ava-voice/main.js":       "main",
+		"mods/ava-voice/model/view.js": "view",
 	})
 	for _, tc := range []struct {
 		name  string
@@ -120,7 +120,7 @@ func TestDetect(t *testing.T) {
 				goos: "linux", home: "/fake/home",
 				env:     map[string]string{"HERDR_APP_HOME": "/custom/herdr-app"},
 				paths:   map[string]bool{"hc": true, "herdr-app": true},
-				dirs:    map[string]bool{"/custom/herdr-app/mods/sheepdog": true},
+				dirs:    map[string]bool{"/custom/herdr-app/mods/ava-voice": true},
 				sockets: map[string]bool{"/fake/hc.sock": true},
 			},
 			want: Environment{
@@ -145,13 +145,13 @@ func TestDetect(t *testing.T) {
 				env:   map[string]string{"HERDR_APP_HOME": "/fake/app-home"},
 				paths: map[string]bool{"herdr": true, "herdr-core": true},
 				dirs: map[string]bool{
-					"/Applications/Herdr.app": true, "/Applications/Sheepdog.app": true,
-					"/fake/app-home/mods/sheepdog": true,
+					"/Applications/Herdr.app": true, "/Applications/Ava Voice.app": true,
+					"/fake/app-home/mods/ava-voice": true,
 				},
 				files: map[string]string{
-					"/fake/app-home/mods/sheepdog/main.js":       "main",
-					"/fake/app-home/mods/sheepdog/model/view.js": "view",
-					"/fake/app-home/mods/sheepdog/extra.txt":     "kept",
+					"/fake/app-home/mods/ava-voice/main.js":       "main",
+					"/fake/app-home/mods/ava-voice/model/view.js": "view",
+					"/fake/app-home/mods/ava-voice/extra.txt":     "kept",
 				},
 				sockets: map[string]bool{"/fake/old.sock": true, "/fake/hc.sock": true},
 			},
@@ -166,11 +166,11 @@ func TestDetect(t *testing.T) {
 			probe: &fakeProbe{
 				goos: "darwin", home: "/fake/home",
 				paths: map[string]bool{"herdr-app": true},
-				dirs:  map[string]bool{"/fake/home/.config/herdr-app/mods/sheepdog": true},
+				dirs:  map[string]bool{"/fake/home/.config/herdr-app/mods/ava-voice": true},
 				files: map[string]string{
-					"/fake/home/.config/herdr-app/mods/sheepdog/main.js":       "main",
-					"/fake/home/.config/herdr-app/mods/sheepdog/model/view.js": "old",
-					"/fake/home/.config/herdr-app/mods/sheepdog/gpui-kit.d.ts": "extra",
+					"/fake/home/.config/herdr-app/mods/ava-voice/main.js":       "main",
+					"/fake/home/.config/herdr-app/mods/ava-voice/model/view.js": "old",
+					"/fake/home/.config/herdr-app/mods/ava-voice/gpui-kit.d.ts": "extra",
 				},
 			},
 			want: Environment{
@@ -182,7 +182,7 @@ func TestDetect(t *testing.T) {
 			probe: &fakeProbe{
 				goos: "linux", home: "/fake/home",
 				dirs: map[string]bool{
-					"/Applications/Herdr.app": true, "/Applications/Sheepdog.app": true,
+					"/Applications/Herdr.app": true, "/Applications/Ava Voice.app": true,
 				},
 			},
 			want: Environment{
@@ -201,7 +201,7 @@ func TestDetect(t *testing.T) {
 
 func TestDetectHerdrAppLayout(t *testing.T) {
 	const home = "/fake/app-home"
-	docked := `{"id":"root","type":"row","children":[{"id":"panel","type":"block","content":{"mod":"sheepdog"}}]}`
+	docked := `{"id":"root","type":"row","children":[{"id":"panel","type":"block","content":{"mod":"ava-voice"}}]}`
 	notDocked := `{"id":"root","type":"row","children":[{"id":"main","type":"block","content":{"mod":"tabs"}}]}`
 	wantLayout := []byte(docked)
 	for _, tc := range []struct {
@@ -222,22 +222,22 @@ func TestDetectHerdrAppLayout(t *testing.T) {
 			home + "/shared.json":         `{"layout":"custom"}`,
 			home + "/layouts/custom.json": docked,
 		}, shown: "custom", docked: true},
-		{name: "sheepdog layout missing", files: map[string]string{
+		{name: "ava-voice layout missing", files: map[string]string{
 			home + "/shared.json":       `{"layout":"work"}`,
 			home + "/layouts/work.json": notDocked,
 		}, shown: "work"},
-		{name: "sheepdog layout current", files: map[string]string{
-			home + "/shared.json":           `{"layout":"sheepdog"}`,
-			home + "/layouts/sheepdog.json": string(wantLayout),
-		}, shown: "sheepdog", docked: true},
-		{name: "sheepdog layout resized is still current", files: map[string]string{
-			home + "/shared.json":           `{"layout":"sheepdog"}`,
-			home + "/layouts/sheepdog.json": `{"id":"root","type":"row","active":"panel","children":[{"id":"panel","type":"block","size":{"px":420},"hidden":true,"content":{"mod":"sheepdog"}}]}`,
-		}, shown: "sheepdog", docked: true},
-		{name: "sheepdog layout different", files: map[string]string{
+		{name: "ava-voice layout current", files: map[string]string{
+			home + "/shared.json":           `{"layout":"ava-voice"}`,
+			home + "/layouts/ava-voice.json": string(wantLayout),
+		}, shown: "ava-voice", docked: true},
+		{name: "ava-voice layout resized is still current", files: map[string]string{
+			home + "/shared.json":           `{"layout":"ava-voice"}`,
+			home + "/layouts/ava-voice.json": `{"id":"root","type":"row","active":"panel","children":[{"id":"panel","type":"block","size":{"px":420},"hidden":true,"content":{"mod":"ava-voice"}}]}`,
+		}, shown: "ava-voice", docked: true},
+		{name: "ava-voice layout different", files: map[string]string{
 			home + "/shared.json":           `{"layout":"work"}`,
 			home + "/layouts/work.json":     notDocked,
-			home + "/layouts/sheepdog.json": `{"id":"root","type":"row"}`,
+			home + "/layouts/ava-voice.json": `{"id":"root","type":"row"}`,
 		}, shown: "work"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -271,12 +271,12 @@ func TestAdviseBackend(t *testing.T) {
 		{name: "already hc", backend: config.HerdrBackendHC, env: Environment{OldHerdr: old, HerdrCore: core}},
 		{name: "auto both default old", env: Environment{OldHerdr: old, HerdrCore: core}, want: BackendAdvice{Ask: true, Default: config.HerdrBackendHerdr, Why: "Both are running, and auto would pick herdr-tui."}},
 		{name: "auto both with app default core", env: Environment{OldHerdr: old, HerdrCore: core, HerdrApp: true}, want: BackendAdvice{Ask: true, Default: config.HerdrBackendHC, Why: "Both are running, and auto would pick herdr-tui."}},
-		{name: "auto core answers", env: Environment{HerdrCore: core, OldHerdr: installedOld}, want: BackendAdvice{Set: config.HerdrBackendHC, Why: "Only herdr-core is running, so Sheepdog uses it."}},
-		{name: "auto old answers with app and core installed", env: Environment{OldHerdr: old, HerdrCore: installedCore, HerdrApp: true}, want: BackendAdvice{Set: config.HerdrBackendHerdr, Why: "Only herdr-tui is running, so Sheepdog uses it."}},
-		{name: "auto old answers alone", env: Environment{OldHerdr: old}, want: BackendAdvice{Set: config.HerdrBackendHerdr, Why: "Only herdr-tui is running, so Sheepdog uses it."}},
-		{name: "auto neither core installed", env: Environment{HerdrCore: installedCore}, want: BackendAdvice{Set: config.HerdrBackendHC, Why: "Only herdr-core is installed, so Sheepdog uses it."}},
-		{name: "auto neither old installed", env: Environment{OldHerdr: installedOld}, want: BackendAdvice{Set: config.HerdrBackendHerdr, Why: "Only herdr-tui is installed, so Sheepdog uses it."}},
-		{name: "auto neither both installed is left to auto", env: Environment{OldHerdr: installedOld, HerdrCore: installedCore, HerdrApp: true}, want: BackendAdvice{Why: "Both are installed and neither is running: Sheepdog uses whichever starts first."}},
+		{name: "auto core answers", env: Environment{HerdrCore: core, OldHerdr: installedOld}, want: BackendAdvice{Set: config.HerdrBackendHC, Why: "Only herdr-core is running, so Ava Voice uses it."}},
+		{name: "auto old answers with app and core installed", env: Environment{OldHerdr: old, HerdrCore: installedCore, HerdrApp: true}, want: BackendAdvice{Set: config.HerdrBackendHerdr, Why: "Only herdr-tui is running, so Ava Voice uses it."}},
+		{name: "auto old answers alone", env: Environment{OldHerdr: old}, want: BackendAdvice{Set: config.HerdrBackendHerdr, Why: "Only herdr-tui is running, so Ava Voice uses it."}},
+		{name: "auto neither core installed", env: Environment{HerdrCore: installedCore}, want: BackendAdvice{Set: config.HerdrBackendHC, Why: "Only herdr-core is installed, so Ava Voice uses it."}},
+		{name: "auto neither old installed", env: Environment{OldHerdr: installedOld}, want: BackendAdvice{Set: config.HerdrBackendHerdr, Why: "Only herdr-tui is installed, so Ava Voice uses it."}},
+		{name: "auto neither both installed is left to auto", env: Environment{OldHerdr: installedOld, HerdrCore: installedCore, HerdrApp: true}, want: BackendAdvice{Why: "Both are installed and neither is running: Ava Voice uses whichever starts first."}},
 		{name: "auto nothing"},
 		{name: "empty both is auto", env: Environment{OldHerdr: old, HerdrCore: core}, want: BackendAdvice{Ask: true, Default: config.HerdrBackendHerdr, Why: "Both are running, and auto would pick herdr-tui."}},
 	} {
@@ -291,44 +291,44 @@ func TestAdviseBackend(t *testing.T) {
 
 func TestInstallPanel(t *testing.T) {
 	panel := testPanel(map[string]string{
-		"mods/sheepdog/main.js":     "version one",
-		"mods/sheepdog/ui/panel.js": "panel one",
-		"mods/sheepdog/mod.json":    `{"place":"right"}`,
-		"mods/sheepdog/logo.svg":    "<svg/>",
+		"mods/ava-voice/main.js":     "version one",
+		"mods/ava-voice/ui/panel.js": "panel one",
+		"mods/ava-voice/mod.json":    `{"place":"right"}`,
+		"mods/ava-voice/logo.svg":    "<svg/>",
 	})
 	home := t.TempDir()
 	if err := InstallPanel(home, panel); err != nil {
 		t.Fatal(err)
 	}
 	for name, want := range map[string]string{
-		"mods/sheepdog/main.js":     "version one",
-		"mods/sheepdog/ui/panel.js": "panel one",
+		"mods/ava-voice/main.js":     "version one",
+		"mods/ava-voice/ui/panel.js": "panel one",
 	} {
 		got, err := os.ReadFile(filepath.Join(home, filepath.FromSlash(name)))
 		if err != nil || string(got) != want {
 			t.Errorf("%s = %q, %v; want %q", name, got, err, want)
 		}
 	}
-	for _, name := range []string{"mods", "mods/sheepdog", "mods/sheepdog/ui"} {
+	for _, name := range []string{"mods", "mods/ava-voice", "mods/ava-voice/ui"} {
 		st, err := os.Stat(filepath.Join(home, filepath.FromSlash(name)))
 		if err != nil || st.Mode().Perm() != 0o755 {
 			t.Errorf("%s mode = %v, %v; want 0755", name, st.Mode().Perm(), err)
 		}
 	}
-	st, err := os.Stat(filepath.Join(home, "mods/sheepdog/main.js"))
+	st, err := os.Stat(filepath.Join(home, "mods/ava-voice/main.js"))
 	if err != nil || st.Mode().Perm() != 0o644 {
 		t.Errorf("main.js mode = %v, %v; want 0644", st.Mode().Perm(), err)
 	}
 
-	extra := filepath.Join(home, "mods/sheepdog/README.md")
+	extra := filepath.Join(home, "mods/ava-voice/README.md")
 	if err := os.WriteFile(extra, []byte("mine"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	panel["mods/sheepdog/main.js"].Data = []byte("version two")
+	panel["mods/ava-voice/main.js"].Data = []byte("version two")
 	if err := InstallPanel(home, panel); err != nil {
 		t.Fatal(err)
 	}
-	if got, _ := os.ReadFile(filepath.Join(home, "mods/sheepdog/main.js")); string(got) != "version two" {
+	if got, _ := os.ReadFile(filepath.Join(home, "mods/ava-voice/main.js")); string(got) != "version two" {
 		t.Errorf("updated main.js = %q", got)
 	}
 	if got, _ := os.ReadFile(extra); string(got) != "mine" {
@@ -367,7 +367,7 @@ func TestDoctorWarnsOnEnvOverridesAndMinimalServicePATH(t *testing.T) {
 		OS:           "darwin",
 		HerdrApp:     true,
 		HerdrAppHome: "/tmp/custom-app",
-		ShownLayout:  "sheepdog",
+		ShownLayout:  "ava-voice",
 		PanelDocked:  true,
 		Panel:        PanelCurrent,
 		SheepdogApp:  true,
@@ -390,7 +390,7 @@ func TestDoctorWarnsOnEnvOverridesAndMinimalServicePATH(t *testing.T) {
 	if r := byName["HC_SESSION"]; r.Status != Warn || !strings.Contains(r.Detail, "scratch") {
 		t.Errorf("HC_SESSION check = %+v", r)
 	}
-	if r := byName["login service"]; r.Status != Warn || !strings.Contains(r.Fix, "sheepdog service install") {
+	if r := byName["login service"]; r.Status != Warn || !strings.Contains(r.Fix, "ava-voice service install") {
 		t.Errorf("login service check = %+v", r)
 	}
 }
@@ -409,16 +409,16 @@ func TestDoctorEnvironmentResults(t *testing.T) {
 	for _, r := range Doctor(context.Background(), cfg, DoctorOptions{Environment: &env}) {
 		byName[r.Name] = r
 	}
-	if r := byName["herdr-app panel"]; r.Status != Warn || r.Fix != "sheepdog setup installs it" {
+	if r := byName["herdr-app panel"]; r.Status != Warn || r.Fix != "ava-voice setup installs it" {
 		t.Errorf("missing panel = %+v", r)
 	}
 	if r, ok := byName["herdr-app layout"]; ok {
 		t.Errorf("missing panel produced a layout check: %+v", r)
 	}
-	if r := byName["Sheepdog.app"]; r.Status != Warn || r.Fix != "brew install --cask kccarlos/tap/sheepdog-app" {
+	if r := byName["Ava Voice.app"]; r.Status != Warn || r.Fix != "brew install --cask kccarlos/tap/sheepdog-app" {
 		t.Errorf("missing app = %+v", r)
 	}
-	if r := byName["herdr backend"]; r.Status != Warn || r.Fix != "run sheepdog setup to choose" {
+	if r := byName["herdr backend"]; r.Status != Warn || r.Fix != "run ava-voice setup to choose" {
 		t.Errorf("backend advice = %+v", r)
 	}
 	// Under auto, one herdr running (or installed) needs no pin: the daemon
@@ -439,12 +439,12 @@ func TestDoctorEnvironmentResults(t *testing.T) {
 	if r := byName["herdr-app panel"]; r.Status != OK || !strings.Contains(r.Detail, "matches") {
 		t.Errorf("current panel = %+v", r)
 	}
-	if r := byName["Sheepdog.app"]; r.Status != OK {
+	if r := byName["Ava Voice.app"]; r.Status != OK {
 		t.Errorf("installed app = %+v", r)
 	}
 	if r := byName["herdr-app layout"]; r.Status != Warn ||
 		r.Detail != "the panel is installed but not docked in the layout herdr-app shows (main)" ||
-		r.Fix != "sheepdog setup switches to the Sheepdog layout, or open the panel and choose Copy my layout" {
+		r.Fix != "ava-voice setup switches to the Ava Voice layout, or open the panel and choose Copy my layout" {
 		t.Errorf("undocked panel = %+v", r)
 	}
 	if r, ok := byName["herdr backend"]; ok {
@@ -468,8 +468,8 @@ func TestDoctorEnvironmentResults(t *testing.T) {
 	if r := byName["herdr-app panel"]; r.Status != Skip || r.Detail != "herdr-app not found" {
 		t.Errorf("not applicable panel = %+v", r)
 	}
-	if r, ok := byName["Sheepdog.app"]; ok {
-		t.Errorf("linux produced Sheepdog.app result: %+v", r)
+	if r, ok := byName["Ava Voice.app"]; ok {
+		t.Errorf("linux produced Ava Voice.app result: %+v", r)
 	}
 }
 

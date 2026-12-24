@@ -15,7 +15,7 @@ import (
 var t0 = time.Date(2026, 9, 17, 16, 55, 0, 0, time.UTC)
 
 func tr(pane string, from, to herdr.State, at time.Time) herdr.Transition {
-	return herdr.Transition{PaneID: pane, From: from, To: to, At: at, Agent: "codex", WorkspaceID: "w5", WorkspaceLabel: "sheepdog-recon", Source: "socket"}
+	return herdr.Transition{PaneID: pane, From: from, To: to, At: at, Agent: "codex", WorkspaceID: "w5", WorkspaceLabel: "ava-voice-recon", Source: "socket"}
 }
 
 func mustApply(t *testing.T, s *Store, x herdr.Transition) (Agent, bool) {
@@ -34,7 +34,7 @@ func TestApplySequenceBuildsTable(t *testing.T) {
 	}
 
 	a, changed := mustApply(t, s, tr("w5:p1", "", herdr.StateIdle, t0))
-	if !changed || a.Alias != "sheepdog-recon-codex" || !a.AliasAuto || a.Kind != "codex" || a.State != herdr.StateIdle || !a.StateSince.Equal(t0) {
+	if !changed || a.Alias != "ava-voice-recon-codex" || !a.AliasAuto || a.Kind != "codex" || a.State != herdr.StateIdle || !a.StateSince.Equal(t0) {
 		t.Fatalf("after discovery: %+v", a)
 	}
 
@@ -127,7 +127,7 @@ func TestPersistenceRoundTrip(t *testing.T) {
 		t.Fatal(err)
 	}
 	a, ok := s2.Get("w5:p1")
-	if !ok || a.Alias != "auth" || a.AliasAuto || a.State != herdr.StateBlocked || !a.StateSince.Equal(t0.Add(5*time.Second)) || a.Kind != "codex" || a.WorkspaceLabel != "sheepdog-recon" {
+	if !ok || a.Alias != "auth" || a.AliasAuto || a.State != herdr.StateBlocked || !a.StateSince.Equal(t0.Add(5*time.Second)) || a.Kind != "codex" || a.WorkspaceLabel != "ava-voice-recon" {
 		t.Fatalf("restored row = %+v", a)
 	}
 	if a.LastBlock == nil || !a.LastBlock.SeenAt.Equal(t0.Add(5*time.Second)) {
@@ -186,16 +186,16 @@ func TestAliasDefaultsAndUniqueness(t *testing.T) {
 	// Two agents of the same kind in the same workspace: -2 suffix.
 	y := tr("w5:p1", "", herdr.StateIdle, t0)
 	a, _ = mustApply(t, s, y)
-	if a.Alias != "sheepdog-recon-codex" {
+	if a.Alias != "ava-voice-recon-codex" {
 		t.Errorf("first derived = %q", a.Alias)
 	}
 	z := tr("w5:p2", "", herdr.StateIdle, t0)
 	a, _ = mustApply(t, s, z)
-	if a.Alias != "sheepdog-recon-codex-2" {
+	if a.Alias != "ava-voice-recon-codex-2" {
 		t.Errorf("second derived = %q", a.Alias)
 	}
 	z3 := tr("w5:p3", "", herdr.StateIdle, t0)
-	if a, _ = mustApply(t, s, z3); a.Alias != "sheepdog-recon-codex-3" {
+	if a, _ = mustApply(t, s, z3); a.Alias != "ava-voice-recon-codex-3" {
 		t.Errorf("third derived = %q", a.Alias)
 	}
 	if !strings.Contains(warn.String(), "already used") {
@@ -227,7 +227,7 @@ func TestAliasDefaultsAndUniqueness(t *testing.T) {
 	if err := s.SetAlias("w404:p1", "x"); err == nil {
 		t.Error("unknown pane should be rejected")
 	}
-	if a, _ := s.Get("w5:p3"); a.Alias != "sheepdog-recon-codex-3" {
+	if a, _ := s.Get("w5:p3"); a.Alias != "ava-voice-recon-codex-3" {
 		t.Errorf("rejected SetAlias must not change alias: %q", a.Alias)
 	}
 
@@ -258,16 +258,16 @@ func TestConfiguredAliasesThatCollideStayApart(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for p, want := range map[string]string{"w5:p1": "Auth", "w5:p2": "auth-2", "w5:p3": "sheepdog-recon-codex-3"} {
+	for p, want := range map[string]string{"w5:p1": "Auth", "w5:p2": "auth-2", "w5:p3": "ava-voice-recon-codex-3"} {
 		if a, _ := s2.Get(p); a.Alias != want {
 			t.Errorf("%s alias = %q, want %q", p, a.Alias, want)
 		}
 	}
-	s3, err := Open(path, Options{Aliases: map[string]string{"w5:p2": "sheepdog-recon-codex"}})
+	s3, err := Open(path, Options{Aliases: map[string]string{"w5:p2": "ava-voice-recon-codex"}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if a, _ := s3.Get("w5:p1"); a.Alias == "sheepdog-recon-codex" {
+	if a, _ := s3.Get("w5:p1"); a.Alias == "ava-voice-recon-codex" {
 		t.Errorf("the derived alias did not give way to the pinned one: %+v", a)
 	}
 	// A new pane pinned to a name already held in other letters.
@@ -308,12 +308,12 @@ func TestCollidingAliasesDoNotSwapAtARestart(t *testing.T) {
 // A configured name that shows up after a derived one gets it at once, as
 // after a restart.
 func TestConfiguredAliasTakesItsNameFromADerivedOne(t *testing.T) {
-	s, _ := Open("", Options{Aliases: map[string]string{"w9:p1": "Sheepdog-Recon-Codex"}})
+	s, _ := Open("", Options{Aliases: map[string]string{"w9:p1": "Ava Voice-Recon-Codex"}})
 	mustApply(t, s, tr("w5:p1", "", herdr.StateIdle, t0))
-	if a, _ := mustApply(t, s, tr("w9:p1", "", herdr.StateIdle, t0)); a.Alias != "Sheepdog-Recon-Codex" {
+	if a, _ := mustApply(t, s, tr("w9:p1", "", herdr.StateIdle, t0)); a.Alias != "Ava Voice-Recon-Codex" {
 		t.Errorf("configured = %q", a.Alias)
 	}
-	if a, _ := s.Get("w5:p1"); a.Alias != "sheepdog-recon-codex-2" {
+	if a, _ := s.Get("w5:p1"); a.Alias != "ava-voice-recon-codex-2" {
 		t.Errorf("derived = %q, want it to give way", a.Alias)
 	}
 }

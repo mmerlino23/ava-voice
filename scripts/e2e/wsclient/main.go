@@ -20,7 +20,7 @@ import (
 
 func main() {
 	url := flag.String("url", "ws://127.0.0.1:7777/ws", "daemon /ws address")
-	name := flag.String("name", "sheepdog-mac", "client name")
+	name := flag.String("name", "ava-voice-mac", "client name")
 	platform := flag.String("platform", "macos", "client platform")
 	say := flag.String("say", "", "send this text message once attached")
 	max := flag.Duration("max", 30*time.Minute, "give up after")

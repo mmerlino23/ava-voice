@@ -166,7 +166,7 @@ func testVertexRateLimitBacksOff(t *testing.T) {
 // status; a 404 (the wrong API version, 0.1.40 and 0.1.41) is not called a
 // rate limit, and a 429 still is one.
 func TestRefusedHandshakeSaysWhy(t *testing.T) {
-	for status, want := range map[int]string{404: "update Sheepdog", 403: "HTTP 403: check your Gemini key", 429: "rate limited"} {
+	for status, want := range map[int]string{404: "update Ava Voice", 403: "HTTP 403: check your Gemini key", 429: "rate limited"} {
 		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(status) }))
 		d := newSDKDialer(nil)
 		d.baseURL = "ws" + strings.TrimPrefix(srv.URL, "http") + "/"

@@ -515,7 +515,7 @@ func observeWake(t *testing.T, cli, screen string) (seq int64, confirmed bool, r
 	client := hc.NewClient(srv.Path)
 	app := map[string]string{"claude": "claude-code", world.CodexCLI: "codex", world.AgyCLI: "antigravity"}[cli]
 	srv.Add(hc.Terminal{Address: "t-wake", State: "live", CreatedMS: 1000,
-		Labels: map[string]string{"sheepdog.run": "r-wake", "sheepdog.cli": cli}, Status: &hc.Status{App: app, State: "idle"}})
+		Labels: map[string]string{"ava-voice.run": "r-wake", "ava-voice.cli": cli}, Status: &hc.Status{App: app, State: "idle"}})
 	srv.SetScreen("t-wake", screen)
 	evs, err := world.ObserveRun(context.Background(), client, flow.RunRecord{ID: "r-wake", Address: "t-wake", CreatedMS: 1000,
 		Role: flow.RoleCoordinator, CLI: cli, State: flow.PhaseWorking, StartedAt: time.Now()}, world.RunObservation{PendingWake: true})

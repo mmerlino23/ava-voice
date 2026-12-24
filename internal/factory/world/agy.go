@@ -36,7 +36,7 @@ func AgyArgv(model, session, prompt string) []string {
 // agyFetchOnlySSH lets git use ssh only to fetch: the remote command (ssh's
 // last argument) must be upload-pack or upload-archive with no shell
 // metacharacters, so no receive-pack spelling or chained command gets through.
-const agyFetchOnlySSH = `f() { for c; do :; done; case "$c" in *[';&|` + "`$<>()\n" + `']*) ;; "git-upload-pack "*|"git upload-pack "*|"git-upload-archive "*|"git upload-archive "*) exec ssh "$@";; esac; echo "sheepdog: reviewers cannot push; ssh is for fetch only" >&2; exit 1; }; f`
+const agyFetchOnlySSH = `f() { for c; do :; done; case "$c" in *[';&|` + "`$<>()\n" + `']*) ;; "git-upload-pack "*|"git upload-pack "*|"git-upload-archive "*|"git upload-archive "*) exec ssh "$@";; esac; echo "ava-voice: reviewers cannot push; ssh is for fetch only" >&2; exit 1; }; f`
 
 // agyNoGitHubWrites is the env(1) part that keeps a read-only agy run from
 // writing to GitHub. gh gets a token that cannot work (an env token wins over
@@ -49,10 +49,10 @@ const agyFetchOnlySSH = `f() { for c; do :; done; case "$c" in *[';&|` + "`$<>()
 // deliberate undo (unset env, git -c, ssh by hand, .netrc, a URL password).
 var agyNoGitHubWrites = []string{
 	"-u", "GITHUB_TOKEN", "-u", "GH_ENTERPRISE_TOKEN", "-u", "GITHUB_ENTERPRISE_TOKEN",
-	"GH_TOKEN=sheepdog-reviewer-no-token", "GIT_TERMINAL_PROMPT=0", "GIT_ASKPASS=", "SSH_ASKPASS=", "GIT_SSH_VARIANT=ssh",
+	"GH_TOKEN=ava-voice-reviewer-no-token", "GIT_TERMINAL_PROMPT=0", "GIT_ASKPASS=", "SSH_ASKPASS=", "GIT_SSH_VARIANT=ssh",
 	"GIT_SSH_COMMAND=" + agyFetchOnlySSH,
 	"GIT_CONFIG_COUNT=3",
-	"GIT_CONFIG_KEY_0=url.sheepdog-reviewer-no-push://.pushInsteadOf", "GIT_CONFIG_VALUE_0=https://",
+	"GIT_CONFIG_KEY_0=url.ava-voice-reviewer-no-push://.pushInsteadOf", "GIT_CONFIG_VALUE_0=https://",
 	"GIT_CONFIG_KEY_1=credential.helper", "GIT_CONFIG_VALUE_1=",
 	"GIT_CONFIG_KEY_2=http.extraHeader", "GIT_CONFIG_VALUE_2=",
 }

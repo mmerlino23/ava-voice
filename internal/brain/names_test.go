@@ -14,15 +14,15 @@ import (
 // the old name right after a change, and the worker's session title.
 func TestRosterCarriesSpokenNames(t *testing.T) {
 	h := newHarness(t, braintest.NewModel(braintest.Step{Text: braintest.Reply("README Claude is working.", "")}), nil)
-	h.host.SetAgent(AgentInfo{PaneID: "w7:p1", Alias: "sheepdog-claude", Spoken: "README Claude", SpokenWas: "Claude", Title: "README", Kind: "claude", State: "working"})
-	h.host.SetAgent(AgentInfo{PaneID: "w8:p1", Alias: "sheepdog-codex", Spoken: "Codex", Title: "Run suite and report failure", Kind: "codex", State: "idle"})
+	h.host.SetAgent(AgentInfo{PaneID: "w7:p1", Alias: "ava-voice-claude", Spoken: "README Claude", SpokenWas: "Claude", Title: "README", Kind: "claude", State: "working"})
+	h.host.SetAgent(AgentInfo{PaneID: "w8:p1", Alias: "ava-voice-codex", Spoken: "Codex", Title: "Run suite and report failure", Kind: "codex", State: "idle"})
 	if _, err := h.ask("what's going on?", ""); err != nil {
 		t.Fatal(err)
 	}
 	sys := h.model.Calls()[0].System()
 	for _, want := range []string{
-		`- sheepdog-claude (claude), say "README Claude" (just renamed from "Claude"): working`,
-		`- sheepdog-codex (codex), say "Codex", session "Run suite and report failure": idle`,
+		`- ava-voice-claude (claude), say "README Claude" (just renamed from "Claude"): working`,
+		`- ava-voice-codex (codex), say "Codex", session "Run suite and report failure": idle`,
 		// A CEO-given alias is its own spoken name: nothing added.
 		"- auth (codex): working",
 	} {

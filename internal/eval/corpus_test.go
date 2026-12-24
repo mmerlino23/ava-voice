@@ -150,7 +150,7 @@ func TestJargonIn(t *testing.T) {
 		"It merged PR 51 and CI is green.":                     true,
 		"Version 2.1.0 is out.":                                true,
 		"It took 300 ms.":                                      true,
-		"Two sheepdog agents are idle; one needs your answer.": false,
+		"Two ava-voice agents are idle; one needs your answer.": false,
 	} {
 		if got := len(jargonIn(s)) > 0; got != want {
 			t.Errorf("jargonIn(%q) = %v, want jargon=%v", s, jargonIn(s), want)

@@ -16,20 +16,20 @@ import (
 // text as its first instruction, never an instruction to a running agent.
 func TestPromptToolSpawnsNewAgent(t *testing.T) {
 	h := newHarness(t, braintest.NewModel(
-		braintest.Step{Calls: []*genai.FunctionCall{braintest.FC(ToolPrompt, map[string]any{"new_agent_dir": "sheepdog-bench", "new_agent_model": "haiku", "text": "run the tests and tell me what fails"})}},
-		braintest.Step{Text: braintest.Reply("Starting a Claude in sheepdog-bench.", "")},
+		braintest.Step{Calls: []*genai.FunctionCall{braintest.FC(ToolPrompt, map[string]any{"new_agent_dir": "ava-voice-bench", "new_agent_model": "haiku", "text": "run the tests and tell me what fails"})}},
+		braintest.Step{Text: braintest.Reply("Starting a Claude in ava-voice-bench.", "")},
 	), nil)
-	if _, err := h.ask("open a cheap claude in sheepdog-bench and have it run the tests", ""); err != nil {
+	if _, err := h.ask("open a cheap claude in ava-voice-bench and have it run the tests", ""); err != nil {
 		t.Fatal(err)
 	}
-	want := SpawnRequest{Dir: "sheepdog-bench", Kind: SpawnClaude, Model: "haiku", Text: "run the tests and tell me what fails"}
+	want := SpawnRequest{Dir: "ava-voice-bench", Kind: SpawnClaude, Model: "haiku", Text: "run the tests and tell me what fails"}
 	if len(h.host.Spawned) != 1 || h.host.Spawned[0] != want {
 		t.Fatalf("spawned = %+v", h.host.Spawned)
 	}
 	if len(h.host.Prompts) != 0 {
 		t.Errorf("a spawn also prompted a running agent: %v", h.host.Prompts)
 	}
-	if !strings.Contains(h.model.Calls()[1].Text(), "Starting a new claude in sheepdog-bench.") {
+	if !strings.Contains(h.model.Calls()[1].Text(), "Starting a new claude in ava-voice-bench.") {
 		t.Errorf("the model did not see the spawn echo:\n%s", h.model.Calls()[1].Text())
 	}
 }

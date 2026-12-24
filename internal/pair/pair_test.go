@@ -73,7 +73,7 @@ func TestLinkRoundTrip(t *testing.T) {
 	if err != nil || in.DaemonID != "abc" || in.Name != "Studio Mac & co" || in.Pin != "pin_-x" || in.Code != "c0de" || len(in.Addresses) != 4 || HostPort(in.Addresses[2].URL) != "100.101.1.1:7777" {
 		t.Errorf("parse = %+v %v", in, err)
 	}
-	for _, bad := range []string{"https://x/voice", "https://x/voice#pair=1&d=a", "sheepdog://pair?u=x"} {
+	for _, bad := range []string{"https://x/voice", "https://x/voice#pair=1&d=a", "ava-voice://pair?u=x"} {
 		if _, err := ParseLink(bad); err == nil {
 			t.Errorf("%s parsed", bad)
 		}

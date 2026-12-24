@@ -49,8 +49,8 @@ func TestScaleTenRosterWithProjectsStaysWithinBar(t *testing.T) {
 	}
 	w1, _ := start(withFac)
 	defer w1.close()
-	w1.sup.HandleTransition(context.Background(), herdr.Transition{PaneID: "hc:w9", To: herdr.StateWorking, At: t0, Agent: "codex", Name: "worker-t8", Labels: map[string]string{"sheepdog.project": "proj-1a2b3c4d", "sheepdog.role": flow.RoleWorker}})
-	w1.sup.HandleTransition(context.Background(), herdr.Transition{PaneID: "hc:r9", To: herdr.StateWorking, At: t0, Agent: "claude", Name: "rev-t7", Labels: map[string]string{"sheepdog.project": "proj-1a2b3c4d", "sheepdog.role": flow.RoleReviewer}})
+	w1.sup.HandleTransition(context.Background(), herdr.Transition{PaneID: "hc:w9", To: herdr.StateWorking, At: t0, Agent: "codex", Name: "worker-t8", Labels: map[string]string{"ava-voice.project": "proj-1a2b3c4d", "ava-voice.role": flow.RoleWorker}})
+	w1.sup.HandleTransition(context.Background(), herdr.Transition{PaneID: "hc:r9", To: herdr.StateWorking, At: t0, Agent: "claude", Name: "rev-t7", Labels: map[string]string{"ava-voice.project": "proj-1a2b3c4d", "ava-voice.role": flow.RoleReviewer}})
 	facRoster := ""
 	for _, s := range w1.brain.PromptSections() {
 		if s.Name == "roster" {

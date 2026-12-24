@@ -69,7 +69,7 @@ func TestPair(t *testing.T) {
 		t.Fatalf("exit %d: %s", c, errb.String())
 	}
 	text := out.String()
-	for _, want := range []string{"lan        192.168.1.20:7777", "tailscale  100.101.102.103:7777", "works once", "▀", "Have the Sheepdog app? Scan the code there."} {
+	for _, want := range []string{"lan        192.168.1.20:7777", "tailscale  100.101.102.103:7777", "works once", "▀", "Have the Ava Voice app? Scan the code there."} {
 		if !strings.Contains(text, want) {
 			t.Errorf("output lacks %q:\n%s", want, text)
 		}
@@ -125,7 +125,7 @@ func TestPairOffersPhoneAccess(t *testing.T) {
 		{name: "input ended", typed: "", stderr: declined},
 		{name: "no terminal", typed: "y\n", noTTY: true, stderr: "in your own terminal"},
 		{name: "never comes back", typed: "y\n", stuck: true, turnedOn: true, stderr: "has not come back"},
-		{name: "the environment keeps it off", typed: "y\n", envWins: true, turnedOn: true, stderr: "SHEEPDOG_WEB_BIND set where sheepdog is started"},
+		{name: "the environment keeps it off", typed: "y\n", envWins: true, turnedOn: true, stderr: "AVA_VOICE_WEB_BIND set where ava-voice is started"},
 		{name: "turned on meanwhile", typed: "y\n", meanwhile: true, shown: true, stderr: "Phone access is on"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -290,7 +290,7 @@ func TestDaemonReadsTheBindFromItsEnvFile(t *testing.T) {
 			unsetWebEnv(t)
 			bindFromEnvFile = false
 			if tc.shell != "" {
-				t.Setenv("SHEEPDOG_WEB_BIND", tc.shell)
+				t.Setenv("AVA_VOICE_WEB_BIND", tc.shell)
 			}
 			cfg, _, _ := lifeSetup(t, "")
 			env := filepath.Join(filepath.Dir(cfg), ".env")
@@ -315,7 +315,7 @@ func TestDaemonReadsTheBindFromItsEnvFile(t *testing.T) {
 			spawnDetached = func(_, environ []string, _, _ string) (<-chan error, error) {
 				started = true
 				for _, kv := range environ {
-					if v, found := strings.CutPrefix(kv, "SHEEPDOG_WEB_BIND="); found {
+					if v, found := strings.CutPrefix(kv, "AVA_VOICE_WEB_BIND="); found {
 						got = v
 					}
 				}
@@ -325,7 +325,7 @@ func TestDaemonReadsTheBindFromItsEnvFile(t *testing.T) {
 				t.Fatal("start did not start a daemon")
 			}
 			if got != tc.want {
-				t.Errorf("the daemon gets SHEEPDOG_WEB_BIND=%q, want %q", got, tc.want)
+				t.Errorf("the daemon gets AVA_VOICE_WEB_BIND=%q, want %q", got, tc.want)
 			}
 		})
 	}
@@ -334,7 +334,7 @@ func TestDaemonReadsTheBindFromItsEnvFile(t *testing.T) {
 // unsetWebEnv clears the web overrides for the test (an empty value
 // still counts as set).
 func unsetWebEnv(t *testing.T) {
-	for _, k := range []string{"SHEEPDOG_WEB_BIND", "SHEEPDOG_WEB_PORT"} {
+	for _, k := range []string{"AVA_VOICE_WEB_BIND", "AVA_VOICE_WEB_PORT"} {
 		t.Setenv(k, "")
 		_ = os.Unsetenv(k)
 	}
@@ -367,7 +367,7 @@ func TestPairCompactFitsThePluginPopup(t *testing.T) {
 		t.Errorf("%d x %d does not fit the 72 x 42 popup", width, len(lines))
 	}
 	// It opens the Wi-Fi address, so it must not say that the code works anywhere.
-	if text := strings.Join(strings.Fields(out.String()), " "); !strings.Contains(text, "The browser uses this Wi-Fi. Away from home too: run sheepdog pair --browser tailscale") || strings.Contains(text, "Uses your Tailscale address") {
+	if text := strings.Join(strings.Fields(out.String()), " "); !strings.Contains(text, "The browser uses this Wi-Fi. Away from home too: run ava-voice pair --browser tailscale") || strings.Contains(text, "Uses your Tailscale address") {
 		t.Errorf("which address it opens:\n%s", text)
 	}
 }
@@ -381,7 +381,7 @@ func TestPairAsksOnlyWhichAddress(t *testing.T) {
 	t.Cleanup(func() { stdoutIsTerminal, pairPoll = origTTY, origPoll })
 	pairPoll = time.Millisecond
 	const question, warning = "Where will the phone's browser", "warns you first"
-	const app, needs = "Have the Sheepdog app? Scan the code there.", "the phone needs the Tailscale app, switched on"
+	const app, needs = "Have the Ava Voice app? Scan the code there.", "the phone needs the Tailscale app, switched on"
 	both, wifi := []string{"lan", "tailscale"}, []string{"lan"}
 	for _, tc := range []struct {
 		name, typed string

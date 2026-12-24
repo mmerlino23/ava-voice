@@ -121,8 +121,8 @@ func summarise(items []ConversationItem) string {
 func TestConversationRebuiltFromTheLog(t *testing.T) {
 	_, hs := convoServer(t, syntheticLog(t))
 	resp := getConversation(t, hs, "")
-	want := "notice:Sheepdog started. | shepherd:what is auth doing | dog:Auth is running the tests. | " +
-		"notice:Sheepdog started. | shepherd:what's everyone doing? | dog:Auth is working. | " +
+	want := "notice:Ava Voice started. | shepherd:what is auth doing | dog:Auth is running the tests. | " +
+		"notice:Ava Voice started. | shepherd:what's everyone doing? | dog:Auth is working. | " +
 		"approval:auth asks to run git diff. | push:auth asks to run git diff. | approval:docs asks to write a file. | " +
 		"notice:Voice reconnected; the conversation continues. | shepherd:tell docs to stop"
 	if got := summarise(resp.Items); got != want {

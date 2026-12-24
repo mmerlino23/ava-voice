@@ -65,8 +65,8 @@ func buildReport(ctx context.Context, o reportOptions) string {
 		b.WriteString(strings.TrimRight(s, "\n"))
 		b.WriteString("\n```\n")
 	}
-	b.WriteString("## sheepdog diagnostic report\n\n")
-	fmt.Fprintf(&b, "Generated %s by `sheepdog doctor --report`. Secrets, keys and tokens are replaced by %s; review before posting.\n", o.now.UTC().Format(time.RFC3339), redact.Mask)
+	b.WriteString("## ava-voice diagnostic report\n\n")
+	fmt.Fprintf(&b, "Generated %s by `ava-voice doctor --report`. Secrets, keys and tokens are replaced by %s; review before posting.\n", o.now.UTC().Format(time.RFC3339), redact.Mask)
 
 	h("Versions")
 	exe, _ := osExecutable()

@@ -21,8 +21,8 @@ func holdWake(s *flow.State, ti int, row, why, ask string, f flow.Facts, bin str
 	if slices.ContainsFunc(s.Project.Wakes, func(w flow.Wake) bool { return w.Task == t.ID && w.Key == k }) {
 		return "wake already held"
 	}
-	bin = cmp.Or(bin, "sheepdog")
-	why = strings.ReplaceAll(why, "sheepdog factory ", bin+" factory ")
+	bin = cmp.Or(bin, "ava-voice")
+	why = strings.ReplaceAll(why, "ava-voice factory ", bin+" factory ")
 	if k == "worker_failed" || strings.HasPrefix(k, "reviewer_failed@") {
 		why += fmt.Sprintf("; run `%s factory task retry %s --why \"<why>\"`", bin, t.ID)
 	}

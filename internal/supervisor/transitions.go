@@ -453,7 +453,7 @@ func (s *Supervisor) recordResult(paneID, spoken, stopReason string) {
 }
 
 // terminalQuestion is the question shown for a box herdr.BoxAsks sees.
-const terminalQuestion = "a question Sheepdog cannot answer"
+const terminalQuestion = "a question Ava Voice cannot answer"
 
 // exitAfterPrompt is how soon after a prompt an agent's release is still an
 // exit at that prompt: herdr can tell the state before it unlists the agent.

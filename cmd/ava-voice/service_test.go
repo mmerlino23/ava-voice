@@ -41,12 +41,12 @@ func TestServiceDryRun(t *testing.T) {
 	home, calls := fakeService(t)
 	cfg := filepath.Join(home, "config.toml")
 	var out, errb strings.Builder
-	code := run(context.Background(), []string{"service", "install", "--dry-run", "--binary", "/usr/local/bin/sheepdog", "--config", cfg, "--env-file", filepath.Join(home, "x.env")}, &out, &errb)
+	code := run(context.Background(), []string{"service", "install", "--dry-run", "--binary", "/usr/local/bin/ava-voice", "--config", cfg, "--env-file", filepath.Join(home, "x.env")}, &out, &errb)
 	if code != 0 {
 		t.Fatalf("exit %d: %s", code, errb.String())
 	}
 	s := service.Spec{OS: runtimeGOOS, Home: home}
-	if !strings.Contains(out.String(), "would write "+s.UnitPath()) || !strings.Contains(out.String(), "/usr/local/bin/sheepdog") || !strings.Contains(out.String(), cfg) {
+	if !strings.Contains(out.String(), "would write "+s.UnitPath()) || !strings.Contains(out.String(), "/usr/local/bin/ava-voice") || !strings.Contains(out.String(), cfg) {
 		t.Errorf("dry run output:\n%s", out.String())
 	}
 	if len(*calls) != 0 {
@@ -63,12 +63,12 @@ func TestServiceInstallStatusUninstall(t *testing.T) {
 	if err := os.WriteFile(cfg, []byte("[web]\nport = 1\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	common := []string{"--binary", "/usr/local/bin/sheepdog", "--config", cfg}
+	common := []string{"--binary", "/usr/local/bin/ava-voice", "--config", cfg}
 	var out, errb strings.Builder
 	if code := run(context.Background(), append([]string{"service", "install"}, common...), &out, &errb); code != 0 {
 		t.Fatalf("install exit %d: %s", code, errb.String())
 	}
-	if !strings.Contains(errb.String(), "does not exist yet (run sheepdog setup)") {
+	if !strings.Contains(errb.String(), "does not exist yet (run ava-voice setup)") {
 		t.Errorf("no warning about the missing env file: %q", errb.String())
 	}
 	if len(*calls) == 0 {
@@ -98,7 +98,7 @@ func TestStableExecutableKeepsPlainPath(t *testing.T) {
 func TestServiceStartNotInstalled(t *testing.T) {
 	home, calls := fakeService(t)
 	var out, errb strings.Builder
-	code := run(context.Background(), []string{"service", "start", "--binary", "/usr/local/bin/sheepdog"}, &out, &errb)
+	code := run(context.Background(), []string{"service", "start", "--binary", "/usr/local/bin/ava-voice"}, &out, &errb)
 	if code != 0 || !strings.Contains(out.String(), "not installed, nothing started") {
 		t.Errorf("exit %d: %q %q", code, out.String(), errb.String())
 	}
@@ -112,7 +112,7 @@ func TestServiceStartNotInstalled(t *testing.T) {
 
 func TestServiceStartInstalled(t *testing.T) {
 	_, calls := fakeService(t)
-	common := []string{"--binary", "/usr/local/bin/sheepdog"}
+	common := []string{"--binary", "/usr/local/bin/ava-voice"}
 	var out, errb strings.Builder
 	if code := run(context.Background(), append([]string{"service", "install"}, common...), &out, &errb); code != 0 {
 		t.Fatalf("install exit %d: %s", code, errb.String())
@@ -134,7 +134,7 @@ func TestInitOffersService(t *testing.T) {
 	noOnboardKeys(t)
 	_, calls := fakeService(t)
 	oldExe := osExecutable
-	osExecutable = func() (string, error) { return "/usr/local/bin/sheepdog", nil }
+	osExecutable = func() (string, error) { return "/usr/local/bin/ava-voice", nil }
 	t.Cleanup(func() { osExecutable = oldExe })
 	// A fresh config dir per run, one service home for all three.
 	args := func() []string {
@@ -179,7 +179,7 @@ func TestServiceInstallWithoutUserSession(t *testing.T) {
 	origOS := runtimeGOOS
 	origExe := osExecutable
 	runtimeGOOS = "linux"
-	osExecutable = func() (string, error) { return "/usr/local/bin/sheepdog", nil }
+	osExecutable = func() (string, error) { return "/usr/local/bin/ava-voice", nil }
 	t.Cleanup(func() { runtimeGOOS, osExecutable = origOS, origExe })
 	for _, tc := range []struct {
 		name, reloadOut string
@@ -203,11 +203,11 @@ func TestServiceInstallWithoutUserSession(t *testing.T) {
 			var out, errb strings.Builder
 			if via == "init" {
 				offerService(context.Background(), initOptions{configPath: cfg, envPath: env}, newPrompter(strings.NewReader("y\n"), &out), &out, &errb)
-			} else if code := run(context.Background(), []string{"service", "install", "--binary", "/usr/local/bin/sheepdog", "--config", cfg, "--env-file", env}, &out, &errb); code != 1 {
+			} else if code := run(context.Background(), []string{"service", "install", "--binary", "/usr/local/bin/ava-voice", "--config", cfg, "--env-file", env}, &out, &errb); code != 1 {
 				t.Errorf("%s via %s: exit %d", tc.name, via, code)
 			}
 			s := errb.String()
-			if strings.Contains(s, "Run the daemon with: sheepdog start") != tc.hint || strings.Contains(s, "after fixing the above") {
+			if strings.Contains(s, "Run the daemon with: ava-voice start") != tc.hint || strings.Contains(s, "after fixing the above") {
 				t.Errorf("%s via %s:\n%s", tc.name, via, s)
 			}
 		}
@@ -273,7 +273,7 @@ func unitOverADaemon(t *testing.T, installed, runs bool) (cfg, dataDir, unit str
 		}
 	}
 	orig := osExecutable // the test binary's own path is refused
-	osExecutable = func() (string, error) { return "/usr/local/bin/sheepdog", nil }
+	osExecutable = func() (string, error) { return "/usr/local/bin/ava-voice", nil }
 	t.Cleanup(func() { osExecutable = orig })
 	booted := false
 	serviceRunner = func(_ context.Context, name string, args ...string) (string, error) {
@@ -293,7 +293,7 @@ func unitOverADaemon(t *testing.T, installed, runs bool) (cfg, dataDir, unit str
 	return cfg, dataDir, unit, calls
 }
 
-const runFirst = "Sheepdog is already running in the background. Run: sheepdog stop --config %[1]s && sheepdog service install --config %[1]s\n"
+const runFirst = "Ava Voice is already running in the background. Run: ava-voice stop --config %[1]s && ava-voice service install --config %[1]s\n"
 
 // `service install` over a daemon the service does not run used to leave a
 // service that could not take the port, and stop, restart and update failing.
@@ -303,7 +303,7 @@ func TestServiceInstallOverABackgroundDaemon(t *testing.T) {
 		background, runs bool
 		refused          bool
 	}{
-		{name: "from sheepdog start", background: true, refused: true},
+		{name: "from ava-voice start", background: true, refused: true},
 		{name: "the service's own", background: true, runs: true},
 		{name: "in a terminal"},
 	} {
@@ -337,7 +337,7 @@ func TestStopThenServiceInstall(t *testing.T) {
 			cfg, dataDir, unit, _ := unitOverADaemon(t, installed, false)
 			_, pid, gone := heldBy(t, dataDir, daemon.Info{Background: true})
 			code, out, errs := runCLI("stop", "--config", cfg)
-			if code != 0 || !strings.Contains(out, fmt.Sprintf("sheepdog stopped (pid %d)", pid)) {
+			if code != 0 || !strings.Contains(out, fmt.Sprintf("ava-voice stopped (pid %d)", pid)) {
 				t.Fatalf("stop: exit %d\nstdout: %s\nstderr: %s", code, out, errs)
 			}
 			exited(t, gone)
@@ -408,11 +408,11 @@ func TestStopReadsThePidAgain(t *testing.T) {
 func TestAdviceOverABackgroundDaemon(t *testing.T) {
 	cfg, dataDir, unit, _ := unitOverADaemon(t, false, false)
 	heldBy(t, dataDir, daemon.Info{Background: true, URL: "http://127.0.0.1:1"})
-	want := "sheepdog stop --config " + cfg + " && sheepdog service install --config " + cfg
+	want := "ava-voice stop --config " + cfg + " && ava-voice service install --config " + cfg
 	if _, out, _ := runCLI("status", "--config", cfg); !strings.Contains(out, "not installed (run: "+want+")") {
 		t.Errorf("status:\n%s", out)
 	}
-	want = "sheepdog stop --config " + cfg + " --env-file " + cfg + ".env && sheepdog service install"
+	want = "ava-voice stop --config " + cfg + " --env-file " + cfg + ".env && ava-voice service install"
 	var out, errb strings.Builder
 	offerService(context.Background(), initOptions{configPath: cfg, envPath: cfg + ".env"}, newPrompter(strings.NewReader("y\n"), &out), &out, &errb)
 	if _, err := os.Stat(unit); !strings.Contains(out.String(), want) || !os.IsNotExist(err) || errb.Len() != 0 {
@@ -467,7 +467,7 @@ func TestServiceOfTheSameDataFolder(t *testing.T) {
 					link = errors.Join(link, os.Remove(installed), os.WriteFile(installed, fmt.Appendf(nil, "data_dir = %q\n", dataDir), 0o600))
 				}
 				home, _ := serviceHome()
-				body, err := service.Spec{OS: runtimeGOOS, Home: home, Binary: "/usr/local/bin/sheepdog", EnvFile: "/x.env", ConfigPath: installed}.Render()
+				body, err := service.Spec{OS: runtimeGOOS, Home: home, Binary: "/usr/local/bin/ava-voice", EnvFile: "/x.env", ConfigPath: installed}.Render()
 				if err := errors.Join(link, err, os.MkdirAll(filepath.Dir(unit), 0o755), os.WriteFile(unit, body, 0o644)); err != nil {
 					t.Fatal(err)
 				}
@@ -529,7 +529,7 @@ func TestSetupPortCheckReadsTheEnvFile(t *testing.T) {
 			}
 			var out, errb strings.Builder
 			runSetup(context.Background(), []string{"--terminal", "--config", cfg}, strings.NewReader(""), &out, &errb) // no answers: it ends at the first question
-			if refused := strings.Contains(errb.String(), "belongs to another Sheepdog"); refused != tc.refused || strings.Contains(out.String(), "Starting point") == tc.refused {
+			if refused := strings.Contains(errb.String(), "belongs to another Ava Voice"); refused != tc.refused || strings.Contains(out.String(), "Starting point") == tc.refused {
 				t.Errorf("refused %v\nstdout: %s\nstderr: %s", refused, out.String(), errb.String())
 			}
 		})
@@ -567,7 +567,7 @@ func TestPathFlagsAreAbsolute(t *testing.T) {
 // helloServer answers as a started daemon does.
 func helloServer(t *testing.T) (url string) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		_, _ = w.Write([]byte(`{"name":"sheepdog"}`))
+		_, _ = w.Write([]byte(`{"name":"ava-voice"}`))
 	}))
 	t.Cleanup(srv.Close)
 	return srv.URL
@@ -578,7 +578,7 @@ func helloServer(t *testing.T) (url string) {
 func TestSetupTerminalEnterRunsSheepdog(t *testing.T) {
 	const back = "starts by itself after this computer restarts"
 	const enable = "loginctl --no-ask-password enable-linger dev"
-	const install = "&& sheepdog service install"
+	const install = "&& ava-voice service install"
 	for _, tc := range []struct {
 		name              string
 		mac               bool
@@ -594,13 +594,13 @@ func TestSetupTerminalEnterRunsSheepdog(t *testing.T) {
 		{name: "a server that lingers", lingers: true, want: back},
 		{name: "a stopped service", lingers: true, unit: "ours", want: back},
 		{name: "a service by a link to our config", lingers: true, unit: "link", want: back},
-		{name: "a service with another config file", lingers: true, unit: "other file", want: "To use it, run: sheepdog service install --config "},
+		{name: "a service with another config file", lingers: true, unit: "other file", want: "To use it, run: ava-voice service install --config "},
 		{name: "a server that refuses", denied: true, enables: true, want: "sudo loginctl enable-linger dev"},
 		{name: "a desktop", display: true, want: "starts when you log in. To change that: loginctl enable-linger dev"},
-		{name: "a Mac", mac: true, display: true, unit: "ours", want: "After this computer restarts, Sheepdog starts when you log in.\n", forbid: "loginctl"},
-		{name: "no user session", noBus: true, detached: true, want: "does not start by itself after this computer restarts. Run then: sheepdog start --config ", forbid: install},
-		{name: "another config's service", unit: "another", detached: true, want: "The login service runs another config. This Sheepdog does not start by itself", forbid: install},
-		{name: "another Sheepdog on the port", taken: true, code: 1, want: "belongs to another Sheepdog", forbid: "Starting point"},
+		{name: "a Mac", mac: true, display: true, unit: "ours", want: "After this computer restarts, Ava Voice starts when you log in.\n", forbid: "loginctl"},
+		{name: "no user session", noBus: true, detached: true, want: "does not start by itself after this computer restarts. Run then: ava-voice start --config ", forbid: install},
+		{name: "another config's service", unit: "another", detached: true, want: "The login service runs another config. This Ava Voice does not start by itself", forbid: install},
+		{name: "another Ava Voice on the port", taken: true, code: 1, want: "belongs to another Ava Voice", forbid: "Starting point"},
 		{name: "our service from an su shell", unit: "ours", noBus: true, code: 1, want: "Log in as this user directly", forbid: "restarts"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -610,7 +610,7 @@ func TestSetupTerminalEnterRunsSheepdog(t *testing.T) {
 			}
 			hello := helloServer(t)
 			if tc.taken {
-				t.Setenv("SHEEPDOG_WEB_PORT", hello[strings.LastIndex(hello, ":")+1:])
+				t.Setenv("AVA_VOICE_WEB_PORT", hello[strings.LastIndex(hello, ":")+1:])
 			}
 			origDisplay, origLinger, origSpawn := hasDisplay, readLinger, spawnDetached
 			t.Cleanup(func() { hasDisplay, readLinger, spawnDetached = origDisplay, origLinger, origSpawn })
@@ -623,7 +623,7 @@ func TestSetupTerminalEnterRunsSheepdog(t *testing.T) {
 			}
 			if tc.unit != "" {
 				home, _ := serviceHome()
-				spec := service.Spec{OS: runtimeGOOS, Home: home, Binary: "/usr/local/bin/sheepdog", EnvFile: filepath.Join(dir, ".env"), ConfigPath: cfg}
+				spec := service.Spec{OS: runtimeGOOS, Home: home, Binary: "/usr/local/bin/ava-voice", EnvFile: filepath.Join(dir, ".env"), ConfigPath: cfg}
 				var made error
 				switch tc.unit {
 				case "another":
@@ -668,7 +668,7 @@ func TestSetupTerminalEnterRunsSheepdog(t *testing.T) {
 			_, running := daemon.Running(dataDir)
 			all := out.String() + errb.String()
 			if code != tc.code || running != (tc.code == 0) || detached != tc.detached || slices.Contains(calls, enable) != tc.enables ||
-				!strings.Contains(all, tc.want) || tc.forbid != "" && strings.Contains(all, tc.forbid) || strings.Contains(all, "then sheepdog start") {
+				!strings.Contains(all, tc.want) || tc.forbid != "" && strings.Contains(all, tc.forbid) || strings.Contains(all, "then ava-voice start") {
 				t.Errorf("exit %d, running %v, detached %v, calls %q\n%s", code, running, detached, calls, all)
 			}
 			if said := strings.Contains(all, cfg+" is NOT in use: the login service reads "); said != (tc.unit == "other file") {

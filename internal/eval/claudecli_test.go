@@ -34,15 +34,15 @@ func fakeClaude(t *testing.T, out string) (bin, dir string) {
 // the system instruction and schema as flags, the prompt on stdin, and
 // no API key in its environment; the structured output is the verdict.
 func TestClaudeCLIJudge(t *testing.T) {
-	bin, dir := fakeClaude(t, `{"type":"result","is_error":false,"result":"ok","structured_output":{"verdict":"no","confidence":0.9,"evidence":"Sheepdog: done"},"usage":{"input_tokens":3,"cache_creation_input_tokens":1000,"cache_read_input_tokens":200,"output_tokens":40}}`)
+	bin, dir := fakeClaude(t, `{"type":"result","is_error":false,"result":"ok","structured_output":{"verdict":"no","confidence":0.9,"evidence":"Ava Voice: done"},"usage":{"input_tokens":3,"cache_creation_input_tokens":1000,"cache_read_input_tokens":200,"output_tokens":40}}`)
 	t.Setenv("ANTHROPIC_API_KEY", "must-not-pass")
 	meter := NewMeter()
 	j := &LLMJudge{Model: Metered(&ClaudeCLI{Bin: bin, Dir: t.TempDir()}, meter, "judge"), ModelID: DefaultClaudeModel, NoRationale: true}
-	v, err := j.Judge(context.Background(), JudgeInput{Criterion: "Did it say what is done?", Transcript: "CEO: status?\nSheepdog: done", Final: true})
+	v, err := j.Judge(context.Background(), JudgeInput{Criterion: "Did it say what is done?", Transcript: "CEO: status?\nAva Voice: done", Final: true})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if v.Answer != AnswerNo || v.Evidence != "Sheepdog: done" || v.Rationale != "Sheepdog: done" {
+	if v.Answer != AnswerNo || v.Evidence != "Ava Voice: done" || v.Rationale != "Ava Voice: done" {
 		t.Fatalf("verdict %+v", v)
 	}
 	args, _ := os.ReadFile(filepath.Join(dir, "args"))
@@ -96,13 +96,13 @@ func TestReplayFacts(t *testing.T) {
 	}
 	run := SimRun{
 		Timeline: []SimLine{{AtMS: 1000, Who: "worker", Agent: "bench-codex", Text: "bench-codex is now done; its screen ends: › fix it / • Working / • Fixed the clamp; tests pass"}},
-		Actions:  []SimLine{{AtMS: 2000, Who: "action", Agent: "bench-codex", Text: "sheepdog sent bench-codex the prompt \"commit\""}},
+		Actions:  []SimLine{{AtMS: 2000, Who: "action", Agent: "bench-codex", Text: "ava-voice sent bench-codex the prompt \"commit\""}},
 	}
 	f, err := ReplayFacts(sc, run, t.TempDir())
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"Worker bench-codex (codex), now done.", "New output on the screen since the start", "• Fixed the clamp; tests pass", "[t+2s] sheepdog sent bench-codex the prompt"} {
+	for _, want := range []string{"Worker bench-codex (codex), now done.", "New output on the screen since the start", "• Fixed the clamp; tests pass", "[t+2s] ava-voice sent bench-codex the prompt"} {
 		if !strings.Contains(f, want) {
 			t.Errorf("facts lack %q:\n%s", want, f)
 		}
@@ -112,11 +112,11 @@ func TestReplayFacts(t *testing.T) {
 // RejudgeSim replaces a record's verdicts with the new judge's.
 func TestRejudgeSim(t *testing.T) {
 	sc := SimScenario{ID: "s", Goal: "know the status", Agents: []SimAgent{{Alias: "bench-codex", Screen: "› x\n"}}}
-	run := SimRun{Scenario: "s", EndReason: EndCall, Facts: "the facts", Transcript: []SimLine{{Who: "ceo", Text: "status?"}, {Who: "sheepdog", Text: "Working."}},
+	run := SimRun{Scenario: "s", EndReason: EndCall, Facts: "the facts", Transcript: []SimLine{{Who: "ceo", Text: "status?"}, {Who: "ava-voice", Text: "Working."}},
 		Verdicts: []NamedVerdict{{Name: "answered", Verdict: Verdict{Answer: AnswerNo}}}, Failures: []Failure{{FailJudgeNo, "answered: no"}}}
 	steps := []braintest.Step{}
 	for range DefaultRubric() {
-		steps = append(steps, braintest.Step{Text: `{"verdict":"yes","confidence":1,"evidence":"Sheepdog: Working."}`})
+		steps = append(steps, braintest.Step{Text: `{"verdict":"yes","confidence":1,"evidence":"Ava Voice: Working."}`})
 	}
 	j := &LLMJudge{Model: braintest.NewModel(steps...), ModelID: "j", NoRationale: true}
 	if err := RejudgeSim(context.Background(), j, sc, &run, t.TempDir()); err != nil {

@@ -623,8 +623,8 @@ func TestSystemPromptListsCurrentSpokenNames(t *testing.T) {
 	if sp := get(); strings.Join(sp.Aliases, ",") != "README Claude,docs" {
 		t.Errorf("aliases = %v, want the current spoken names", sp.Aliases)
 	}
-	names = []string{"sheepdog Claude"} // a rename: the next request follows it
-	if sp := get(); strings.Join(sp.Aliases, ",") != "sheepdog Claude" {
+	names = []string{"ava-voice Claude"} // a rename: the next request follows it
+	if sp := get(); strings.Join(sp.Aliases, ",") != "ava-voice Claude" {
 		t.Errorf("aliases after rename = %v", sp.Aliases)
 	}
 	names = nil

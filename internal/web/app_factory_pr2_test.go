@@ -130,7 +130,7 @@ func TestCoordinatorScreenWindowInputNoOwnerSayNoProofAndBlockedRefusal(t *testi
 	}
 	checkBlocked("coord-blocked-1") // blocked in engine, no store row
 	h.herdr.SetScreen("coord-blocked-2", "claude", codexScreen(t), herdr.StateBlocked)
-	h.sup.HandleTransition(context.Background(), herdr.Transition{PaneID: "coord-blocked-2", From: herdr.StateWorking, To: herdr.StateBlocked, At: time.Now(), Agent: "claude", Name: "coord-blocked-2", WorkspaceID: "ws-b", WorkspaceLabel: "blocked", Labels: map[string]string{"sheepdog.project": "proj-blocked", "sheepdog.role": flow.RoleCoordinator}})
+	h.sup.HandleTransition(context.Background(), herdr.Transition{PaneID: "coord-blocked-2", From: herdr.StateWorking, To: herdr.StateBlocked, At: time.Now(), Agent: "claude", Name: "coord-blocked-2", WorkspaceID: "ws-b", WorkspaceLabel: "blocked", Labels: map[string]string{"ava-voice.project": "proj-blocked", "ava-voice.role": flow.RoleCoordinator}})
 	checkBlocked("coord-blocked-2") // blocked with store row
 	ws, _ := readyClient(t, h)
 	ws.send(wsproto.ScreenSubscribe("coord-notes-1"))

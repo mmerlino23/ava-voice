@@ -20,11 +20,11 @@ import (
 )
 
 func printEvalUsage(w io.Writer) {
-	fprintln(w, "usage: sheepdog eval --set assistant|svp|regressions|extracted|expanded|all [flags]")
-	fprintln(w, "       sheepdog eval extract [flags]   (cases from an event-log window)")
-	fprintln(w, "       sheepdog eval expand [flags]    (paraphrase and noise variants)")
-	fprintln(w, "       sheepdog eval sim [flags]       (simulated-user conversations, judged)")
-	fprintln(w, "       sheepdog eval calib CMD [flags] (judge calibration set: judge, agreement)")
+	fprintln(w, "usage: ava-voice eval --set assistant|svp|regressions|extracted|expanded|all [flags]")
+	fprintln(w, "       ava-voice eval extract [flags]   (cases from an event-log window)")
+	fprintln(w, "       ava-voice eval expand [flags]    (paraphrase and noise variants)")
+	fprintln(w, "       ava-voice eval sim [flags]       (simulated-user conversations, judged)")
+	fprintln(w, "       ava-voice eval calib CMD [flags] (judge calibration set: judge, agreement)")
 	fprintln(w, "")
 	fprintln(w, "Runs the conversation eval sets under testdata/eval and prints a pass/fail table.")
 	fprintln(w, "Offline by default: assistant cases are only validated (no model; a case that")
@@ -44,14 +44,14 @@ func printEvalUsage(w io.Writer) {
 	fprintln(w, "  --filter SUBSTR       only run cases whose id contains SUBSTR")
 	fprintln(w, "  --dir PATH            eval file directory (default testdata/eval)")
 	fprintln(w, "  --fixtures PATH       screen fixture directory (default testdata/herdr)")
-	fprintln(w, "  --config PATH         config file (default ~/.config/sheepdog/config.toml)")
+	fprintln(w, "  --config PATH         config file (default ~/.config/ava-voice/config.toml)")
 	fprintln(w, "  --env-file PATH       load KEY=VALUE lines into the environment first")
 	fprintln(w, "  --prompts-dir PATH    prompt override directory (default config prompts.dir)")
 	fprintln(w, "  --provider ID         live orchestrator provider: gemini (AI Studio keys, the default),")
 	fprintln(w, "                        vertex or deepseek")
 	fprintln(w, "  --model ID            live orchestrator model (default brain.model)")
 	fprintln(w, "  --judge KIND          LLM judge for the wording checks and judge criteria:")
-	fprintln(w, "                        claude (default with --live; SHEEPDOG_JUDGE overrides), vertex,")
+	fprintln(w, "                        claude (default with --live; AVA_VOICE_JUDGE overrides), vertex,")
 	fprintln(w, "                        ollama, fake or none")
 	fprintln(w, "  --judge-model ID      judge model (default sonnet on claude, "+eval.DefaultVertexModel+" on vertex,")
 	fprintln(w, "                        "+eval.DefaultOllamaModel+" on ollama)")
@@ -106,11 +106,11 @@ func parseEvalFlags(args []string, stderr io.Writer) (evalOpts, int, bool) {
 		return o, 2, false
 	}
 	if o.repeat < 1 || (o.repeat > 1 && !o.live) {
-		fprintln(stderr, "sheepdog eval: --repeat N (N ≥ 1) is for --live runs; offline is deterministic")
+		fprintln(stderr, "ava-voice eval: --repeat N (N ≥ 1) is for --live runs; offline is deterministic")
 		return o, 2, false
 	}
 	if _, ok := evalSets[o.set]; !ok && o.set != "all" {
-		fprintln(stderr, "sheepdog eval: --set must be one of assistant, svp, regressions, extracted, expanded, all")
+		fprintln(stderr, "ava-voice eval: --set must be one of assistant, svp, regressions, extracted, expanded, all")
 		return o, 2, false
 	}
 	return o, 0, true
@@ -136,13 +136,13 @@ func runEval(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	}
 	if o.envFile != "" {
 		if err := config.LoadEnvFile(o.envFile); err != nil {
-			fprintf(stderr, "sheepdog eval: %v\n", err)
+			fprintf(stderr, "ava-voice eval: %v\n", err)
 			return 1
 		}
 	}
 	cfg, err := config.Load(o.configPath)
 	if err != nil {
-		fprintf(stderr, "sheepdog: %v\n", err)
+		fprintf(stderr, "ava-voice: %v\n", err)
 		return 1
 	}
 	log := logging.NewJSONLLogger(stderr)
@@ -160,12 +160,12 @@ func runEval(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	if o.live {
 		m, err := evalLiveModels(o, cfg, log)
 		if err != nil {
-			fprintf(stderr, "sheepdog eval --live: %v\n", err)
+			fprintf(stderr, "ava-voice eval --live: %v\n", err)
 			return 1
 		}
 		models = m
 		if m.judgeNote != "" {
-			fprintf(stderr, "sheepdog eval --live: %s\n", m.judgeNote)
+			fprintf(stderr, "ava-voice eval --live: %s\n", m.judgeNote)
 		}
 	}
 	failed := false
@@ -174,7 +174,7 @@ func runEval(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		for rep := 1; rep <= o.repeat; rep++ {
 			results, err := runEvalSet(ctx, o, set, pl, models)
 			if err != nil {
-				fprintf(stderr, "sheepdog eval: %v\n", err)
+				fprintf(stderr, "ava-voice eval: %v\n", err)
 				return 1
 			}
 			if o.repeat == 1 {

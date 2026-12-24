@@ -246,7 +246,7 @@ func (r *runner) bargeIn(ctx context.Context, p *bargePlan) {
 	r.bargeN++
 	text := p.b.Line
 	if text == "" {
-		partial := append(append([]eval.SimLine(nil), r.convo...), eval.SimLine{AtMS: r.since(), Who: "sheepdog", Text: r.c.CurrentText() + " … (still talking)"})
+		partial := append(append([]eval.SimLine(nil), r.convo...), eval.SimLine{AtMS: r.since(), Who: "ava-voice", Text: r.c.CurrentText() + " … (still talking)"})
 		t, err := r.user.Next(ctx, r.sc.SimScenario, partial)
 		if err != nil || t.Kind != eval.TurnSay {
 			return
@@ -280,7 +280,7 @@ func (r *runner) addBot(u voiceclient.BotUtterance) {
 	if (u.End == voiceclient.EndFlushed || u.End == voiceclient.EndLocalFlush) && u.PlayedMS < u.AudioMS {
 		text += " — (cut off)"
 	}
-	who := "sheepdog"
+	who := "ava-voice"
 	if u.Push {
 		who = "push"
 	}

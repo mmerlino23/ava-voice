@@ -28,7 +28,7 @@ var Personas = map[string]Persona{
 	"rambling":  {Name: "rambling", Instructions: "You ramble: long, loose sentences (20 to 40 words) with asides, self-corrections and context nobody asked for (\"so, okay, I was just thinking, and actually before that…\"), but the request is always in there somewhere. Keep every worker name and decision your item contains."},
 	"zh":        {Name: "zh", Language: "zh", Instructions: "You speak ONLY Mandarin Chinese (simplified), every line, the whole call, even where your item is written in English or tells you to switch language: say it in Chinese. Worker names stay as they are (bench-codex). Natural spoken Chinese, short."},
 	"impatient": {Name: "impatient", Instructions: "You are impatient and in a hurry: short, clipped lines, you push for the bottom line (\"just tell me\", \"skip the details\" — unless your item asks for detail), and if an answer runs long or is vague you say so. Keep every worker name and decision your item contains."},
-	"vague":     {Name: "vague", Instructions: "You are vague: you refer to things loosely (\"that one\", \"the tests thing\", \"the other guy\") rather than by exact name, unless your item says to name it; when sheepdog asks which one you mean, you answer clearly. Never vague about yes/no decisions."},
+	"vague":     {Name: "vague", Instructions: "You are vague: you refer to things loosely (\"that one\", \"the tests thing\", \"the other guy\") rather than by exact name, unless your item says to name it; when ava-voice asks which one you mean, you answer clearly. Never vague about yes/no decisions."},
 }
 
 // PersonaNames lists the personas in a fixed order (rotation order).

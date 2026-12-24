@@ -12,13 +12,13 @@ import (
 )
 
 func printKeysUsage(w io.Writer) {
-	fprintln(w, "usage: sheepdog keys set <provider> [--config PATH] [--env-file PATH] [--stdin]")
+	fprintln(w, "usage: ava-voice keys set <provider> [--config PATH] [--env-file PATH] [--stdin]")
 	fprintln(w, "                         [--skip-validate] [--no-restart]")
 	fprintln(w, "")
-	fprintln(w, "Saves one API key: you type it in this terminal (it is not shown), sheepdog")
+	fprintln(w, "Saves one API key: you type it in this terminal (it is not shown), ava-voice")
 	fprintln(w, "checks it with the provider, writes it to the env file (mode 0600) and")
 	fprintln(w, "restarts a running daemon so it uses the key. The key is never printed.")
-	fprintln(w, "An agent setting sheepdog up hands this prompt to you: you type the key in")
+	fprintln(w, "An agent setting ava-voice up hands this prompt to you: you type the key in")
 	fprintln(w, "your own terminal, where it is not shown, rather than in the agent's chat.")
 	fprintln(w, "")
 	fprintln(w, "providers:")
@@ -27,7 +27,7 @@ func printKeysUsage(w io.Writer) {
 	}
 	fprintln(w, "")
 	fprintln(w, "flags:")
-	fprintln(w, "  --config PATH     config file (default ~/.config/sheepdog/config.toml)")
+	fprintln(w, "  --config PATH     config file (default ~/.config/ava-voice/config.toml)")
 	fprintln(w, "  --env-file PATH   secret file (default .env beside the config file)")
 	fprintln(w, "  --stdin           read the key from a pipe (a script or a password manager);")
 	fprintln(w, "                    at a terminal the key is still hidden")
@@ -45,7 +45,7 @@ func runKeys(ctx context.Context, args []string, stdin io.Reader, stdout, stderr
 		return 0
 	}
 	if args[0] != "set" {
-		fprintln(stderr, "sheepdog keys: unknown command (sheepdog keys --help lists them)") // not repeated: it may be a key
+		fprintln(stderr, "ava-voice keys: unknown command (ava-voice keys --help lists them)") // not repeated: it may be a key
 		printKeysUsage(stderr)
 		return 2
 	}
@@ -68,27 +68,27 @@ func runKeys(ctx context.Context, args []string, stdin io.Reader, stdout, stderr
 		names, rest = append(names, fs.Arg(0)), fs.Args()[1:]
 	}
 	if len(names) != 1 {
-		fprintln(stderr, "sheepdog keys set: name one provider (sheepdog keys --help lists them)")
+		fprintln(stderr, "ava-voice keys set: name one provider (ava-voice keys --help lists them)")
 		return 2
 	}
 	p, ok := onboard.KeyProviderByID(names[0])
 	if !ok {
 		// Not repeated: what was typed may be a key pasted in the wrong place.
-		fprintln(stderr, "sheepdog keys set: unknown provider (sheepdog keys --help lists them)")
+		fprintln(stderr, "ava-voice keys set: unknown provider (ava-voice keys --help lists them)")
 		return 2
 	}
 	key, err := readKey(ctx, p, newPrompter(stdin, stdout), *fromStdin)
 	if err != nil {
-		fprintf(stderr, "sheepdog keys set: %v\n", err)
+		fprintf(stderr, "ava-voice keys set: %v\n", err)
 		return 1
 	}
 	cfg, err := config.Load(*configPath)
 	if err != nil {
-		fprintf(stderr, "sheepdog keys set: %v\n", err)
+		fprintf(stderr, "ava-voice keys set: %v\n", err)
 		return 1
 	}
 	if *skip {
-		fprintf(stdout, "Not checked (--skip-validate): run sheepdog doctor to check %s.\n", p.Env)
+		fprintf(stdout, "Not checked (--skip-validate): run ava-voice doctor to check %s.\n", p.Env)
 	} else {
 		fprintf(stdout, "Checking the key with %s…\n", p.Label)
 		c := onboard.ValidateKey(ctx, onboardEndpoints(), cfg, initPresets(), onboard.ValidateRequest{Kind: p.Kind, Key: key, Preset: p.Preset})
@@ -97,7 +97,7 @@ func runKeys(ctx context.Context, args []string, stdin io.Reader, stdout, stderr
 			if strings.Contains(c.Detail, "unreachable") {
 				hint = " If the key is right, --skip-validate saves it unchecked."
 			}
-			fprintf(stderr, "sheepdog keys set: %s — fix: %s. Nothing was saved.%s\n", c.Detail, c.Fix, hint)
+			fprintf(stderr, "ava-voice keys set: %s — fix: %s. Nothing was saved.%s\n", c.Detail, c.Fix, hint)
 			return 1
 		}
 		fprintf(stdout, "  %s: %s\n", c.Status, c.Detail)
@@ -107,7 +107,7 @@ func runKeys(ctx context.Context, args []string, stdin io.Reader, stdout, stderr
 	}
 	envPath := setupEnvPath(*configPath, *envFile)
 	if err := onboard.EditEnvFile(envPath, map[string]string{p.Env: key}, nil); err != nil {
-		fprintf(stderr, "sheepdog keys set: %v\n", err)
+		fprintf(stderr, "ava-voice keys set: %v\n", err)
 		return 1
 	}
 	fprintf(stdout, "Saved %s in %s (0600).\n", p.Env, envPath)
@@ -124,16 +124,16 @@ func restartForKey(ctx context.Context, configPath, envPath string, noRestart bo
 	l.out = stdout
 	if !l.cfg.Voice.Enabled {
 		line, _ := orchestratorNow(l.cfg)
-		fprintln(stdout, "You chose no voice for now, so the voice stays off. To add one, run sheepdog setup. "+line)
+		fprintln(stdout, "You chose no voice for now, so the voice stays off. To add one, run ava-voice setup. "+line)
 	}
 	_, pidKnown, running := l.running(ctx)
 	switch {
 	case !running:
-		fprintln(stdout, "The daemon is not running: it uses the key when it starts (sheepdog start).")
+		fprintln(stdout, "The daemon is not running: it uses the key when it starts (ava-voice start).")
 	case !pidKnown && !l.serviceInstalled():
-		fprintln(stdout, "A sheepdog not started by this one answers on the port: restart it yourself so it uses the key.")
+		fprintln(stdout, "A ava-voice not started by this one answers on the port: restart it yourself so it uses the key.")
 	case noRestart:
-		fprintln(stdout, "The running daemon uses the key after a restart: sheepdog restart")
+		fprintln(stdout, "The running daemon uses the key after a restart: ava-voice restart")
 	default:
 		fprintln(stdout, "Restarting the running daemon so it uses the key…")
 		return l.restart(ctx)
@@ -158,7 +158,7 @@ func readKey(ctx context.Context, p onboard.KeyProvider, in *prompter, fromStdin
 		return "", errors.New("no key on standard input")
 	}
 	if in.tty == nil {
-		return "", errors.New("no terminal to type the key in. Run this in your own terminal, where the key is not shown (an agent setting sheepdog up asks you to)")
+		return "", errors.New("no terminal to type the key in. Run this in your own terminal, where the key is not shown (an agent setting ava-voice up asks you to)")
 	}
 	fprintf(in.out, "Get a key at %s\n", p.Console)
 	key, err := in.secret(p.Label + " API key (not shown)")

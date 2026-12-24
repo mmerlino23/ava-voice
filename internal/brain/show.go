@@ -109,7 +109,7 @@ func screenLine(visible bool) string {
 	if visible {
 		return "Screen: the user's screen is visible; show can put a list, table or long detail on it."
 	}
-	return "Screen: not visible (the Sheepdog app is in the background, locked or not open); show is refused, so speak."
+	return "Screen: not visible (the Ava Voice app is in the background, locked or not open); show is refused, so speak."
 }
 
 // show runs one show call against the DisplayHost.
@@ -166,7 +166,7 @@ func (b *Brain) show(ctx context.Context, t *turn, arg func(string) string, args
 	res, err := dh.Show(ctx, req)
 	switch {
 	case errors.Is(err, ErrNotVisible):
-		out.result = notShown("the user's screen is not visible (the Sheepdog app on the user's phone or iPad is in the background, locked, or not open)")
+		out.result = notShown("the user's screen is not visible (the Ava Voice app on the user's phone or iPad is in the background, locked, or not open)")
 		out.summary = "show: not visible"
 		return out
 	case err != nil:
@@ -175,7 +175,7 @@ func (b *Brain) show(ctx context.Context, t *turn, arg func(string) string, args
 	}
 	out.shown = res.Title
 	if res.Placed {
-		out.result = fmt.Sprintf("Placed on the user's screen as a notice: %q (%s). The Sheepdog app is open on another screen, so it is not in front: say in one short sentence that it is on the screen and they can tap the notice to see it, plus the gist in a few words. Do not read the card aloud, and leave detail empty.", res.Title, kind)
+		out.result = fmt.Sprintf("Placed on the user's screen as a notice: %q (%s). The Ava Voice app is open on another screen, so it is not in front: say in one short sentence that it is on the screen and they can tap the notice to see it, plus the gist in a few words. Do not read the card aloud, and leave detail empty.", res.Title, kind)
 		out.summary = fmt.Sprintf("show %s %q (placed)", kind, res.Title)
 		return out
 	}

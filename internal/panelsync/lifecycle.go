@@ -17,7 +17,7 @@ import (
 )
 
 const (
-	layoutSidecarFile = "sheepdog.json.new"
+	layoutSidecarFile = "ava-voice.json.new"
 	keysFile          = "keys.json"
 	keysBackupFile    = "keys.json.bak"
 	sharedFile        = "shared.json"
@@ -25,7 +25,7 @@ const (
 	// FocusKeySection is the keys.json section used for the panel shortcut.
 	FocusKeySection = "global"
 	// FocusCommand is the herdr-app mod action that focuses the Sheepdog panel.
-	FocusCommand = "sheepdog.focus"
+	FocusCommand = "ava-voice.focus"
 )
 
 // KeybindingRecord remembers an opt-in keys.json binding setup wrote so
@@ -228,7 +228,7 @@ func Install(home string, src Source) error {
 // RecordPreviousLayout saves the layout herdr-app was showing before setup
 // switched it to sheepdog, so uninstall can switch back.
 func RecordPreviousLayout(home, layout string) error {
-	if layout == "" || layout == "sheepdog" {
+	if layout == "" || layout == "ava-voice" {
 		return nil
 	}
 	dir := modDir(home)
@@ -461,7 +461,7 @@ func Uninstall(home string, src Source, dryRun bool) (UninstallPlan, error) {
 		} else if stripped, ok := RemoveBlock(disk); ok && !isSymlink(layoutPath) {
 			// An edited layout stays, without our block: a missing mod would show an error there.
 			if dryRun {
-				plan.Actions = append(plan.Actions, "would remove the Sheepdog block from "+layoutPath)
+				plan.Actions = append(plan.Actions, "would remove the Ava Voice block from "+layoutPath)
 			} else {
 				backup, err := backupLayout(home, time.Now())
 				if err == nil {
@@ -470,7 +470,7 @@ func Uninstall(home string, src Source, dryRun bool) (UninstallPlan, error) {
 				if err != nil {
 					return plan, err
 				}
-				plan.Actions = append(plan.Actions, "removed the Sheepdog block from "+layoutPath+" (before: "+backup+")")
+				plan.Actions = append(plan.Actions, "removed the Ava Voice block from "+layoutPath+" (before: "+backup+")")
 			}
 			plan.Kept = append(plan.Kept, "kept "+layoutPath+" (modified)")
 		} else {
@@ -483,9 +483,9 @@ func Uninstall(home string, src Source, dryRun bool) (UninstallPlan, error) {
 	if raw, err := os.ReadFile(sharedPath); err == nil {
 		var shared map[string]json.RawMessage
 		var shown string
-		if json.Unmarshal(raw, &shared) == nil && shared != nil && json.Unmarshal(shared["layout"], &shown) == nil && shown == "sheepdog" {
+		if json.Unmarshal(raw, &shared) == nil && shared != nil && json.Unmarshal(shared["layout"], &shown) == nil && shown == "ava-voice" {
 			target := "main"
-			if hasMk && mk.PreviousLayout != "" && mk.PreviousLayout != "sheepdog" {
+			if hasMk && mk.PreviousLayout != "" && mk.PreviousLayout != "ava-voice" {
 				target = mk.PreviousLayout
 			}
 			plan.RestoredLayout = target
@@ -520,7 +520,7 @@ func Uninstall(home string, src Source, dryRun bool) (UninstallPlan, error) {
 		if !panelSafeToRemove(d.dir, d.mk, d.hasMk) {
 			why := "modified"
 			if !d.hasMk {
-				why = "not installed by sheepdog setup"
+				why = "not installed by ava-voice setup"
 			}
 			plan.Kept = append(plan.Kept, "kept "+d.dir+" ("+why+")")
 		} else if dryRun {

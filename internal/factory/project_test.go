@@ -18,7 +18,7 @@ import (
 )
 
 func testCoordLabels(id, run string) map[string]string {
-	return map[string]string{"sheepdog.project": id, "sheepdog.role": flow.RoleCoordinator, "sheepdog.run": run}
+	return map[string]string{"ava-voice.project": id, "ava-voice.role": flow.RoleCoordinator, "ava-voice.run": run}
 }
 
 type projectHarness struct {
@@ -465,7 +465,7 @@ func TestOneCoordinatorAndOldProcessGroupGoneBeforeRestart(t *testing.T) {
 	h.srv.Add(hc.Terminal{
 		Address: "w1", Name: "w1", State: "live",
 		Status: &hc.Status{App: "claude-code", State: "idle"},
-		Labels: map[string]string{"sheepdog.project": h.id, "sheepdog.role": flow.RoleWorker, "sheepdog.task": "SHOP-1"},
+		Labels: map[string]string{"ava-voice.project": h.id, "ava-voice.role": flow.RoleWorker, "ava-voice.task": "SHOP-1"},
 	})
 	h.srv.Add(hc.Terminal{
 		Address: "coord-stray", Name: "coord-stray", State: "live",
@@ -497,7 +497,7 @@ func TestOneCoordinatorAndOldProcessGroupGoneBeforeRestart(t *testing.T) {
 		list, lerr := h.client.List(ctx, false)
 		var coords []string
 		for _, lt := range list.Terminals {
-			if lt.Labels["sheepdog.role"] == flow.RoleCoordinator {
+			if lt.Labels["ava-voice.role"] == flow.RoleCoordinator {
 				coords = append(coords, lt.Address)
 			}
 		}

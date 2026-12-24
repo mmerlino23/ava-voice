@@ -326,9 +326,9 @@ func (a *App) startVoice(ctx context.Context) {
 // SetupIssue is the voice issue of setup mode: the provider has no key.
 func SetupIssue(provider string) string {
 	if provider == VoiceOpenAI {
-		return "Setup needed: the GPT-Live voice has no OpenAI key yet. Run `sheepdog setup`."
+		return "Setup needed: the GPT-Live voice has no OpenAI key yet. Run `ava-voice setup`."
 	}
-	return "Setup needed: no Gemini API key yet. Run `sheepdog setup`."
+	return "Setup needed: no Gemini API key yet. Run `ava-voice setup`."
 }
 
 // voiceIssueText words a failed voice connect for a screen: the account

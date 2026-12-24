@@ -27,7 +27,7 @@ type relayNet struct {
 }
 
 const (
-	domainHost   = "push.sheepdog.top"
+	domainHost   = "push.ava-voice.top"
 	fallbackHost = "sheepdog-relay.kccarlos-an.workers.dev"
 )
 
@@ -258,7 +258,7 @@ func TestOwnRelayNeverFallsBack(t *testing.T) {
 	n.lead(t, fallbackHost, true, says(200, `{"ok":true}`))
 	n.lead(t, domainHost, true, says(200, `{"ok":true}`))
 	n.lead(t, "blocked.example", true, says(403, blockPage))
-	for _, own := range []string{"https://relay.example", "https://blocked.example", "https://relay.push.sheepdog.top", config.DefaultRelayURL + "/mine"} {
+	for _, own := range []string{"https://relay.example", "https://blocked.example", "https://relay.push.ava-voice.top", config.DefaultRelayURL + "/mine"} {
 		c := newRelayClient(own, &http.Client{Transport: n}, time.Now)
 		if _, err := c.do(t.Context(), "/v1/send", nil); err == nil && !strings.HasSuffix(own, "/mine") {
 			t.Errorf("%s: sent", own)

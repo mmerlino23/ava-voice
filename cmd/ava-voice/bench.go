@@ -33,7 +33,7 @@ func defaultBenchOut(kind string, now time.Time) string {
 }
 
 func printBenchUsage(w io.Writer) {
-	fprintln(w, "usage: sheepdog bench <calibrate|run|render|validate|report|rejudge|northstar> [flags]")
+	fprintln(w, "usage: ava-voice bench <calibrate|run|render|validate|report|rejudge|northstar> [flags]")
 	fprintln(w, "")
 	fprintln(w, "The voice benchmark (dev/reference/bench.md): synthetic speech (Gemini TTS on")
 	fprintln(w, "AI Studio or Vertex) from a phone emulator into scratch daemons on ports 7790-7792 with the")
@@ -43,7 +43,7 @@ func printBenchUsage(w io.Writer) {
 	fprintln(w, "             language and noise; saves 10 sample clips for listening")
 	fprintln(w, "  run        a tier-2 campaign over testdata/bench/scenarios (costs money);")
 	fprintln(w, "             --tier 3: real daemon, real herdr session, real workers")
-	fprintln(w, "             (sheepdog bench run --tier 3 --help)")
+	fprintln(w, "             (ava-voice bench run --tier 3 --help)")
 	fprintln(w, "  render     pre-render the scenarios' opening lines and write the manifest")
 	fprintln(w, "  validate   check the scenario files offline")
 	fprintln(w, "  report     rebuild report.json / report.md from a campaign's runs/")
@@ -52,7 +52,7 @@ func printBenchUsage(w io.Writer) {
 	fprintln(w, "  northstar  the north-star block and programmatic checks of a result")
 	fprintln(w, "             directory (tier 1, 2 or 3), or A vs B with --vs (offline)")
 	fprintln(w, "")
-	fprintln(w, "Run `sheepdog bench <sub> -h` for the flags.")
+	fprintln(w, "Run `ava-voice bench <sub> -h` for the flags.")
 }
 
 func runBench(ctx context.Context, args []string, stdout, stderr io.Writer) int {
@@ -79,7 +79,7 @@ func runBench(ctx context.Context, args []string, stdout, stderr io.Writer) int 
 		printBenchUsage(stdout)
 		return 0
 	}
-	fprintf(stderr, "sheepdog bench: unknown subcommand %q\n", args[0])
+	fprintf(stderr, "ava-voice bench: unknown subcommand %q\n", args[0])
 	printBenchUsage(stderr)
 	return 2
 }
@@ -91,7 +91,7 @@ type benchCommon struct {
 }
 
 func (b *benchCommon) register(fs *flag.FlagSet) {
-	fs.StringVar(&b.configPath, "config", "", "config file (default ~/.config/sheepdog/config.toml)")
+	fs.StringVar(&b.configPath, "config", "", "config file (default ~/.config/ava-voice/config.toml)")
 	fs.StringVar(&b.envFile, "env-file", "", "load KEY=VALUE lines first (default ./.env if present)")
 	fs.StringVar(&b.cacheDir, "cache-dir", defaultBenchCache(), "rendered speech cache")
 	fs.StringVar(&b.ttsBackend, "tts-backend", "", "Gemini TTS backend: aistudio or vertex (default aistudio when "+benchKeyEnv+" is set and the Vertex keys are not)")
@@ -105,7 +105,7 @@ func defaultBenchCache() string {
 	if err != nil {
 		dir = os.TempDir()
 	}
-	return filepath.Join(dir, "sheepdog-bench", "tts")
+	return filepath.Join(dir, "ava-voice-bench", "tts")
 }
 
 // load reads the env file and the config.
@@ -115,7 +115,7 @@ func (b *benchCommon) load(stderr io.Writer) (config.Config, bool) {
 	}
 	cfg, err := config.Load(b.configPath)
 	if err != nil {
-		fprintf(stderr, "sheepdog bench: %v\n", err)
+		fprintf(stderr, "ava-voice bench: %v\n", err)
 		return cfg, false
 	}
 	return cfg, true
@@ -199,7 +199,7 @@ func (b *benchCommon) scratchDir() (dir string, cleanup func(), err error) {
 	if b.scratch != "" {
 		return b.scratch, func() {}, os.MkdirAll(b.scratch, 0o755)
 	}
-	dir, err = os.MkdirTemp("", "sheepdog-bench-")
+	dir, err = os.MkdirTemp("", "ava-voice-bench-")
 	if err != nil {
 		return "", nil, err
 	}
@@ -213,7 +213,7 @@ func runBenchCalibrate(ctx context.Context, args []string, stdout, stderr io.Wri
 	common.register(fs)
 	port := fs.Int("port", bench.DefaultPorts[0], "scratch daemon port")
 	out := fs.String("out", "", "write calibration.json and calibration.md here")
-	samples := fs.String("samples", "", "save 10 sample clips + transcripts here (default ~/Documents/sheepdog-voice-bench/calibration-<date>)")
+	samples := fs.String("samples", "", "save 10 sample clips + transcripts here (default ~/Documents/ava-voice-voice-bench/calibration-<date>)")
 	limit := fs.Int("limit", 0, "only the first N clips of the plan")
 	seed := fs.Int64("seed", 1, "plan seed (disfluencies)")
 	gate := fs.String("gate", "ios", "capture gate: ios, web or off")
@@ -230,18 +230,18 @@ func runBenchCalibrate(ctx context.Context, args []string, stdout, stderr io.Wri
 	}
 	syn, say, err := common.synths(cfg, stderr)
 	if err != nil {
-		fprintf(stderr, "sheepdog bench calibrate: %v\n", err)
+		fprintf(stderr, "ava-voice bench calibrate: %v\n", err)
 		return 1
 	}
 	dir, cleanup, err := common.scratchDir()
 	if err != nil {
-		fprintf(stderr, "sheepdog bench calibrate: %v\n", err)
+		fprintf(stderr, "ava-voice bench calibrate: %v\n", err)
 		return 1
 	}
 	defer cleanup()
 	if *samples == "" {
 		home, _ := os.UserHomeDir()
-		*samples = filepath.Join(home, "Documents", "sheepdog-voice-bench", "calibration-"+time.Now().Format("2006-01-02"))
+		*samples = filepath.Join(home, "Documents", "ava-voice-voice-bench", "calibration-"+time.Now().Format("2006-01-02"))
 	}
 	plan := bench.CalibrationPlan(*seed)
 	if *limit > 0 && *limit < len(plan) {
@@ -253,7 +253,7 @@ func runBenchCalibrate(ctx context.Context, args []string, stdout, stderr io.Wri
 		Synth:  syn, Say: say, Plan: plan, SamplesDir: *samples, Log: stderr, Gate: *gate, GateStartsOpen: *gateOpen,
 	})
 	if err != nil {
-		fprintf(stderr, "sheepdog bench calibrate: %v\n", err)
+		fprintf(stderr, "ava-voice bench calibrate: %v\n", err)
 		if len(rep.Results) == 0 {
 			return 1
 		}
@@ -261,7 +261,7 @@ func runBenchCalibrate(ctx context.Context, args []string, stdout, stderr io.Wri
 	bench.WriteCalibrationMarkdown(stdout, rep)
 	if *out != "" {
 		if err := os.MkdirAll(*out, 0o755); err != nil {
-			fprintf(stderr, "sheepdog bench calibrate: %v\n", err)
+			fprintf(stderr, "ava-voice bench calibrate: %v\n", err)
 			return 1
 		}
 		j, _ := json.MarshalIndent(rep, "", "  ")
@@ -319,7 +319,7 @@ func runBenchValidate(_ context.Context, args []string, stdout, stderr io.Writer
 	}
 	scs, err := bench.LoadScenarios(*scen, *sims)
 	if err != nil {
-		fprintf(stderr, "sheepdog bench validate: %v\n", err)
+		fprintf(stderr, "ava-voice bench validate: %v\n", err)
 		return 1
 	}
 	bad := 0
@@ -331,7 +331,7 @@ func runBenchValidate(_ context.Context, args []string, stdout, stderr io.Writer
 	}
 	m, err := bench.LoadManifest(*manifest)
 	if err != nil {
-		fprintf(stderr, "sheepdog bench validate: manifest: %v\n", err)
+		fprintf(stderr, "ava-voice bench validate: manifest: %v\n", err)
 		return 1
 	}
 	for _, p := range m.Check(scs) {
@@ -370,17 +370,17 @@ func runBenchRender(ctx context.Context, args []string, stdout, stderr io.Writer
 	}
 	syn, _, err := common.synths(cfg, stderr)
 	if err != nil {
-		fprintf(stderr, "sheepdog bench render: %v\n", err)
+		fprintf(stderr, "ava-voice bench render: %v\n", err)
 		return 1
 	}
 	scs, err := bench.LoadScenarios(*scen, *sims)
 	if err != nil {
-		fprintf(stderr, "sheepdog bench render: %v\n", err)
+		fprintf(stderr, "ava-voice bench render: %v\n", err)
 		return 1
 	}
 	m, err := bench.RenderOpenings(ctx, syn, scs)
 	if err != nil {
-		fprintf(stderr, "sheepdog bench render: %v\n", err)
+		fprintf(stderr, "ava-voice bench render: %v\n", err)
 		return 1
 	}
 	for _, o := range m.Openings {
@@ -389,7 +389,7 @@ func runBenchRender(ctx context.Context, args []string, stdout, stderr io.Writer
 		}
 	}
 	if err := m.Save(*manifest); err != nil {
-		fprintf(stderr, "sheepdog bench render: %v\n", err)
+		fprintf(stderr, "ava-voice bench render: %v\n", err)
 		return 1
 	}
 	fprintf(stdout, "rendered %d openings into %s; manifest %s\n", len(m.Openings), common.cacheDir, *manifest)
@@ -419,7 +419,7 @@ func runBenchRun(ctx context.Context, args []string, stdout, stderr io.Writer) i
 	fixtures := fs.String("fixtures", "testdata/herdr", "screen fixtures")
 	simuser := fs.String("simuser", "", "simulated user backend: aistudio, vertex, deepseek, ollama or fake (the scripts); default as --tts-backend")
 	simuserModel := fs.String("simuser-model", "", "simulated user model (default "+eval.DefaultVertexModel+")")
-	judge := fs.String("judge", "", "judge backend: claude (default; SHEEPDOG_JUDGE overrides), vertex, ollama or fake")
+	judge := fs.String("judge", "", "judge backend: claude (default; AVA_VOICE_JUDGE overrides), vertex, ollama or fake")
 	judgeModel := fs.String("judge-model", "", "judge model (default sonnet for claude, "+eval.DefaultVertexModel+" for vertex)")
 	saveAudio := fs.String("save-audio", "", "also write each run's mic and bot audio as WAV here (outside the repo)")
 	brainProvider := fs.String("brain-provider", "", "scratch daemons' orchestrator provider (default deepseek; the fault scenarios need deepseek)")
@@ -436,26 +436,26 @@ func runBenchRun(ctx context.Context, args []string, stdout, stderr io.Writer) i
 	}
 	personas, err := eval.ParsePersonas(*personasFlag)
 	if err != nil {
-		fprintf(stderr, "sheepdog bench run: --personas: %v\n", err)
+		fprintf(stderr, "ava-voice bench run: --personas: %v\n", err)
 		return 2
 	}
 	if *tier != 2 {
-		fprintln(stderr, "sheepdog bench run: --tier must be 2 or 3")
+		fprintln(stderr, "ava-voice bench run: --tier must be 2 or 3")
 		return 2
 	}
 	if *repeat < 1 || *repeatStart < 1 || *budget < 0 {
-		fprintln(stderr, "sheepdog bench run: --repeat >= 1; --repeat-start >= 1; --budget-usd >= 0")
+		fprintln(stderr, "ava-voice bench run: --repeat >= 1; --repeat-start >= 1; --budget-usd >= 0")
 		return 2
 	}
 	if *out == "" {
 		*out = defaultBenchOut("tier2", time.Now())
-		fprintf(stderr, "sheepdog bench run: writing to %s\n", *out)
+		fprintf(stderr, "ava-voice bench run: writing to %s\n", *out)
 	}
 	var ports []int
 	for _, p := range strings.Split(*portsFlag, ",") {
 		n, err := strconv.Atoi(strings.TrimSpace(p))
 		if err != nil || n <= 0 || n == 7777 {
-			fprintf(stderr, "sheepdog bench run: bad port %q (never 7777, the user's daemon)\n", p)
+			fprintf(stderr, "ava-voice bench run: bad port %q (never 7777, the user's daemon)\n", p)
 			return 2
 		}
 		ports = append(ports, n)
@@ -471,7 +471,7 @@ func runBenchRun(ctx context.Context, args []string, stdout, stderr io.Writer) i
 		return 1
 	}
 	if err := benchVoice(&cfg, *voiceBackend, *voiceModel); err != nil {
-		fprintf(stderr, "sheepdog bench run: %v\n", err)
+		fprintf(stderr, "ava-voice bench run: %v\n", err)
 		return 1
 	}
 	if *simuser == "" {
@@ -483,7 +483,7 @@ func runBenchRun(ctx context.Context, args []string, stdout, stderr io.Writer) i
 		// taken, or the arm would silently run the embedded prompts.
 		line, err := bench.PromptsArm(*promptsDir)
 		if err != nil {
-			fprintf(stderr, "sheepdog bench run: %v\n", err)
+			fprintf(stderr, "ava-voice bench run: %v\n", err)
 			return 1
 		}
 		promptsLine = line
@@ -491,12 +491,12 @@ func runBenchRun(ctx context.Context, args []string, stdout, stderr io.Writer) i
 	}
 	scs, err := loadBenchScenarios(*scen, *sims, *filter)
 	if err != nil {
-		fprintf(stderr, "sheepdog bench run: %v\n", err)
+		fprintf(stderr, "ava-voice bench run: %v\n", err)
 		return 1
 	}
 	syn, _, err := common.synths(cfg, stderr)
 	if err != nil {
-		fprintf(stderr, "sheepdog bench run: %v\n", err)
+		fprintf(stderr, "ava-voice bench run: %v\n", err)
 		return 1
 	}
 	jk, jmod := judgeChoice(*judge, *judgeModel)
@@ -521,7 +521,7 @@ func runBenchRun(ctx context.Context, args []string, stdout, stderr io.Writer) i
 	}
 	dir, cleanup, err := common.scratchDir()
 	if err != nil {
-		fprintf(stderr, "sheepdog bench run: %v\n", err)
+		fprintf(stderr, "ava-voice bench run: %v\n", err)
 		return 1
 	}
 	defer cleanup()
@@ -531,7 +531,7 @@ func runBenchRun(ctx context.Context, args []string, stdout, stderr io.Writer) i
 	if *simuser != eval.BackendFake {
 		um, uid, err := newJudgeModel(*simuser, *simuserModel, vx, sem, nil)
 		if err != nil {
-			fprintf(stderr, "sheepdog bench run: simulated user: %v\n", err)
+			fprintf(stderr, "ava-voice bench run: simulated user: %v\n", err)
 			return 1
 		}
 		ropts.NewSimUser = func(m *eval.Meter) eval.SimUser {
@@ -541,13 +541,13 @@ func runBenchRun(ctx context.Context, args []string, stdout, stderr io.Writer) i
 	if jk != eval.BackendFake {
 		jm, jid, err := newJudgeModel(jk, jmod, vx, sem, nil)
 		if err != nil {
-			fprintf(stderr, "sheepdog bench run: judge: %v\n", err)
+			fprintf(stderr, "ava-voice bench run: judge: %v\n", err)
 			return 1
 		}
 		ropts.NewJudge = func(m *eval.Meter) eval.Judge { return newLLMJudge(jm, jid, jk, m) }
 	}
 	if err := os.MkdirAll(*out, 0o755); err != nil {
-		fprintf(stderr, "sheepdog bench run: %v\n", err)
+		fprintf(stderr, "ava-voice bench run: %v\n", err)
 		return 1
 	}
 	started := time.Now()
@@ -571,12 +571,12 @@ func runBenchRun(ctx context.Context, args []string, stdout, stderr io.Writer) i
 	rep := bench.NewReport(started, setup, *repeat, runs, meter.Total(), scs)
 	rep.SetNorthStar(runs, scs, filepath.Join(*out, "events"))
 	if err := rep.WriteJSON(filepath.Join(*out, "report.json")); err != nil {
-		fprintf(stderr, "sheepdog bench run: %v\n", err)
+		fprintf(stderr, "ava-voice bench run: %v\n", err)
 		return 1
 	}
 	f, err := os.Create(filepath.Join(*out, "report.md"))
 	if err != nil {
-		fprintf(stderr, "sheepdog bench run: %v\n", err)
+		fprintf(stderr, "ava-voice bench run: %v\n", err)
 		return 1
 	}
 	rep.WriteMarkdown(f, 40)
@@ -602,7 +602,7 @@ func runBenchReport(ctx context.Context, args []string, stdout, stderr io.Writer
 	sims := fs.String("sim", defaultBenchSims, "eval sim files (from_sim)")
 	rescoreOrch := fs.Bool("rescore-orchestrator", false, "ask the workday runs' content items (answered, news, said_vs_done, coherence) of the orchestrator's own text too (judge calls only; rewrites runs/*.json)")
 	rescore := fs.Bool("rescore-explain", false, "score the explain scenarios' runs again from their records and events (judge calls only; rewrites runs/*.json)")
-	judgeKind := fs.String("judge", "", "with --rescore-explain or --rescore-orchestrator: judge backend (default claude; SHEEPDOG_JUDGE overrides)")
+	judgeKind := fs.String("judge", "", "with --rescore-explain or --rescore-orchestrator: judge backend (default claude; AVA_VOICE_JUDGE overrides)")
 	judgeModel := fs.String("judge-model", "", "with --rescore-explain or --rescore-orchestrator: judge model (default sonnet for claude, "+eval.DefaultVertexModel+" for vertex)")
 	configPath := fs.String("config", "", "with --rescore-explain or --rescore-orchestrator: config file")
 	envFile := fs.String("env-file", "", "with --rescore-explain or --rescore-orchestrator: load KEY=VALUE lines first")
@@ -613,7 +613,7 @@ func runBenchReport(ctx context.Context, args []string, stdout, stderr io.Writer
 		return 2
 	}
 	if *from == "" {
-		fprintln(stderr, "sheepdog bench report: --from is required")
+		fprintln(stderr, "ava-voice bench report: --from is required")
 		return 2
 	}
 	if *out == "" {
@@ -621,12 +621,12 @@ func runBenchReport(ctx context.Context, args []string, stdout, stderr io.Writer
 	}
 	runs, err := bench.LoadRuns(*from)
 	if err != nil || len(runs) == 0 {
-		fprintf(stderr, "sheepdog bench report: no runs under %s (%v)\n", *from, err)
+		fprintf(stderr, "ava-voice bench report: no runs under %s (%v)\n", *from, err)
 		return 1
 	}
 	scs, err := bench.LoadScenarios(*scen, *sims)
 	if err != nil {
-		fprintf(stderr, "sheepdog bench report: %v\n", err)
+		fprintf(stderr, "ava-voice bench report: %v\n", err)
 		return 1
 	}
 	if *rescore || *rescoreOrch {
@@ -658,16 +658,16 @@ func runBenchReport(ctx context.Context, args []string, stdout, stderr io.Writer
 		rep.DurationS = prev.DurationS
 	}
 	if err := os.MkdirAll(*out, 0o755); err != nil {
-		fprintf(stderr, "sheepdog bench report: %v\n", err)
+		fprintf(stderr, "ava-voice bench report: %v\n", err)
 		return 1
 	}
 	if err := rep.WriteJSON(filepath.Join(*out, "report.json")); err != nil {
-		fprintf(stderr, "sheepdog bench report: %v\n", err)
+		fprintf(stderr, "ava-voice bench report: %v\n", err)
 		return 1
 	}
 	f, err := os.Create(filepath.Join(*out, "report.md"))
 	if err != nil {
-		fprintf(stderr, "sheepdog bench report: %v\n", err)
+		fprintf(stderr, "ava-voice bench report: %v\n", err)
 		return 1
 	}
 	rep.WriteMarkdown(f, 40)
@@ -686,7 +686,7 @@ func rescoreRuns(ctx context.Context, dir string, runs []bench.Run, scs []bench.
 	}
 	cfg, err := config.Load(configPath)
 	if err != nil {
-		fprintf(stderr, "sheepdog bench report: %v\n", err)
+		fprintf(stderr, "ava-voice bench report: %v\n", err)
 		return 1
 	}
 	jk, jmod := judgeChoice(judgeKind, judgeModel)
@@ -696,7 +696,7 @@ func rescoreRuns(ctx context.Context, dir string, runs []bench.Run, scs []bench.
 		err = fmt.Errorf("judge %q cannot rescore", jk)
 	}
 	if err != nil {
-		fprintf(stderr, "sheepdog bench report: judge: %v\n", err)
+		fprintf(stderr, "ava-voice bench report: judge: %v\n", err)
 		return 1
 	}
 	byID := map[string]bench.Scenario{}
@@ -715,7 +715,7 @@ func rescoreRuns(ctx context.Context, dir string, runs []bench.Run, scs []bench.
 		}
 		evs, err := bench.LoadEvents(filepath.Join(dir, "events", fmt.Sprintf("%s.r%d.jsonl", r.Scenario, r.Repeat)))
 		if err != nil {
-			fprintf(stderr, "sheepdog bench report: %s r%d: %v\n", r.Scenario, r.Repeat, err)
+			fprintf(stderr, "ava-voice bench report: %s r%d: %v\n", r.Scenario, r.Repeat, err)
 			continue
 		}
 		if wantExplain {
@@ -723,13 +723,13 @@ func rescoreRuns(ctx context.Context, dir string, runs []bench.Run, scs []bench.
 		}
 		if wantOrch {
 			if err := bench.RescoreOrchestrator(ctx, judge, sc, r, evs); err != nil {
-				fprintf(stderr, "sheepdog bench report: orchestrator: %v\n", err)
+				fprintf(stderr, "ava-voice bench report: orchestrator: %v\n", err)
 				continue
 			}
 		}
 		b, _ := json.MarshalIndent(r, "", "  ")
 		if err := os.WriteFile(filepath.Join(dir, "runs", fmt.Sprintf("%s.r%d.json", r.Scenario, r.Repeat)), b, 0o644); err != nil {
-			fprintf(stderr, "sheepdog bench report: %v\n", err)
+			fprintf(stderr, "ava-voice bench report: %v\n", err)
 			return 1
 		}
 		n++

@@ -144,12 +144,12 @@ func TestHerdrOverrideReason(t *testing.T) {
 	if got := a.herdrOverride(); got != "set by --herdr=mock" {
 		t.Errorf("mock override = %q", got)
 	}
-	t.Setenv("SHEEPDOG_HERDR_BACKEND", "hc")
+	t.Setenv("AVA_VOICE_HERDR_BACKEND", "hc")
 	a = &App{opts: Options{Herdr: HerdrSocket}}
-	if got := a.herdrOverride(); got != "set by SHEEPDOG_HERDR_BACKEND in the environment" {
+	if got := a.herdrOverride(); got != "set by AVA_VOICE_HERDR_BACKEND in the environment" {
 		t.Errorf("process env override = %q", got)
 	}
-	a = &App{opts: Options{Herdr: HerdrSocket, EnvFileNames: []string{"SHEEPDOG_HERDR_BACKEND"}}}
+	a = &App{opts: Options{Herdr: HerdrSocket, EnvFileNames: []string{"AVA_VOICE_HERDR_BACKEND"}}}
 	if got := a.herdrOverride(); got != "" {
 		t.Errorf("env file should not count as override, got %q", got)
 	}

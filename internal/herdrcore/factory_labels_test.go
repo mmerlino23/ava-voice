@@ -11,9 +11,9 @@ func TestFactoryLabelsPlumbedThroughHerdrcore(t *testing.T) {
 	b, srv := newBackend(t)
 	term := reported("t-worker", "claude-code", "idle")
 	term.Labels = map[string]string{
-		"sheepdog.project": "demo",
-		"sheepdog.role":    "worker",
-		"sheepdog.task":    "T1",
+		"ava-voice.project": "demo",
+		"ava-voice.role":    "worker",
+		"ava-voice.task":    "T1",
 	}
 	srv.Add(term)
 
@@ -22,8 +22,8 @@ func TestFactoryLabelsPlumbedThroughHerdrcore(t *testing.T) {
 	if first.PaneID != "t-worker" || first.To != herdr.StateIdle {
 		t.Fatalf("first transition = %+v", first)
 	}
-	if first.Labels["sheepdog.project"] != "demo" || first.Labels["sheepdog.role"] != "worker" {
-		t.Fatalf("transition labels = %v, want sheepdog.project=demo sheepdog.role=worker", first.Labels)
+	if first.Labels["ava-voice.project"] != "demo" || first.Labels["ava-voice.role"] != "worker" {
+		t.Fatalf("transition labels = %v, want ava-voice.project=demo ava-voice.role=worker", first.Labels)
 	}
 	awaitSubscribers(t, srv, 2)
 
@@ -32,7 +32,7 @@ func TestFactoryLabelsPlumbedThroughHerdrcore(t *testing.T) {
 	if next.To != herdr.StateWorking {
 		t.Fatalf("next transition = %+v", next)
 	}
-	if next.Labels["sheepdog.project"] != "demo" || next.Labels["sheepdog.role"] != "worker" {
-		t.Fatalf("working transition labels = %v, want sheepdog.project=demo sheepdog.role=worker", next.Labels)
+	if next.Labels["ava-voice.project"] != "demo" || next.Labels["ava-voice.role"] != "worker" {
+		t.Fatalf("working transition labels = %v, want ava-voice.project=demo ava-voice.role=worker", next.Labels)
 	}
 }

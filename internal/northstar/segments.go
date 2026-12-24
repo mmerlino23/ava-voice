@@ -348,7 +348,7 @@ func (b *SegmentBlock) WriteMarkdown(w io.Writer) {
 		k, rate, ci := clusterCI(it.Rate)
 		p("| %s | %s | %s | %s | %d | %d |\n", it.Item, k, rate, ci, b.NA[it.Item], b.NotExercised[it.Item])
 	}
-	p("\nn/a: the item did not arise in the segment (said_vs_done: no claim or denial of sheepdog's own action; a located beat item: not said there); left out of the rate. Not exercised: a beat item (clarify, coherence) whose agenda item no user line performed, so it was scored nowhere; neither a pass nor a fail.\n\n")
+	p("\nn/a: the item did not arise in the segment (said_vs_done: no claim or denial of ava-voice's own action; a located beat item: not said there); left out of the rate. Not exercised: a beat item (clarify, coherence) whose agenda item no user line performed, so it was scored nowhere; neither a pass nor a fail.\n\n")
 }
 
 func clusterShort(r ClusterRate) string {

@@ -26,21 +26,21 @@ func runHerdr(ctx context.Context, args []string, stdout, stderr io.Writer) int 
 		printHerdrUsage(stdout)
 		return 0
 	default:
-		fprintf(stderr, "sheepdog herdr: unknown subcommand %q\n\n", args[0])
+		fprintf(stderr, "ava-voice herdr: unknown subcommand %q\n\n", args[0])
 		printHerdrUsage(stderr)
 		return 2
 	}
 }
 
 func printHerdrUsage(w io.Writer) {
-	fprintln(w, "usage: sheepdog herdr watch [flags]")
+	fprintln(w, "usage: ava-voice herdr watch [flags]")
 	fprintln(w, "")
 	fprintln(w, "Watches the herdr-tui fleet, prints one JSON line per deduplicated, debounced")
 	fprintln(w, "agent state transition on stdout, and persists the state table. Structured")
 	fprintln(w, "herdr.* events go to stderr as JSON lines. Exits cleanly on SIGINT/SIGTERM.")
 	fprintln(w, "")
 	fprintln(w, "flags:")
-	fprintln(w, "  --config PATH     config file (default ~/.config/sheepdog/config.toml)")
+	fprintln(w, "  --config PATH     config file (default ~/.config/ava-voice/config.toml)")
 	fprintln(w, "  --socket PATH     herdr-tui socket (default from config)")
 	fprintln(w, "  --state PATH      state table file (default from config)")
 	fprintln(w, "  --debounce-ms N   how long `blocked` must persist (default from config)")
@@ -72,7 +72,7 @@ func runHerdrWatch(ctx context.Context, args []string, stdout, stderr io.Writer)
 
 	cfg, err := config.Load(*configPath)
 	if err != nil {
-		fprintf(stderr, "sheepdog: %v\n", err)
+		fprintf(stderr, "ava-voice: %v\n", err)
 		return 1
 	}
 	if *socket != "" {
@@ -87,7 +87,7 @@ func runHerdrWatch(ctx context.Context, args []string, stdout, stderr io.Writer)
 
 	store, err := state.Open(cfg.State.Path, state.Options{Aliases: cfg.Aliases, Warn: stderr})
 	if err != nil {
-		fprintf(stderr, "sheepdog: %v\n", err)
+		fprintf(stderr, "ava-voice: %v\n", err)
 		return 1
 	}
 
@@ -95,7 +95,7 @@ func runHerdrWatch(ctx context.Context, args []string, stdout, stderr io.Writer)
 		enc := json.NewEncoder(stdout)
 		enc.SetIndent("", "  ")
 		if err := enc.Encode(store.Snapshot()); err != nil {
-			fprintf(stderr, "sheepdog: %v\n", err)
+			fprintf(stderr, "ava-voice: %v\n", err)
 			return 1
 		}
 		return 0
@@ -109,7 +109,7 @@ func runHerdrWatch(ctx context.Context, args []string, stdout, stderr io.Writer)
 		SnapshotInterval: time.Duration(cfg.SnapshotIntervalS) * time.Second,
 	}, logger)
 
-	fprintf(stderr, "sheepdog herdr watch: %s\n", cfg)
+	fprintf(stderr, "ava-voice herdr watch: %s\n", cfg)
 	errc := make(chan error, 1)
 	go func() { errc <- watcher.Run(ctx) }()
 
@@ -121,17 +121,17 @@ func runHerdrWatch(ctx context.Context, args []string, stdout, stderr io.Writer)
 		}
 		row, _, err := store.Apply(tr)
 		if err != nil {
-			fprintf(stderr, "sheepdog: persist: %v\n", err)
+			fprintf(stderr, "ava-voice: persist: %v\n", err)
 		}
 		if row.Alias != "" {
 			alias = row.Alias
 		}
 		if err := enc.Encode(watchLine{Transition: tr, Alias: alias}); err != nil {
-			fprintf(stderr, "sheepdog: %v\n", err)
+			fprintf(stderr, "ava-voice: %v\n", err)
 		}
 	}
 	if err := <-errc; err != nil {
-		fprintf(stderr, "sheepdog: %v\n", err)
+		fprintf(stderr, "ava-voice: %v\n", err)
 		return 1
 	}
 	return 0

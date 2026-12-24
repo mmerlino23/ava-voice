@@ -28,24 +28,24 @@ var serviceRunner service.Runner = service.ExecRunner
 var serviceHome = os.UserHomeDir
 
 func printServiceUsage(w io.Writer) {
-	fprintln(w, "usage: sheepdog service install|uninstall|start|status|logs [flags]")
+	fprintln(w, "usage: ava-voice service install|uninstall|start|status|logs [flags]")
 	fprintln(w, "")
-	fprintln(w, "Runs `sheepdog serve --background --env-file ~/.config/sheepdog/.env` as a user")
+	fprintln(w, "Runs `ava-voice serve --background --env-file ~/.config/ava-voice/.env` as a user")
 	fprintln(w, "service, so the daemon starts at login and restarts after a crash without a")
 	fprintln(w, "terminal: a launchd agent on macOS (~/Library/LaunchAgents/"+service.Label+".plist),")
 	fprintln(w, "a systemd --user unit on Linux (~/.config/systemd/user/"+service.Unit+").")
-	fprintln(w, "sheepdog start / stop / status / logs work with or without it.")
+	fprintln(w, "ava-voice start / stop / status / logs work with or without it.")
 	fprintln(w, "")
 	fprintln(w, "  install     write the unit and start it (again, when it runs: picks up a new binary)")
 	fprintln(w, "  uninstall   stop it and remove the unit")
 	fprintln(w, "  start       start the installed service if it is not running; installs nothing")
 	fprintln(w, "  status      installed or not, and what the service manager says")
-	fprintln(w, "  logs        the runtime log (same as sheepdog logs; -n N, -f to follow)")
+	fprintln(w, "  logs        the runtime log (same as ava-voice logs; -n N, -f to follow)")
 	fprintln(w, "")
 	fprintln(w, "flags:")
 	fprintln(w, "  --config PATH     config file passed to serve (default: serve's own default)")
-	fprintln(w, "  --env-file PATH   secret file passed to serve (default ~/.config/sheepdog/.env)")
-	fprintln(w, "  --binary PATH     the sheepdog to run (default: this one; a Homebrew Cellar path")
+	fprintln(w, "  --env-file PATH   secret file passed to serve (default ~/.config/ava-voice/.env)")
+	fprintln(w, "  --binary PATH     the ava-voice to run (default: this one; a Homebrew Cellar path")
 	fprintln(w, "                    becomes the stable bin/ link, so upgrades keep working)")
 	fprintln(w, "  --dry-run         install: print the unit and where it would go; change nothing")
 }
@@ -63,7 +63,7 @@ func runService(ctx context.Context, args []string, stdout, stderr io.Writer) in
 	switch verb {
 	case "install", "uninstall", "start", "status", "logs":
 	default:
-		fprintf(stderr, "sheepdog service: unknown command %q\n\n", verb)
+		fprintf(stderr, "ava-voice service: unknown command %q\n\n", verb)
 		printServiceUsage(stderr)
 		return 2
 	}
@@ -72,7 +72,7 @@ func runService(ctx context.Context, args []string, stdout, stderr io.Writer) in
 	fs.Usage = func() { printServiceUsage(stderr) }
 	configPath := fs.String("config", "", "config file")
 	envFile := fs.String("env-file", "", "secret file")
-	binary := fs.String("binary", "", "the sheepdog binary")
+	binary := fs.String("binary", "", "the ava-voice binary")
 	dryRun := fs.Bool("dry-run", false, "print, change nothing")
 	lines := fs.Int("n", 100, "log lines")
 	follow := fs.Bool("f", false, "follow the log")
@@ -84,7 +84,7 @@ func runService(ctx context.Context, args []string, stdout, stderr io.Writer) in
 	}
 	spec, err := serviceSpec(*configPath, *envFile, *binary)
 	if err != nil {
-		fprintf(stderr, "sheepdog service: %v\n", err)
+		fprintf(stderr, "ava-voice service: %v\n", err)
 		return 1
 	}
 	m := service.Manager{Spec: spec, Run: serviceRunner, Out: stdout}
@@ -92,7 +92,7 @@ func runService(ctx context.Context, args []string, stdout, stderr io.Writer) in
 	case "install":
 		data, err := spec.Render()
 		if err != nil {
-			fprintf(stderr, "sheepdog service: %v\n", err)
+			fprintf(stderr, "ava-voice service: %v\n", err)
 			return 1
 		}
 		if *dryRun {
@@ -102,7 +102,7 @@ func runService(ctx context.Context, args []string, stdout, stderr io.Writer) in
 		// The service's daemon could not take the lock from one it does not
 		// run, so nothing is changed.
 		if info, ok := daemon.Running(cfgDataDir(*configPath)); ok && info.Background && (!m.Runs(ctx) || !serviceOurs(m, cfgDataDir(*configPath))) {
-			fprintf(stderr, "Sheepdog is already running in the background. Run: sheepdog stop%[1]s && sheepdog service install%[1]s\n", pathFlags(*configPath, *envFile))
+			fprintf(stderr, "Ava Voice is already running in the background. Run: ava-voice stop%[1]s && ava-voice service install%[1]s\n", pathFlags(*configPath, *envFile))
 			return 1
 		}
 		// The safer choice: the unit keeps the default env file (a ./.env
@@ -110,28 +110,28 @@ func runService(ctx context.Context, args []string, stdout, stderr io.Writer) in
 		// say so, and how to move the keys.
 		if dd := cfgDataDir(*configPath); dd != "" {
 			if rec := daemon.ReadEnvRecord(dd); rec.HadKeys && rec.Path != "" && rec.Path != spec.EnvFile {
-				fprintf(stderr, "sheepdog service: warning: the last daemon had its keys from %s, but the service reads %s; copy it there (chmod 600), or pass --env-file %s\n", rec.Path, spec.EnvFile, rec.Path)
+				fprintf(stderr, "ava-voice service: warning: the last daemon had its keys from %s, but the service reads %s; copy it there (chmod 600), or pass --env-file %s\n", rec.Path, spec.EnvFile, rec.Path)
 			}
 		}
 		if _, err := os.Stat(spec.EnvFile); err != nil {
-			fprintf(stderr, "sheepdog service: warning: %s does not exist yet (run sheepdog setup); the daemon starts without its keys\n", spec.EnvFile)
+			fprintf(stderr, "ava-voice service: warning: %s does not exist yet (run ava-voice setup); the daemon starts without its keys\n", spec.EnvFile)
 		}
 		if addr, busy := portTaken(*configPath); busy {
 			if st, _ := m.Status(ctx); strings.HasPrefix(st, "not installed") {
-				fprintf(stderr, "sheepdog service: warning: something already listens on %s (a daemon started in a terminal?); the service's daemon cannot bind until it stops\n", addr)
+				fprintf(stderr, "ava-voice service: warning: something already listens on %s (a daemon started in a terminal?); the service's daemon cannot bind until it stops\n", addr)
 			}
 		}
 		if err := m.Install(ctx); err != nil {
-			fprintf(stderr, "sheepdog service: %v\n", err)
+			fprintf(stderr, "ava-voice service: %v\n", err)
 			if errors.Is(err, service.ErrNoUserSession) {
-				fprintln(stderr, "sheepdog service: start at login is not available in this login (no systemd user session: a container, an su/sudo shell, or no logind). Run the daemon with: sheepdog start"+pathFlags(*configPath, *envFile))
+				fprintln(stderr, "ava-voice service: start at login is not available in this login (no systemd user session: a container, an su/sudo shell, or no logind). Run the daemon with: ava-voice start"+pathFlags(*configPath, *envFile))
 			}
 			return 1
 		}
 		return 0
 	case "uninstall":
 		if err := m.Uninstall(ctx); err != nil {
-			fprintf(stderr, "sheepdog service: %v\n", err)
+			fprintf(stderr, "ava-voice service: %v\n", err)
 			return 1
 		}
 		return 0
@@ -139,20 +139,20 @@ func runService(ctx context.Context, args []string, stdout, stderr io.Writer) in
 		installed, started, err := m.Start(ctx)
 		switch {
 		case err != nil:
-			fprintf(stderr, "sheepdog service: %v\n", err)
+			fprintf(stderr, "ava-voice service: %v\n", err)
 			return 1
 		case !installed:
-			fprintln(stdout, "sheepdog service: not installed, nothing started (run: sheepdog service install)")
+			fprintln(stdout, "ava-voice service: not installed, nothing started (run: ava-voice service install)")
 		case started:
-			fprintln(stdout, "sheepdog service: started")
+			fprintln(stdout, "ava-voice service: started")
 		default:
-			fprintln(stdout, "sheepdog service: already running")
+			fprintln(stdout, "ava-voice service: already running")
 		}
 		return 0
 	case "status":
 		st, err := m.Status(ctx)
 		if err != nil {
-			fprintf(stderr, "sheepdog service: %v\n", err)
+			fprintf(stderr, "ava-voice service: %v\n", err)
 			return 1
 		}
 		fprintln(stdout, st)
@@ -229,7 +229,7 @@ func stableExecutable() (string, error) {
 		return "", err
 	}
 	if prefix, _, ok := strings.Cut(exe, "/Cellar/"); ok {
-		link := filepath.Join(prefix, "bin", "sheepdog")
+		link := filepath.Join(prefix, "bin", "ava-voice")
 		if _, err := os.Stat(link); err == nil {
 			return link, nil
 		}
@@ -237,7 +237,7 @@ func stableExecutable() (string, error) {
 	// A herdr plugin's folder is replaced and removed by `herdr plugin
 	// update`; plugin-fetch.sh points ~/.local/bin/sheepdog at the new one.
 	if home, err := os.UserHomeDir(); err == nil && fileExists(filepath.Join(filepath.Dir(filepath.Dir(exe)), "herdr-plugin.toml")) {
-		link := filepath.Join(home, ".local", "bin", "sheepdog")
+		link := filepath.Join(home, ".local", "bin", "ava-voice")
 		a, errA := filepath.EvalSymlinks(link)
 		b, errB := filepath.EvalSymlinks(exe)
 		if errA == nil && errB == nil && a == b && link != exe {
@@ -245,7 +245,7 @@ func stableExecutable() (string, error) {
 		}
 	}
 	if strings.Contains(exe, string(filepath.Separator)+"go-build") {
-		return "", errors.New("this sheepdog was built by `go run` into a temp dir; install it (go install ./cmd/sheepdog) or pass --binary")
+		return "", errors.New("this ava-voice was built by `go run` into a temp dir; install it (go install ./cmd/ava-voice) or pass --binary")
 	}
 	return exe, nil
 }

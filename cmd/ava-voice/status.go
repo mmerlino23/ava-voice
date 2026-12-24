@@ -134,7 +134,7 @@ type statusLastError struct {
 }
 
 func printStatusUsage(w io.Writer) {
-	fprintln(w, "usage: sheepdog status [--json] [--config PATH]")
+	fprintln(w, "usage: ava-voice status [--json] [--config PATH]")
 	fprintln(w, "")
 	fprintln(w, "Says whether the daemon runs, and its pid, version, URL, voice and orchestrator")
 	fprintln(w, "models, whether herdr answers, the phones it knows and its last error.")
@@ -195,7 +195,7 @@ func (l *lifecycle) status(ctx context.Context) statusReport {
 		r.URL, r.Version = info.URL, info.Version
 		// `service install` refuses over a background daemon.
 		if info.Background && strings.HasPrefix(r.Service, "not installed") {
-			r.Service = "not installed (run: sheepdog stop" + l.flags() + " && sheepdog service install" + l.flags() + ")"
+			r.Service = "not installed (run: ava-voice stop" + l.flags() + " && ava-voice service install" + l.flags() + ")"
 		}
 		if pidKnown {
 			r.PID = info.PID
@@ -298,7 +298,7 @@ func ago(now, t time.Time) string {
 func printStatus(w io.Writer, r statusReport, now time.Time) {
 	row := func(k, v string) { fprintf(w, "  %-13s %s\n", k, v) }
 	if r.Running {
-		fprintln(w, "sheepdog is running")
+		fprintln(w, "ava-voice is running")
 		switch {
 		case r.PID == 0:
 			row("pid", "unknown (no pid file here: "+startedElsewhere+")")
@@ -309,11 +309,11 @@ func printStatus(w io.Writer, r statusReport, now time.Time) {
 		}
 		row("version", r.Version)
 		if r.Version != "" && r.Version != r.CLIVersion {
-			row("", fmt.Sprintf("this sheepdog is %s: run `sheepdog restart` to use it", r.CLIVersion))
+			row("", fmt.Sprintf("this ava-voice is %s: run `ava-voice restart` to use it", r.CLIVersion))
 		}
 		row("url", r.URL+"/voice")
 	} else {
-		fprintln(w, "sheepdog is not running (start it with: sheepdog start)")
+		fprintln(w, "ava-voice is not running (start it with: ava-voice start)")
 		row("url", r.URL+"/voice (when running)")
 	}
 	row("login service", r.Service)
@@ -348,7 +348,7 @@ func printStatus(w io.Writer, r statusReport, now time.Time) {
 		switch {
 		case k.Problem != "":
 			row("keys", "NOT FOUND: "+k.Problem)
-			row("", "restore the file, or copy your keys to "+config.DefaultEnvPath()+" (chmod 600), or run `sheepdog setup`")
+			row("", "restore the file, or copy your keys to "+config.DefaultEnvPath()+" (chmod 600), or run `ava-voice setup`")
 		case k.Advice != "":
 			row("keys", "from "+k.EnvFile)
 			row("", "warning: "+k.Advice)
@@ -441,17 +441,17 @@ func printPanel(row func(k, v string), r statusReport) {
 	}
 	v := p.Version
 	if v == "" {
-		v = "not installed by sheepdog setup"
+		v = "not installed by ava-voice setup"
 	}
 	switch {
 	case !p.UpdateAvailable:
 		row("panel", "herdr-app panel is up to date ("+v+")")
 	case p.Modified:
-		row("panel", "herdr-app panel ("+v+") is modified or not from sheepdog setup; a newer one is available: run sheepdog setup")
+		row("panel", "herdr-app panel ("+v+") is modified or not from ava-voice setup; a newer one is available: run ava-voice setup")
 	case p.AutoUpdate:
 		row("panel", "herdr-app panel ("+v+") is older; it updates when the daemon (re)starts")
 	default:
-		row("panel", "herdr-app panel ("+v+") is older and panel.auto_update is off: run sheepdog setup")
+		row("panel", "herdr-app panel ("+v+") is older and panel.auto_update is off: run ava-voice setup")
 	}
 }
 
@@ -467,7 +467,7 @@ func printUpdate(row func(k, v string), r statusReport) {
 		if u.RestartTo != "" {
 			to = " (" + u.RestartTo + ")"
 		}
-		msg := "update installed" + to + ", to finish: sheepdog update"
+		msg := "update installed" + to + ", to finish: ava-voice update"
 		if u.AutoRestart {
 			msg += " (or it restarts itself when idle)"
 		}

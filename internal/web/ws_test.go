@@ -26,7 +26,7 @@ type wsClient struct {
 }
 
 // testClient is who dialWS says it is on client-ready.
-var testClient = wsproto.ClientInfo{Name: "sheepdog-test", Version: "test", Platform: "go"}
+var testClient = wsproto.ClientInfo{Name: "ava-voice-test", Version: "test", Platform: "go"}
 
 // dialWS dials /ws and sends client-ready as the first frame, as every
 // client does; read hides the bot-ready answer, so a test sees the frames

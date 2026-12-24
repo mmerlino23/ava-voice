@@ -20,7 +20,7 @@ func TestGalleryCopiesStayInSync(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if want[".gitignore"], err = os.ReadFile("mods/sheepdog/.gitignore"); err != nil {
+		if want[".gitignore"], err = os.ReadFile("mods/ava-voice/.gitignore"); err != nil {
 			t.Fatal(err)
 		}
 		root := g.ModDir()
@@ -38,9 +38,9 @@ func TestGalleryCopiesStayInSync(t *testing.T) {
 			seen[rel] = true
 			w, ok := want[rel]
 			if !ok {
-				t.Errorf("%s/%s is not generated from mods/sheepdog; %s", root, rel, syncFix)
+				t.Errorf("%s/%s is not generated from mods/ava-voice; %s", root, rel, syncFix)
 			} else if got, err := os.ReadFile(root + "/" + rel); err != nil || !bytes.Equal(got, w) {
-				t.Errorf("%s/%s differs from what mods/sheepdog generates; %s", root, rel, syncFix)
+				t.Errorf("%s/%s differs from what mods/ava-voice generates; %s", root, rel, syncFix)
 			}
 			return nil
 		}); err != nil {
@@ -57,8 +57,8 @@ func TestGalleryCopiesStayInSync(t *testing.T) {
 // A copy under another folder name opens its own windows and logo only when
 // the panel names its mod through mod.js's MOD, never as a literal.
 func TestPanelNamesItsModThroughModJS(t *testing.T) {
-	literal := regexp.MustCompile(`mod: "sheepdog"|mods/sheepdog/|"sheepdog\.focus"`)
-	if err := fs.WalkDir(Panel, "mods/sheepdog", func(name string, d fs.DirEntry, err error) error {
+	literal := regexp.MustCompile(`mod: "ava-voice"|mods/ava-voice/|"ava-voice\.focus"`)
+	if err := fs.WalkDir(Panel, "mods/ava-voice", func(name string, d fs.DirEntry, err error) error {
 		if err != nil || d.IsDir() || !strings.HasSuffix(name, ".js") {
 			return err
 		}
@@ -98,7 +98,7 @@ type layoutMod struct {
 func TestSheepdogLayoutShape(t *testing.T) {
 	var root layoutNode
 	if err := json.Unmarshal(Layout, &root); err != nil {
-		t.Fatalf("embedded sheepdog layout does not parse: %v", err)
+		t.Fatalf("embedded ava-voice layout does not parse: %v", err)
 	}
 	if root.Type != "row" {
 		t.Fatalf("layout root type = %q, want row", root.Type)
@@ -107,9 +107,9 @@ func TestSheepdogLayoutShape(t *testing.T) {
 		t.Fatal("layout root has no children")
 	}
 	last := root.Children[len(root.Children)-1]
-	if last.ID != "sheepdog" || last.Type != "block" || last.Size.Px != 340 ||
-		last.Min != 44 || last.Max != 720 || last.Content.Mod != "sheepdog" {
-		t.Fatalf("last root child = %+v, want the sheepdog block", last)
+	if last.ID != "ava-voice" || last.Type != "block" || last.Size.Px != 340 ||
+		last.Min != 44 || last.Max != 720 || last.Content.Mod != "ava-voice" {
+		t.Fatalf("last root child = %+v, want the ava-voice block", last)
 	}
 
 	// These are the mods used by herdr-app 0.1.10's shipped main layout.
@@ -125,7 +125,7 @@ func TestSheepdogLayoutShape(t *testing.T) {
 	}
 	var checkMods func(layoutNode) error
 	checkMods = func(node layoutNode) error {
-		if mod := node.Content.Mod; mod != "" && mod != "sheepdog" && !shipped[mod] {
+		if mod := node.Content.Mod; mod != "" && mod != "ava-voice" && !shipped[mod] {
 			return fmt.Errorf("layout node %q references unknown mod %q", node.ID, mod)
 		}
 		for _, child := range node.Children {

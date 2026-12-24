@@ -103,7 +103,7 @@ func (t *panelTracker) Sync(log logging.Logger) string {
 		"from": res.From, "to": res.To, "files": res.Files, "layout": res.LayoutUpdated,
 	})
 	if !res.Updated {
-		return "built the Sheepdog layout again from herdr-app's window"
+		return "built the Ava Voice layout again from herdr-app's window"
 	}
 	return "updated the herdr-app panel to " + t.src.Version
 }

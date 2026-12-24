@@ -34,10 +34,10 @@ func ids(t *testing.T, layout []byte, parent string) string {
 
 func TestAddBlock(t *testing.T) {
 	for _, tc := range []struct{ name, in, parent, want string }{
-		{"before work-body's right margin", main21, "work-body", "sheet,sheepdog,sheet-right-margin"},
-		{"at the end of a work-body without a margin", `{"id":"root","type":"row","children":[{"id":"work-body","type":"row","children":[{"id":"main","type":"block"},{"id":"panel","type":"column"}]}]}`, "work-body", "main,panel,sheepdog"},
-		{"no work-body: at the end of the top row", `{"id":"root","type":"row","children":[{"id":"main","type":"block"}]}`, "root", "main,sheepdog"},
-		{"once: a docked sheepdog block is kept, not doubled", `{"id":"root","type":"row","children":[{"id":"mine","type":"block","content":{"mod":"sheepdog"}},{"id":"work-body","type":"row","children":[]}]}`, "root", "mine,work-body"},
+		{"before work-body's right margin", main21, "work-body", "sheet,ava-voice,sheet-right-margin"},
+		{"at the end of a work-body without a margin", `{"id":"root","type":"row","children":[{"id":"work-body","type":"row","children":[{"id":"main","type":"block"},{"id":"panel","type":"column"}]}]}`, "work-body", "main,panel,ava-voice"},
+		{"no work-body: at the end of the top row", `{"id":"root","type":"row","children":[{"id":"main","type":"block"}]}`, "root", "main,ava-voice"},
+		{"once: a docked ava-voice block is kept, not doubled", `{"id":"root","type":"row","children":[{"id":"mine","type":"block","content":{"mod":"ava-voice"}},{"id":"work-body","type":"row","children":[]}]}`, "root", "mine,work-body"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			got, err := AddBlock([]byte(tc.in))
@@ -47,8 +47,8 @@ func TestAddBlock(t *testing.T) {
 			if g := ids(t, got, tc.parent); g != tc.want {
 				t.Fatalf("%s children = %s, want %s", tc.parent, g, tc.want)
 			}
-			if n := strings.Count(string(got), `"sheepdog"}`); n != 1 {
-				t.Fatalf("%d sheepdog blocks:\n%s", n, got)
+			if n := strings.Count(string(got), `"ava-voice"}`); n != 1 {
+				t.Fatalf("%d ava-voice blocks:\n%s", n, got)
 			}
 		})
 	}
@@ -74,7 +74,7 @@ func TestBlockEditsKeepTheText(t *testing.T) {
 	}
 	// Before work-body's margin, with a blank line the person left there.
 	margin := "{\"id\": \"root\", \"type\": \"row\", \"children\": [\n  {\"id\": \"work-body\", \"type\": \"row\", \"children\": [\n    {\"id\": \"sheet\"},\n\n    {\"id\": \"sheet-right-margin\"}\n  ]}\n]}\n"
-	if added, err := AddBlock([]byte(margin)); err != nil || ids(t, added, "work-body") != "sheet,sheepdog,sheet-right-margin" {
+	if added, err := AddBlock([]byte(margin)); err != nil || ids(t, added, "work-body") != "sheet,ava-voice,sheet-right-margin" {
 		t.Fatalf("added before the margin: %v\n%s", err, added)
 	} else if back, _ := RemoveBlock(added); string(back) != margin {
 		t.Fatalf("removed before the margin:\n%s", back)
@@ -84,7 +84,7 @@ func TestBlockEditsKeepTheText(t *testing.T) {
 // The layout files a person can have, what the daemon does when herdr-app's
 // window changes, and what uninstall leaves (dev/design/0018-herdr-app.md, PR 7).
 func TestLayoutFiles(t *testing.T) {
-	legacy := `{"id":"root","type":"row","children":[{"id":"sheepdog","type":"block","content":{"mod":"sheepdog"}}]}`
+	legacy := `{"id":"root","type":"row","children":[{"id":"ava-voice","type":"block","content":{"mod":"ava-voice"}}]}`
 	other := func(t *testing.T, s string) string { // herdr-app docks another mod into the file
 		return strings.Replace(s, `"children":[`, `"children":[{"id":"notes","type":"block","content":{"mod":"notes"}},`, 1)
 	}
@@ -161,7 +161,7 @@ func TestLayoutFiles(t *testing.T) {
 			if tc.wantGone != os.IsNotExist(err) {
 				t.Fatalf("after uninstall: %q, %v; want gone %v", got, err, tc.wantGone)
 			}
-			if !tc.wantGone && (strings.Contains(string(got), `"sheepdog"`) || !strings.Contains(string(got), `"notes"`)) {
+			if !tc.wantGone && (strings.Contains(string(got), `"ava-voice"`) || !strings.Contains(string(got), `"notes"`)) {
 				t.Fatalf("uninstall kept the edited file but not as it should:\n%s", got)
 			}
 			// Setup again after uninstall: the marker that said we wrote it is

@@ -155,7 +155,7 @@ func TestPausedSentenceIsRelayedWhole(t *testing.T) {
 	_ = s.SendAudio(tone(3000, 640))
 	waitFor(t, "open", s.Live)
 	c := d.last()
-	for _, delta := range []string{"Tell the sheepdog claude", " that the iOS app voice still have lags."} {
+	for _, delta := range []string{"Tell the ava-voice claude", " that the iOS app voice still have lags."} {
 		c.server(map[string]any{"type": evInputTranscript, "delta": delta})
 	}
 	settle(t, s, c, l, clk, cfg) // the pause: the first half settles
@@ -166,7 +166,7 @@ func TestPausedSentenceIsRelayedWhole(t *testing.T) {
 	c.server(map[string]any{"type": evDelegationCreated, "delegation": map[string]any{"id": "item_paused", "target": "client"}})
 	select {
 	case call := <-got:
-		want := "Tell the sheepdog claude that the iOS app voice still have lags. The status switch to mute sometimes"
+		want := "Tell the ava-voice claude that the iOS app voice still have lags. The status switch to mute sometimes"
 		if call.Args["text"] != want {
 			t.Fatalf("relayed %q, want %q", call.Args["text"], want)
 		}

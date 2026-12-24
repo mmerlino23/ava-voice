@@ -71,7 +71,7 @@ func TestToolsArePinned(t *testing.T) {
 	}
 	// What an assistant told its person wrong without these words.
 	for tool, words := range map[string][]string{
-		"status":       {"shows them the question", "not listed here", "read_plan", "Sheepdog's factory", "do not report it"},
+		"status":       {"shows them the question", "not listed here", "read_plan", "Ava Voice's factory", "do not report it"},
 		"propose_plan": {"status does not list your plans"},
 		"read_plan":    {"waiting means the person has not started it"},
 	} {

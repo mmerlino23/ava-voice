@@ -18,8 +18,8 @@ import (
 func TestCLIRedactLogs(t *testing.T) {
 	unsetEnv(t, "GEMINI_API_KEY", "GEMINI_API_KEY_1", "GEMINI_API_KEY_2", "GEMINI_API_KEY_3", "DEEPSEEK_API_KEY")
 	home := t.TempDir()
-	cfgDir := filepath.Join(home, ".config", "sheepdog")
-	dataDir := filepath.Join(home, ".local", "share", "sheepdog")
+	cfgDir := filepath.Join(home, ".config", "ava-voice")
+	dataDir := filepath.Join(home, ".local", "share", "ava-voice")
 	brainDir := filepath.Join(dataDir, brain.TranscriptDir)
 	if err := os.MkdirAll(cfgDir, 0o700); err != nil {
 		t.Fatal(err)

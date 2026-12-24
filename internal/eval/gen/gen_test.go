@@ -70,7 +70,7 @@ func TestParaphraseSubstitutesWithinJob(t *testing.T) {
 }
 
 func TestNoiseDeterministicAndCoversEveryOp(t *testing.T) {
-	const utt = "Tell the sheepdog claude that the iOS app voice still has lags, yes, two of them"
+	const utt = "Tell the ava-voice claude that the iOS app voice still has lags, yes, two of them"
 	ops := map[string]bool{}
 	for s := int64(0); s < 200; s++ {
 		a, opA := Noise(utt, s)

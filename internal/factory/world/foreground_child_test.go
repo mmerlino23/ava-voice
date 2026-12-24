@@ -133,7 +133,7 @@ func TestObserveRunLiveChildActivity(t *testing.T) {
 					Cwd:  "/tmp",
 				},
 				Status: &hc.Status{App: "claude-code", State: "working"},
-				Labels: map[string]string{"sheepdog.run": "r1"},
+				Labels: map[string]string{"ava-voice.run": "r1"},
 			})
 			srv.SetScreen("t1", "✢ Running go test ./... (12s · esc to interrupt)\n")
 
@@ -214,7 +214,7 @@ func runObserveChildActivityCase(t *testing.T, rec flow.RunRecord, psOut string)
 			Cwd:  "/tmp",
 		},
 		Status: &hc.Status{App: "claude-code", State: "working"},
-		Labels: map[string]string{"sheepdog.run": "r1"},
+		Labels: map[string]string{"ava-voice.run": "r1"},
 	})
 	srv.SetScreen("t1", "✢ Running go test ./... (12s · esc to interrupt)\n")
 

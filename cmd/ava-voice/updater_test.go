@@ -22,8 +22,8 @@ import (
 )
 
 const (
-	runningLine = "sheepdog v0.1.0 (commit aaa, built d)"
-	newLine     = "sheepdog v0.2.0 (commit bbb, built d)"
+	runningLine = "ava-voice v0.1.0 (commit aaa, built d)"
+	newLine     = "ava-voice v0.2.0 (commit bbb, built d)"
 )
 
 // fakeInstall writes a script that answers `version` with runningLine, the
@@ -31,7 +31,7 @@ const (
 // daemon believe it was started from it.
 func fakeInstall(t *testing.T) (write func(string)) {
 	t.Helper()
-	exe := filepath.Join(t.TempDir(), "sheepdog")
+	exe := filepath.Join(t.TempDir(), "ava-voice")
 	write = func(l string) {
 		tmp := exe + ".new"
 		if err := os.WriteFile(tmp, []byte("#!/bin/sh\necho '"+l+"'\n"), 0o755); err != nil {
@@ -246,11 +246,11 @@ func TestCLINotices(t *testing.T) {
 	oldVer, oldExe := version, osExecutable
 	t.Cleanup(func() { version, osExecutable = oldVer, oldExe })
 	version = "v0.2.0"
-	osExecutable = func() (string, error) { return "/opt/homebrew/Cellar/sheepdog/0.2.0/bin/sheepdog", nil }
+	osExecutable = func() (string, error) { return "/opt/homebrew/Cellar/ava-voice/0.2.0/bin/ava-voice", nil }
 
 	// A daemon that still runs v0.1.0.
 	srv := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		_, _ = w.Write([]byte(`{"name":"sheepdog","version":"v0.1.0"}`))
+		_, _ = w.Write([]byte(`{"name":"ava-voice","version":"v0.1.0"}`))
 	}))
 	ln, err := listenOn(port)
 	if err != nil {
@@ -263,7 +263,7 @@ func TestCLINotices(t *testing.T) {
 	now := time.Date(2026, 10, 17, 9, 0, 0, 0, time.UTC)
 	var out bytes.Buffer
 	printCLINotices(context.Background(), l, &out, now)
-	want := "The running sheepdog is v0.1.0; v0.2.0 is installed. Run `sheepdog restart` to use it."
+	want := "The running ava-voice is v0.1.0; v0.2.0 is installed. Run `ava-voice restart` to use it."
 	if !strings.Contains(out.String(), want) {
 		t.Errorf("no mismatch line:\n%s", out.String())
 	}
@@ -275,7 +275,7 @@ func TestCLINotices(t *testing.T) {
 	_ = update.WriteCache(dataDir, update.Cache{CheckedAt: now, Tag: "v0.3.0"})
 	out.Reset()
 	printCLINotices(context.Background(), l, &out, now)
-	if !strings.Contains(out.String(), "sheepdog v0.3.0 is available (you have v0.2.0). To update: sheepdog update\n") {
+	if !strings.Contains(out.String(), "ava-voice v0.3.0 is available (you have v0.2.0). To update: ava-voice update\n") {
 		t.Errorf("update line:\n%s", out.String())
 	}
 	out.Reset()
@@ -318,9 +318,9 @@ func TestFlagValueAndNoticeCommands(t *testing.T) {
 func TestStatusShowsUpdateLines(t *testing.T) {
 	var b bytes.Buffer
 	r := statusReport{Running: true, Version: "v0.1.0", CLIVersion: "v0.2.0", URL: "http://x", Service: "not installed",
-		Update: &update.Status{Current: "v0.1.0", Latest: "v0.3.0", Available: true, How: "sheepdog update"}}
+		Update: &update.Status{Current: "v0.1.0", Latest: "v0.3.0", Available: true, How: "ava-voice update"}}
 	printStatus(&b, r, time.Now())
-	for _, want := range []string{"v0.3.0 is available (you have v0.1.0)", "to update: sheepdog update\n", "this sheepdog is v0.2.0: run `sheepdog restart`"} {
+	for _, want := range []string{"v0.3.0 is available (you have v0.1.0)", "to update: ava-voice update\n", "this ava-voice is v0.2.0: run `ava-voice restart`"} {
 		if !strings.Contains(b.String(), want) {
 			t.Errorf("missing %q in:\n%s", want, b.String())
 		}
@@ -328,7 +328,7 @@ func TestStatusShowsUpdateLines(t *testing.T) {
 	b.Reset()
 	r.Update = &update.Status{RestartPending: true, RestartTo: "v0.2.0", AutoRestart: true}
 	printStatus(&b, r, time.Now())
-	if !strings.Contains(b.String(), "update installed (v0.2.0), to finish: sheepdog update (or it restarts itself when idle)") {
+	if !strings.Contains(b.String(), "update installed (v0.2.0), to finish: ava-voice update (or it restarts itself when idle)") {
 		t.Errorf("restart line:\n%s", b.String())
 	}
 }
@@ -345,10 +345,10 @@ func TestInServiceCgroup(t *testing.T) {
 		name, content string
 		want          bool
 	}{
-		{"own unit", "0::/user.slice/user-1001.slice/user@1001.service/app.slice/sheepdog.service\n", true},
+		{"own unit", "0::/user.slice/user-1001.slice/user@1001.service/app.slice/ava-voice.service\n", true},
 		{"terminal unit", "0::/user.slice/user-1001.slice/user@1001.service/app.slice/app-gnome-terminal.scope\n", false},
 		{"ssh session", "0::/user.slice/user-1001.slice/session-4.scope\n", false},
-		{"cgroup v1", "12:pids:/user.slice/user@1001.service/sheepdog.service\n1:name=systemd:/user.slice/user@1001.service/sheepdog.service\n", true},
+		{"cgroup v1", "12:pids:/user.slice/user@1001.service/ava-voice.service\n1:name=systemd:/user.slice/user@1001.service/ava-voice.service\n", true},
 	} {
 		p := filepath.Join(dir, tc.name)
 		if err := os.WriteFile(p, []byte(tc.content), 0o600); err != nil {

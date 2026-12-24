@@ -156,7 +156,7 @@ func RenderSegmentActions(acts []CallAction, start, end int64) string {
 	var b strings.Builder
 	b.WriteString("In this segment's span:\n")
 	if len(in) == 0 {
-		b.WriteString("- none: sheepdog sent, tried and checked nothing in this span\n")
+		b.WriteString("- none: ava-voice sent, tried and checked nothing in this span\n")
 	}
 	for _, l := range in {
 		b.WriteString(l + "\n")

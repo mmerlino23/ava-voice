@@ -43,8 +43,8 @@ func TestWorkerKilledMidTurnResumedAndTaskFinishes(t *testing.T) {
 	revToks := map[string]string{}
 	srv.OnRun = func(term hc.Terminal, p hc.RunParams) {
 		runs = append(runs, p)
-		if p.Labels["sheepdog.role"] == flow.RoleReviewer {
-			revToks[term.Address] = p.Env["SHEEPDOG_RUN_TOKEN"]
+		if p.Labels["ava-voice.role"] == flow.RoleReviewer {
+			revToks[term.Address] = p.Env["AVA_VOICE_RUN_TOKEN"]
 		}
 	}
 	client := hc.NewClient(srv.Path)
@@ -65,7 +65,7 @@ func TestWorkerKilledMidTurnResumedAndTaskFinishes(t *testing.T) {
 	eng.passProject(ctx, id, false) // J7 coordinator
 	stInit, _ := LoadState(paths.State(id))
 	srv.SetStatus(stInit.Project.RunID, &hc.Status{App: "claude-code", State: "working"})
-	coordTok := runs[0].Env["SHEEPDOG_RUN_TOKEN"]
+	coordTok := runs[0].Env["AVA_VOICE_RUN_TOKEN"]
 	if err := eng.Report(coordTok, "plan apply", []byte(`{"tasks":[{"id":"T1","estimate_lines":50,"title":"feat: resilient hello","brief":"Add hello.go.",`+testScopeJSON+`,"outcomes":[{"text":"hello exists","proved_by":"manual: hello.go"}]}]}`)); err != nil {
 		t.Fatal(err)
 	}
@@ -106,7 +106,7 @@ func TestWorkerKilledMidTurnResumedAndTaskFinishes(t *testing.T) {
 	if a := st.Tasks[0].Attempts[0]; a.Restarts != 1 || a.RunID == "" || !a.Run.Resumed {
 		t.Fatalf("after resume: %+v", a)
 	}
-	w2, w2Tok := st.Tasks[0].Attempts[0].RunID, wRun2.Env["SHEEPDOG_RUN_TOKEN"]
+	w2, w2Tok := st.Tasks[0].Attempts[0].RunID, wRun2.Env["AVA_VOICE_RUN_TOKEN"]
 	srv.SetStatus(w2, &hc.Status{App: "claude-code", State: "idle"})
 	eng.passProject(ctx, id, false)
 	now = now.Add(25 * time.Second)
@@ -195,7 +195,7 @@ func TestResumeFailedFallsBackToHandoffNote(t *testing.T) {
 	id := eng.projectDirs()[0].Name()
 	noPlanReview(t, paths, id)
 	eng.passProject(ctx, id, false) // coordinator
-	if err := eng.Report(runs[0].Env["SHEEPDOG_RUN_TOKEN"], "plan apply", []byte(`{"tasks":[{"id":"T1","estimate_lines":50,"title":"feat: handoff","brief":"Write widget.go.",`+testPlanJSON+`}]}`)); err != nil {
+	if err := eng.Report(runs[0].Env["AVA_VOICE_RUN_TOKEN"], "plan apply", []byte(`{"tasks":[{"id":"T1","estimate_lines":50,"title":"feat: handoff","brief":"Write widget.go.",`+testPlanJSON+`}]}`)); err != nil {
 		t.Fatal(err)
 	}
 	eng.passProject(ctx, id, false) // N11
@@ -271,7 +271,7 @@ func TestWorkerRestartsBackoffSlotsAndCoordinatorWake(t *testing.T) {
 	eng.passProject(ctx, id, false)
 	stCoord, _ := LoadState(paths.State(id))
 	srv.SetStatus(stCoord.Project.RunID, &hc.Status{App: "claude-code", State: "working"})
-	coord, coordTok := runs[0], runs[0].Env["SHEEPDOG_RUN_TOKEN"]
+	coord, coordTok := runs[0], runs[0].Env["AVA_VOICE_RUN_TOKEN"]
 	plan := `{"tasks":[
 		{"id":"T1","estimate_lines":50,"title":"feat: first",` + testPlanJSON + `},
 		{"id":"T2","estimate_lines":50,"title":"feat: second",` + testPlanJSON + `}
@@ -451,7 +451,7 @@ func TestParkUnparkAndAmendRequestRestartUncounted(t *testing.T) {
 	id := eng.projectDirs()[0].Name()
 	noPlanReview(t, paths, id)
 	eng.passProject(ctx, id, false) // coordinator
-	coordTok := runs[0].Env["SHEEPDOG_RUN_TOKEN"]
+	coordTok := runs[0].Env["AVA_VOICE_RUN_TOKEN"]
 	if err := eng.Report(coordTok, "plan apply", []byte(`{"tasks":[{"id":"T1","estimate_lines":50,"title":"feat: park","brief":"Parkable.",`+testPlanJSON+`}]}`)); err != nil {
 		t.Fatal(err)
 	}
@@ -943,14 +943,14 @@ func TestSessionIDSavedBeforeLaunchAndKeptAcrossCrash(t *testing.T) {
 	var launchedSID string
 	srv.OnRun = func(_ hc.Terminal, p hc.RunParams) {
 		runs = append(runs, p)
-		if p.Labels["sheepdog.role"] == flow.RoleWorker {
+		if p.Labels["ava-voice.role"] == flow.RoleWorker {
 			launchedSID = argValue(p.Argv, "--session-id")
 			preCommitState, _ = os.ReadFile(paths.State(id))
 		}
 	}
 	noPlanReview(t, paths, id)
 	eng.passProject(ctx, id, false) // coordinator
-	if err := eng.Report(runs[0].Env["SHEEPDOG_RUN_TOKEN"], "plan apply", []byte(`{"tasks":[{"id":"T1","estimate_lines":50,"title":"feat: crash",`+testPlanJSON+`}]}`)); err != nil {
+	if err := eng.Report(runs[0].Env["AVA_VOICE_RUN_TOKEN"], "plan apply", []byte(`{"tasks":[{"id":"T1","estimate_lines":50,"title":"feat: crash",`+testPlanJSON+`}]}`)); err != nil {
 		t.Fatal(err)
 	}
 	eng.passProject(ctx, id, false) // N11
@@ -996,7 +996,7 @@ func TestResumableFalseWhenLaunchFails(t *testing.T) {
 	id := eng.projectDirs()[0].Name()
 	noPlanReview(t, paths, id)
 	eng.passProject(ctx, id, false) // coordinator
-	if err := eng.Report(runs[0].Env["SHEEPDOG_RUN_TOKEN"], "plan apply", []byte(`{"tasks":[{"id":"T1","estimate_lines":50,"title":"feat: launch",`+testPlanJSON+`}]}`)); err != nil {
+	if err := eng.Report(runs[0].Env["AVA_VOICE_RUN_TOKEN"], "plan apply", []byte(`{"tasks":[{"id":"T1","estimate_lines":50,"title":"feat: launch",`+testPlanJSON+`}]}`)); err != nil {
 		t.Fatal(err)
 	}
 	eng.passProject(ctx, id, false) // N11

@@ -597,7 +597,7 @@ func TestPR2bRow2ConfirmedWakeAcrossCLIs(t *testing.T) {
 		for _, tc := range []struct {
 			name, body string
 		}{
-			{"tool_line", "\n● Bash(sheepdog factory task retry T1 --why \"closed PR\")\n"},
+			{"tool_line", "\n● Bash(ava-voice factory task retry T1 --why \"closed PR\")\n"},
 			{"thought_line", "\n▸ Thought for 7s, 535 tokens\n"},
 			{"blank_line_plain_reply", "\n  Waiting for your go-ahead before acting on T1's pr_closed wake.\n"},
 		} {
@@ -832,7 +832,7 @@ func TestPR2bRow4UnconfirmedVariantsAndReconciliation(t *testing.T) {
 			// Partial ● Bash tool call before real agy Interrupted marker.
 			screen := "────────────────────────────────────────────────────────────\n" +
 				formatPromptEcho(">", send1) +
-				"\n● Bash(sheepdog factory status)\n\n  ⎿  Interrupted · What should Antigravity CLI do instead?\n" +
+				"\n● Bash(ava-voice factory status)\n\n  ⎿  Interrupted · What should Antigravity CLI do instead?\n" +
 				agyIdleBox
 			agyStepIdle(r, coord, "idle", screen)
 			if got := prClosedWakeSends(t, r.srv.Requests()); got != 2 {

@@ -976,7 +976,7 @@ func TestStore_StopStillStopsRunsOnADirtyStore(t *testing.T) {
 		Address: "worker1",
 		Name:    workerName(w.id, "T1", 1),
 		State:   "live",
-		Labels:  map[string]string{"sheepdog.project": w.id, "sheepdog.role": flow.RoleWorker, "sheepdog.run": "run-worker1"},
+		Labels:  map[string]string{"ava-voice.project": w.id, "ava-voice.role": flow.RoleWorker, "ava-voice.run": "run-worker1"},
 	})
 	w.edit(func(s *flow.State) {
 		s.Project.Started = true
@@ -1187,7 +1187,7 @@ func TestStore_DeliverWorkerDoesNotSendAfterAdvanceRunWriteFail(t *testing.T) {
 		Address:  "w1",
 		Name:     "w1",
 		State:    "live",
-		Labels:   map[string]string{"sheepdog.project": w.id, "sheepdog.role": flow.RoleWorker, "sheepdog.run": "run-w1"},
+		Labels:   map[string]string{"ava-voice.project": w.id, "ava-voice.role": flow.RoleWorker, "ava-voice.run": "run-w1"},
 		Status:   &hc.Status{App: "claude-code", State: "idle"},
 		Reported: true,
 		StatusMS: &pastMS,
@@ -1268,7 +1268,7 @@ func TestStore_DeliverWorkerDoesNotSendAfterFailedSaveInAdvanceRun(t *testing.T)
 			Address:  addr,
 			Name:     addr,
 			State:    "live",
-			Labels:   map[string]string{"sheepdog.project": w.id, "sheepdog.role": flow.RoleWorker, "sheepdog.run": "run-" + addr},
+			Labels:   map[string]string{"ava-voice.project": w.id, "ava-voice.role": flow.RoleWorker, "ava-voice.run": "run-" + addr},
 			Status:   &hc.Status{App: "claude-code", State: "idle"},
 			Reported: true,
 			StatusMS: &pastMS,

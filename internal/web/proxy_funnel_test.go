@@ -505,7 +505,7 @@ func TestFunnelStatusParsing(t *testing.T) {
 			wantPort: false,
 		},
 		{
-			name: "background HTTP Funnel to sheepdog port",
+			name: "background HTTP Funnel to ava-voice port",
 			json: `{
 				"TCP": {"443": {"HTTPS": true}},
 				"Web": {"studio.tail1234.ts.net:443": {"Handlers": {"/": {"Proxy": "http://127.0.0.1:7777"}}}},
@@ -517,7 +517,7 @@ func TestFunnelStatusParsing(t *testing.T) {
 			otherPort: false,
 		},
 		{
-			name: "background TCPForward Funnel to sheepdog port",
+			name: "background TCPForward Funnel to ava-voice port",
 			json: `{
 				"TCP": {"8443": {"TCPForward": "127.0.0.1:7777"}},
 				"AllowFunnel": {"studio.tail1234.ts.net:8443": true}
@@ -528,7 +528,7 @@ func TestFunnelStatusParsing(t *testing.T) {
 			otherPort: false,
 		},
 		{
-			name: "foreground interactive Funnel to sheepdog port",
+			name: "foreground interactive Funnel to ava-voice port",
 			json: `{
 				"Foreground": {
 					"sess1": {
@@ -544,7 +544,7 @@ func TestFunnelStatusParsing(t *testing.T) {
 			otherPort: false,
 		},
 		{
-			name: "static file Funnel does not target sheepdog port",
+			name: "static file Funnel does not target ava-voice port",
 			json: `{
 				"Web": {"studio.tail1234.ts.net:443": {"Handlers": {"/": {"Path": "/srv/public"}}}},
 				"AllowFunnel": {"studio.tail1234.ts.net:443": true}

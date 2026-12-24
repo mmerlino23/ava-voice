@@ -239,7 +239,7 @@ func (l *Link) Run(ctx context.Context) {
 		slept := l.slept
 		l.slept, l.stopped, l.problem = false, code == 4401, "The gateway is not answering."
 		if l.stopped {
-			l.problem = "The gateway did not accept Sheepdog's key. Connect again."
+			l.problem = "The gateway did not accept Ava Voice's key. Connect again."
 			l.endAsksLocked(false)
 		}
 		l.mu.Unlock()
@@ -283,7 +283,7 @@ func (l *Link) once(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	sig, err := l.key.sign(strings.Join([]string{"sheepdog-link-1", l.host, l.key.id, f.Nonce}, "\n"))
+	sig, err := l.key.sign(strings.Join([]string{"ava-voice-link-1", l.host, l.key.id, f.Nonce}, "\n"))
 	if err != nil {
 		return err
 	}

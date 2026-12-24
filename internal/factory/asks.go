@@ -237,7 +237,7 @@ func (e *Engine) acceptAskLocked(id string, s *flow.State, role string, ti int, 
 		return e.refuse(id, "ask_open", "The owner has not answered this task's last question yet. Go on with other work; the answer will come. Then ask again.")
 	}
 	if ask.Kind == flow.KindRule { // it would carry no setting, so its answer would change nothing
-		return e.refuse(id, "kind_not_allowed", fmt.Sprintf("To change a setting, run `%s factory settings propose <name> <value> --why \"<why>\"`; the owner answers its card.", cmp.Or(e.Bin, "sheepdog")))
+		return e.refuse(id, "kind_not_allowed", fmt.Sprintf("To change a setting, run `%s factory settings propose <name> <value> --why \"<why>\"`; the owner answers its card.", cmp.Or(e.Bin, "ava-voice")))
 	}
 	ask.ID, ask.Project, ask.Folder, ask.AskedBy, ask.RunID = fmt.Sprintf("ask-%s-%d", id, s.Seq+1), id, s.Project.Folder, role, runID
 	if ti >= 0 {
@@ -250,7 +250,7 @@ func (e *Engine) acceptAskLocked(id string, s *flow.State, role string, ti int, 
 	ask, row, dec := flow.StepAsk(ask, flow.AskEvent{Kind: flow.EvAskOpen}, now)
 	s.Asks = append(s.Asks, ask)
 	if slices.Contains(dec.Asked, flow.AskWake) {
-		facts := fmt.Sprintf("options [%s]; recommend %q; run `%s factory answer %s \"<option>\" --why \"<why>\"`", strings.Join(ask.Options, " | "), ask.Recommend, cmp.Or(e.Bin, "sheepdog"), ask.ID)
+		facts := fmt.Sprintf("options [%s]; recommend %q; run `%s factory answer %s \"<option>\" --why \"<why>\"`", strings.Join(ask.Options, " | "), ask.Recommend, cmp.Or(e.Bin, "ava-voice"), ask.ID)
 		appendWake(s, ask.Task, "ask:"+ask.ID, fmt.Sprintf("%s: %s asked %q (%s)", row, ask.AskedBy, ask.Question, ask.ID), facts, now)
 	}
 	return e.commitChangeLocked(id, s, LogLine{By: role, Task: ask.Task, Input: map[string]any{"verb": "ask", "id": ask.ID, "kind": ask.Kind, "question": ask.Question, "options": ask.Options, "recommend": ask.Recommend}, Rule: row, Asked: dec.Asked, Decision: "ask opened: " + ask.ID, Why: ask.Question}, Change{Kind: flow.EvAskOpen, AskID: ask.ID, Task: ask.Task})
@@ -518,10 +518,10 @@ func (e *Engine) deliverReviewerAskLocked(ctx context.Context, s *flow.State, at
 	if att == nil || att.Review == nil || runID == "" || att.Review.RunID != runID || (att.Review.Run != nil && att.Review.Run.State == flow.PhaseEnded) || e.HC == nil {
 		return fmt.Sprintf("asking reviewer run %s has ended or been replaced", cmp.Or(runID, "(none)"))
 	}
-	if t, err := e.HC.Get(ctx, runID); err != nil || t.State != "live" || (att.Review.Run != nil && att.Review.Run.ID != "" && t.Labels["sheepdog.run"] != att.Review.Run.ID) {
+	if t, err := e.HC.Get(ctx, runID); err != nil || t.State != "live" || (att.Review.Run != nil && att.Review.Run.ID != "" && t.Labels["ava-voice.run"] != att.Review.Run.ID) {
 		return fmt.Sprintf("asking reviewer run %s is no longer live", runID)
 	} else if att.Review.Run == nil {
-		att.Review.Run = &flow.RunRecord{Address: runID, ID: t.Labels["sheepdog.run"], CreatedMS: t.CreatedMS, Role: att.Review.Role(), CLI: cmp.Or(att.Review.Reviewer.CLI, "claude"), State: flow.PhaseIdle}
+		att.Review.Run = &flow.RunRecord{Address: runID, ID: t.Labels["ava-voice.run"], CreatedMS: t.CreatedMS, Role: att.Review.Role(), CLI: cmp.Or(att.Review.Reviewer.CLI, "claude"), State: flow.PhaseIdle}
 	}
 	if _, _, err := e.deliverRunLocked(ctx, att.Review.Run, s.Settings, msg, false, now); err != nil {
 		return fmt.Sprintf("asking reviewer run %s delivery failed: %s", runID, flow.CleanErr(err.Error()))

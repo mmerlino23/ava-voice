@@ -339,7 +339,7 @@ func TestCodexRolesUseTheGivenPathsAsTheyAre(t *testing.T) {
 	t.Run("worker", func(t *testing.T) {
 		c := newCodexRoles(t, codexWorkerOnly, true)
 		c.pass() // J7
-		tok := (*c.runs)[0].Env["SHEEPDOG_RUN_TOKEN"]
+		tok := (*c.runs)[0].Env["AVA_VOICE_RUN_TOKEN"]
 		if err := c.eng.Report(tok, "plan apply", []byte(`{"tasks":[{"id":"T1","estimate_lines":50,"title":"feat: x",`+testPlanJSON+`}]}`)); err != nil {
 			t.Fatal(err)
 		}
@@ -555,7 +555,7 @@ func TestCodexResumeOnlyWhenTheLaunchAsksToResume(t *testing.T) {
 func TestNewAttemptChecksTheCodexHome(t *testing.T) {
 	c := newCodexRoles(t, codexWorkerOnly, false)
 	c.pass() // J7
-	tok := (*c.runs)[0].Env["SHEEPDOG_RUN_TOKEN"]
+	tok := (*c.runs)[0].Env["AVA_VOICE_RUN_TOKEN"]
 	if err := c.eng.Report(tok, "plan apply", []byte(`{"tasks":[{"id":"T1","estimate_lines":50,"title":"feat: x",`+testPlanJSON+`}]}`)); err != nil {
 		t.Fatal(err)
 	}

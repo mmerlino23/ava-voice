@@ -30,7 +30,7 @@ func TestAcquireIsSingleInstance(t *testing.T) {
 	if !errors.As(err, &running) || running.Info.PID != info.PID {
 		t.Fatalf("second Acquire: %v", err)
 	}
-	want := "sheepdog is already running (pid " + strconv.Itoa(info.PID) + ", http://127.0.0.1:1)"
+	want := "ava-voice is already running (pid " + strconv.Itoa(info.PID) + ", http://127.0.0.1:1)"
 	if err.Error() != want {
 		t.Errorf("message = %q, want %q", err, want)
 	}
@@ -47,14 +47,14 @@ func TestAcquireIsSingleInstance(t *testing.T) {
 
 func TestProbePort(t *testing.T) {
 	sheep := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		_, _ = w.Write([]byte(`{"name":"sheepdog","version":"v9"}`))
+		_, _ = w.Write([]byte(`{"name":"ava-voice","version":"v9"}`))
 	}))
 	defer sheep.Close()
 	other := httptest.NewServer(http.NotFoundHandler())
 	defer other.Close()
 	port := func(s *httptest.Server) int { return s.Listener.Addr().(*net.TCPAddr).Port }
 	if st, h := ProbePort(context.Background(), "127.0.0.1", port(sheep)); st != PortSheepdog || h.Version != "v9" {
-		t.Errorf("sheepdog: %v %+v", st, h)
+		t.Errorf("ava-voice: %v %+v", st, h)
 	}
 	if st, _ := ProbePort(context.Background(), "0.0.0.0", port(other)); st != PortOther {
 		t.Errorf("other: %v", st)

@@ -83,7 +83,7 @@ func (c *Client) timeout() time.Duration {
 }
 
 func (c *Client) nextID(method string) string {
-	return "sheepdog-" + method + "-" + strconv.FormatUint(c.seq.Add(1), 10)
+	return "ava-voice-" + method + "-" + strconv.FormatUint(c.seq.Add(1), 10)
 }
 
 func (c *Client) log(typ, paneID string, payload any) {

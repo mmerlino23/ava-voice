@@ -16,14 +16,14 @@ import (
 // never creates one.
 func TestSetupFactoryModRefreshesAndRecordsAGalleryCopy(t *testing.T) {
 	panel := fstest.MapFS{
-		"mods/sheepdog/main.js":  {Data: []byte("new main")},
-		"mods/sheepdog/mod.js":   {Data: []byte(`export const MOD = "sheepdog";`)},
-		"mods/sheepdog/mod.json": {Data: []byte(`{"title":"Sheepdog"}`)},
+		"mods/ava-voice/main.js":  {Data: []byte("new main")},
+		"mods/ava-voice/mod.js":   {Data: []byte(`export const MOD = "ava-voice";`)},
+		"mods/ava-voice/mod.json": {Data: []byte(`{"title":"Ava Voice"}`)},
 	}
 	home := t.TempDir()
 	var out bytes.Buffer
 	setupFactoryMod(home, setupEnvironmentOptions{Panel: panel, Out: &out})
-	dir := filepath.Join(home, "mods", "sheepdog-factory")
+	dir := filepath.Join(home, "mods", "ava-voice-factory")
 	if _, err := os.Stat(dir); !os.IsNotExist(err) {
 		t.Fatalf("setup created the factory mod: %v", err)
 	}
@@ -38,7 +38,7 @@ func TestSetupFactoryModRefreshesAndRecordsAGalleryCopy(t *testing.T) {
 	if b, _ := os.ReadFile(filepath.Join(dir, "main.js")); string(b) != "new main" {
 		t.Fatalf("main.js = %q, want this version's", b)
 	}
-	if b, _ := os.ReadFile(filepath.Join(dir, "mod.js")); !strings.Contains(string(b), `"sheepdog-factory"`) {
+	if b, _ := os.ReadFile(filepath.Join(dir, "mod.js")); !strings.Contains(string(b), `"ava-voice-factory"`) {
 		t.Fatalf("mod.js = %q", b)
 	}
 	if _, err := panelsync.ReadMarker(dir); err != nil {

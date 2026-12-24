@@ -80,7 +80,7 @@ func TestFactoryStateTableCLIRoutes(t *testing.T) {
 	webExpect(t, c == http.StatusOK && getProjectsWire(t, f)[0].State == "stopped", "CLI stopped stop: %d %+v", c, getProjectsWire(t, f))
 	c, _ = post("/api/factory/start", map[string]any{"folder": repo, "goal": "Goal 1"})
 	webExpect(t, c == http.StatusOK && getProjectsWire(t, f)[0].State == "running", "CLI resume: %d %+v", c, getProjectsWire(t, f))
-	hcSrv.Add(hc.Terminal{Address: "coord-cli", Name: "sd-" + id + "-coord", State: "live", Labels: map[string]string{"sheepdog.project": id, "sheepdog.role": flow.RoleCoordinator, "sheepdog.run": "r-cli"}})
+	hcSrv.Add(hc.Terminal{Address: "coord-cli", Name: "sd-" + id + "-coord", State: "live", Labels: map[string]string{"ava-voice.project": id, "ava-voice.role": flow.RoleCoordinator, "ava-voice.run": "r-cli"}})
 	st, _ := factory.LoadState(f.paths.State(id))
 	st.Project.Finished, st.Project.RunID = true, "coord-cli"
 	_ = factory.SaveState(f.paths.State(id), st)

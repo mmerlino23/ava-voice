@@ -17,7 +17,7 @@ type GalleryCopy struct {
 // the software factory mod. `make sync-layout` writes them (scripts/gallery);
 // TestGalleryCopiesStayInSync fails when one is stale.
 var Gallery = []GalleryCopy{
-	{Dir: "sheepdog-layout", Variant: modcopy.Panel},
+	{Dir: "ava-voice-layout", Variant: modcopy.Panel},
 	{Dir: "gallery/factory", Variant: modcopy.Factory},
 }
 

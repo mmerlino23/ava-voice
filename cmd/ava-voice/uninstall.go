@@ -13,12 +13,12 @@ import (
 )
 
 func printUninstallUsage(w io.Writer) {
-	fprintln(w, "usage: sheepdog uninstall [--yes | --keep-data] [--dry-run] [--config PATH]")
+	fprintln(w, "usage: ava-voice uninstall [--yes | --keep-data] [--dry-run] [--config PATH]")
 	fprintln(w, "")
-	fprintln(w, "Stops the daemon, removes the login service, the ~/.local/bin/sheepdog link")
-	fprintln(w, "when it points to this sheepdog, and unchanged herdr-app panel/layout files")
+	fprintln(w, "Stops the daemon, removes the login service, the ~/.local/bin/ava-voice link")
+	fprintln(w, "when it points to this ava-voice, and unchanged herdr-app panel/layout files")
 	fprintln(w, "(plus any opt-in keys.json shortcut setup added), then asks before deleting")
-	fprintln(w, "your config and keys (~/.config/sheepdog) and data (~/.local/share/sheepdog).")
+	fprintln(w, "your config and keys (~/.config/ava-voice) and data (~/.local/share/ava-voice).")
 	fprintln(w, "It never changes herdr-tui's plugin registry: it prints the herdr-tui command to finish.")
 	fprintln(w, "")
 	fprintln(w, "  --yes        delete config and data without asking")
@@ -39,7 +39,7 @@ func runUninstall(ctx context.Context, args []string, stdout, stderr io.Writer) 
 		return flagExit(err)
 	}
 	if *yes && *keep {
-		fprintln(stderr, "sheepdog uninstall: --yes or --keep-data, not both")
+		fprintln(stderr, "ava-voice uninstall: --yes or --keep-data, not both")
 		return 2
 	}
 	l, code, ok := loadLifecycle(ctx, "uninstall", *configPath, *envFile, stdout, stderr)
@@ -51,13 +51,13 @@ func runUninstall(ctx context.Context, args []string, stdout, stderr io.Writer) 
 	// 1. The daemon.
 	if *dryRun {
 		if _, _, running := l.running(ctx); running {
-			fprintln(stdout, "would stop the running sheepdog daemon")
+			fprintln(stdout, "would stop the running ava-voice daemon")
 		} else {
-			fprintln(stdout, "sheepdog is not running")
+			fprintln(stdout, "ava-voice is not running")
 		}
 	} else {
 		if code := l.stop(ctx); code != 0 {
-			fprintln(stderr, "sheepdog uninstall: the daemon is still running; stop it, then run this again.")
+			fprintln(stderr, "ava-voice uninstall: the daemon is still running; stop it, then run this again.")
 			return 1
 		}
 	}
@@ -70,7 +70,7 @@ func runUninstall(ctx context.Context, args []string, stdout, stderr io.Writer) 
 	} else {
 		l.mgr.Out = stdout
 		if err := l.mgr.Uninstall(ctx); err != nil {
-			fprintf(stderr, "sheepdog uninstall: login service: %v\n", err)
+			fprintf(stderr, "ava-voice uninstall: login service: %v\n", err)
 			failed = true
 		}
 	}
@@ -84,7 +84,7 @@ func runUninstall(ctx context.Context, args []string, stdout, stderr io.Writer) 
 	// 4. herdr-app panel, layout, opt-in shortcut and active layout.
 	panelPlan, err := panelsync.Uninstall(panelHome(), panelSource(), *dryRun)
 	if err != nil {
-		fprintf(stderr, "sheepdog uninstall: herdr-app panel: %v\n", err)
+		fprintf(stderr, "ava-voice uninstall: herdr-app panel: %v\n", err)
 		failed = true
 	}
 	for _, line := range panelPlan.Actions {
@@ -153,7 +153,7 @@ func runUninstall(ctx context.Context, args []string, stdout, stderr io.Writer) 
 				err = os.Remove(p)
 			}
 			if err != nil {
-				fprintf(stderr, "sheepdog uninstall: %v\n", err)
+				fprintf(stderr, "ava-voice uninstall: %v\n", err)
 				failed = true
 				continue
 			}
@@ -164,7 +164,7 @@ func runUninstall(ctx context.Context, args []string, stdout, stderr io.Writer) 
 	// 6. What only the user can do.
 	fprintln(stdout, "")
 	if panelPlan.RestoredLayout != "" && !*dryRun {
-		fprintln(stdout, "If herdr-app is open on the Sheepdog layout, switch the live window:")
+		fprintln(stdout, "If herdr-app is open on the Ava Voice layout, switch the live window:")
 		fprintf(stdout, "  herdr-app do layout.switch '{\"name\":%q}'\n", panelPlan.RestoredLayout)
 	}
 	switch detectInstall(exe).Kind {
@@ -173,7 +173,7 @@ func runUninstall(ctx context.Context, args []string, stdout, stderr io.Writer) 
 	case "binary":
 		fprintf(stdout, "To remove the program: rm %s\n", exe)
 	}
-	fprintln(stdout, "If you installed sheepdog as a herdr-tui plugin, finish with:")
+	fprintln(stdout, "If you installed ava-voice as a herdr-tui plugin, finish with:")
 	fprintln(stdout, "  herdr plugin uninstall kccarlos.sheepdog")
 	if failed {
 		return 1
@@ -187,7 +187,7 @@ func localBin() string {
 	if err != nil {
 		return ""
 	}
-	return filepath.Join(home, ".local", "bin", "sheepdog")
+	return filepath.Join(home, ".local", "bin", "ava-voice")
 }
 
 // removeLocalBinLink removes ~/.local/bin/sheepdog when it is a symlink
@@ -211,7 +211,7 @@ func removeOrPlanLocalBinLink(exe string, dryRun bool) string {
 	}
 	if !same(link, exe) {
 		target, _ := os.Readlink(link)
-		return "left " + link + ": it points to another sheepdog (" + target + ")"
+		return "left " + link + ": it points to another ava-voice (" + target + ")"
 	}
 	if dryRun {
 		return "would remove the link " + link

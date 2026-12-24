@@ -27,9 +27,9 @@ func TestCoordTerminalsLockedIgnoresRemoteTerminals(t *testing.T) {
 		CreatedMS: 100,
 		Cwd:       localDir,
 		Labels: map[string]string{
-			"sheepdog.project": "p1",
-			"sheepdog.role":    flow.RoleCoordinator,
-			"sheepdog.run":     "remote-run-1",
+			"ava-voice.project": "p1",
+			"ava-voice.role":    flow.RoleCoordinator,
+			"ava-voice.run":     "remote-run-1",
 		},
 	})
 	eng := &Engine{HC: hc.NewClient(srv.Path)}

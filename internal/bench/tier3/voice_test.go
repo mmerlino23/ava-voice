@@ -164,7 +164,7 @@ func TestVoiceCallSpeaksAndHears(t *testing.T) {
 	if err != nil || !answered {
 		t.Fatalf("say: %v answered=%v", err, answered)
 	}
-	if len(lines) != 2 || lines[0].Who != "ceo" || lines[1].Who != "sheepdog" || !strings.Contains(lines[1].Text, "build is green") {
+	if len(lines) != 2 || lines[0].Who != "ceo" || lines[1].Who != "ava-voice" || !strings.Contains(lines[1].Text, "build is green") {
 		t.Fatalf("lines = %+v", lines)
 	}
 	if lines[0].AtMS < 4000 {

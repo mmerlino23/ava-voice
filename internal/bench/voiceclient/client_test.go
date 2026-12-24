@@ -134,7 +134,7 @@ func TestClientHandshakePlaybackAndBargeIn(t *testing.T) {
 	f.mu.Lock()
 	first := f.got[0]
 	f.mu.Unlock()
-	if first.Type != wsproto.TypeClientReady || first.Client == nil || first.Client.Name != "sheepdog-bench" {
+	if first.Type != wsproto.TypeClientReady || first.Client == nil || first.Client.Name != "ava-voice-bench" {
 		t.Fatalf("first frame = %+v, want client-ready", first)
 	}
 

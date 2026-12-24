@@ -42,7 +42,7 @@ func (s *syncBuffer) lines() []string {
 
 func TestHerdrWatchPrintsTransitionsAndPersists(t *testing.T) {
 	srv := herdrtest.New(t)
-	srv.SetWorkspace(herdr.WorkspaceInfo{WorkspaceID: "w5", Label: "sheepdog-recon"})
+	srv.SetWorkspace(herdr.WorkspaceInfo{WorkspaceID: "w5", Label: "ava-voice-recon"})
 	srv.SetAgent(herdr.AgentInfo{PaneID: "w5:p1", WorkspaceID: "w5", Status: herdr.StateIdle, Agent: "codex"})
 	statePath := filepath.Join(t.TempDir(), "state.json")
 
@@ -84,7 +84,7 @@ func TestHerdrWatchPrintsTransitionsAndPersists(t *testing.T) {
 		t.Fatalf("transitions = %+v", got)
 	}
 	for _, wl := range got {
-		if wl.Alias != "sheepdog-recon-codex" || wl.PaneID != "w5:p1" {
+		if wl.Alias != "ava-voice-recon-codex" || wl.PaneID != "w5:p1" {
 			t.Errorf("line = %+v", wl)
 		}
 	}
@@ -108,7 +108,7 @@ func TestHerdrWatchPrintsTransitionsAndPersists(t *testing.T) {
 		t.Fatalf("--once output not JSON: %v\n%s", err, once.String())
 	}
 	a, ok := table.Agents["w5:p1"]
-	if !ok || a.Alias != "sheepdog-recon-codex" || a.State != herdr.StateBlocked || !a.StateSince.Equal(got[2].At) {
+	if !ok || a.Alias != "ava-voice-recon-codex" || a.State != herdr.StateBlocked || !a.StateSince.Equal(got[2].At) {
 		t.Errorf("restored table = %+v (want blocked since %v)", a, got[2].At)
 	}
 }

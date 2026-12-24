@@ -102,7 +102,7 @@ func TestTailscaleHTTPSSwitch(t *testing.T) {
 	if code, body := f.post(t, "/api/setup/tailscale_https", `{"enable":true}`); code != 200 || !strings.Contains(body, testTSName) {
 		t.Fatalf("enable = %d %s", code, body)
 	}
-	if env, _ := os.ReadFile(f.env); !strings.Contains(string(env), "SHEEPDOG_WEB_TAILSCALE_HTTPS=true") {
+	if env, _ := os.ReadFile(f.env); !strings.Contains(string(env), "AVA_VOICE_WEB_TAILSCALE_HTTPS=true") {
 		t.Errorf("env file = %q", env)
 	}
 	for _, sni := range []string{testTSName, strings.ToUpper(testTSName), testTSName + "."} {
@@ -110,7 +110,7 @@ func TestTailscaleHTTPSSwitch(t *testing.T) {
 			t.Errorf("SNI %q got %q, want the ts.net certificate", sni, leaf.Subject.CommonName)
 		}
 	}
-	for _, sni := range []string{"", "other.tail1234.ts.net", "sheepdog"} {
+	for _, sni := range []string{"", "other.tail1234.ts.net", "ava-voice"} {
 		if leaf := servedTo(t, addr, sni); SPKIPin(leaf.RawSubjectPublicKeyInfo) != pin {
 			t.Errorf("SNI %q did not get the pinned key", sni)
 		}

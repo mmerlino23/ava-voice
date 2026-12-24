@@ -12,7 +12,7 @@ import (
 )
 
 func printScorecardUsage(w io.Writer) {
-	fprintln(w, "usage: sheepdog scorecard [flags]")
+	fprintln(w, "usage: ava-voice scorecard [flags]")
 	fprintln(w, "")
 	fprintln(w, "Computes dev/reference/scorecard.md's scorecard metrics (latency and the")
 	fprintln(w, "per-utterance turn.latency breakdown, ear-metrics")
@@ -23,7 +23,7 @@ func printScorecardUsage(w io.Writer) {
 	fprintln(w, "event log or changes daemon behaviour.")
 	fprintln(w, "")
 	fprintln(w, "flags:")
-	fprintln(w, "  --config PATH        config file (default ~/.config/sheepdog/config.toml)")
+	fprintln(w, "  --config PATH        config file (default ~/.config/ava-voice/config.toml)")
 	fprintln(w, "  --events-dir PATH    event log directory (default <data_dir>/events from config)")
 	fprintln(w, "  --from YYYY-MM-DD    only days on or after this date")
 	fprintln(w, "  --to YYYY-MM-DD      only days on or before this date")
@@ -54,7 +54,7 @@ func parseScorecardFlags(args []string, stderr io.Writer) (scorecardOpts, int, b
 		return o, 2, false
 	}
 	if o.format != "md" && o.format != "json" {
-		fprintln(stderr, "sheepdog scorecard: --format must be md or json")
+		fprintln(stderr, "ava-voice scorecard: --format must be md or json")
 		return o, 2, false
 	}
 	return o, 0, true
@@ -71,7 +71,7 @@ func runScorecard(_ context.Context, args []string, stdout, stderr io.Writer) in
 	if eventsDir == "" {
 		cfg, err := config.Load(o.configPath)
 		if err != nil {
-			fprintf(stderr, "sheepdog scorecard: %v\n", err)
+			fprintf(stderr, "ava-voice scorecard: %v\n", err)
 			return 1
 		}
 		eventsDir = cfg.DataDir + "/events"
@@ -79,7 +79,7 @@ func runScorecard(_ context.Context, args []string, stdout, stderr io.Writer) in
 
 	events, err := scorecard.Load(eventsDir, o.from, o.to)
 	if err != nil {
-		fprintf(stderr, "sheepdog scorecard: %v\n", err)
+		fprintf(stderr, "ava-voice scorecard: %v\n", err)
 		return 1
 	}
 
@@ -92,7 +92,7 @@ func runScorecard(_ context.Context, args []string, stdout, stderr io.Writer) in
 		reports = []scorecard.Report{scorecard.Analyze("total", events)}
 	}
 
-	cmdLine := "sheepdog scorecard " + strings.Join(args, " ")
+	cmdLine := "ava-voice scorecard " + strings.Join(args, " ")
 	switch o.format {
 	case "json":
 		err = scorecard.WriteJSON(stdout, reports)
@@ -100,7 +100,7 @@ func runScorecard(_ context.Context, args []string, stdout, stderr io.Writer) in
 		err = scorecard.WriteMarkdown(stdout, reports, cmdLine)
 	}
 	if err != nil {
-		fprintf(stderr, "sheepdog scorecard: %v\n", err)
+		fprintf(stderr, "ava-voice scorecard: %v\n", err)
 		return 1
 	}
 	return 0

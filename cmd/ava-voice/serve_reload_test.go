@@ -21,7 +21,7 @@ import (
 // the copy the first load put in the environment.
 func TestServeSetupModeAndReload(t *testing.T) {
 	noKeys(t)
-	unsetEnv(t, "SHEEPDOG_COMPUTER_NAME")
+	unsetEnv(t, "AVA_VOICE_COMPUTER_NAME")
 	dir := t.TempDir()
 	port := freePort(t)
 	cfgPath := filepath.Join(dir, "config.toml")
@@ -73,7 +73,7 @@ func TestServeSetupModeAndReload(t *testing.T) {
 		_ = json.NewDecoder(resp.Body).Decode(&st)
 		return st.Voice.Problem != ""
 	})
-	if !st.Voice.SetupNeeded || !strings.Contains(st.Voice.Problem, "Setup needed: no Gemini API key yet. Run `sheepdog setup`.") {
+	if !st.Voice.SetupNeeded || !strings.Contains(st.Voice.Problem, "Setup needed: no Gemini API key yet. Run `ava-voice setup`.") {
 		t.Fatalf("state voice = %+v", st.Voice)
 	}
 	if !strings.Contains(stdout.String(), base+"/setup") {
@@ -96,7 +96,7 @@ func TestServeSetupModeAndReload(t *testing.T) {
 	}
 	tokA, tokB := "Studio A", "Studio B"
 	for _, want := range []string{tokA, tokB} {
-		if err := os.WriteFile(envPath, []byte("SHEEPDOG_COMPUTER_NAME="+want+"\n"), 0o600); err != nil {
+		if err := os.WriteFile(envPath, []byte("AVA_VOICE_COMPUTER_NAME="+want+"\n"), 0o600); err != nil {
 			t.Fatal(err)
 		}
 		a.RequestRestart("test")
@@ -108,7 +108,7 @@ func TestServeSetupModeAndReload(t *testing.T) {
 			t.Errorf("after the reload the name is %q, want %q", got, want)
 		}
 	}
-	if !strings.Contains(stdout.String(), "sheepdog reloaded its settings") {
+	if !strings.Contains(stdout.String(), "ava-voice reloaded its settings") {
 		t.Errorf("no reload line:\n%s", stdout.String())
 	}
 	cancel()

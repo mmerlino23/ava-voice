@@ -72,7 +72,7 @@ func TestAgyScreenClassScopesLimitToBottomUIAndStripsFooterTail(t *testing.T) {
 		Address:   "t-tail",
 		State:     "live",
 		CreatedMS: 1000,
-		Labels:    map[string]string{"sheepdog.run": "r1", "sheepdog.cli": AgyCLI},
+		Labels:    map[string]string{"ava-voice.run": "r1", "ava-voice.cli": AgyCLI},
 		Status:    &hc.Status{App: "antigravity", State: "working"},
 	})
 	srv.SetScreen("t-tail", quotedWithBox)
@@ -350,7 +350,7 @@ func TestObserveRunCoordWakeEvidenceRealCaptures(t *testing.T) {
 				Address:   addr,
 				State:     "live",
 				CreatedMS: 1000,
-				Labels:    map[string]string{"sheepdog.run": "r-" + addr, "sheepdog.cli": tc.cli},
+				Labels:    map[string]string{"ava-voice.run": "r-" + addr, "ava-voice.cli": tc.cli},
 				Status:    &hc.Status{App: app, State: "idle"},
 			})
 			srv.SetScreen(addr, tc.screen)
@@ -465,7 +465,7 @@ func TestAgyReviewerArgvBlocksPushInRealRepo(t *testing.T) {
 		{"reviewer git send-pack with --receive-pack", reviewer, "", []string{"git", "send-pack", "--receive-pack=git receive-pack", sshURL, "HEAD:refs/heads/r8"}, "r8", false, "reviewers cannot push"},
 		{"reviewer receive-pack hidden after an upload-pack name", reviewer, "", []string{"git", "push", "--receive-pack=git-upload-pack x; git-receive-pack", "origin", "HEAD:refs/heads/r9"}, "r9", false, "reviewers cannot push"},
 		{"reviewer push through explicit http pushurl gets no credentials", reviewer, "", []string{"git", "push", "hp", "HEAD:refs/heads/r5"}, "r5", false, "terminal prompts disabled"},
-		{"reviewer https push by url", reviewer, "", []string{"git", "push", "https://example.invalid/acme/demo.git", "HEAD:refs/heads/r3"}, "", false, "sheepdog-reviewer-no-push"},
+		{"reviewer https push by url", reviewer, "", []string{"git", "push", "https://example.invalid/acme/demo.git", "HEAD:refs/heads/r3"}, "", false, "ava-voice-reviewer-no-push"},
 		{"reviewer credential fill gets no password from a URL-scoped helper", reviewer, credQuery, []string{"git", "credential", "fill"}, "", false, "terminal prompts disabled"},
 		{"reviewer ssh fetch still works", reviewer, "", []string{"git", "fetch", "origin"}, "", true, ""},
 		{"reviewer ssh fetch from a url with a port still works", reviewer, "", []string{"git", "fetch", "ssh://fakehost:2222" + bare, "main"}, "", true, ""},
@@ -474,7 +474,7 @@ func TestAgyReviewerArgvBlocksPushInRealRepo(t *testing.T) {
 		{"worker credential fill gets the helper's password", worker, credQuery, []string{"git", "credential", "fill"}, "", true, "password=LEAK"},
 	}
 	if _, err := exec.LookPath("gh"); err == nil {
-		rows = append(rows, row{"reviewer gh auth token is the placeholder", reviewer, "", []string{"gh", "auth", "token"}, "", true, "sheepdog-reviewer-no-token"})
+		rows = append(rows, row{"reviewer gh auth token is the placeholder", reviewer, "", []string{"gh", "auth", "token"}, "", true, "ava-voice-reviewer-no-token"})
 	}
 	for _, tc := range rows {
 		t.Run(tc.name, func(t *testing.T) {
@@ -488,7 +488,7 @@ func TestAgyReviewerArgvBlocksPushInRealRepo(t *testing.T) {
 			if strings.HasPrefix(tc.name, "reviewer") && strings.Contains(out, "LEAK") {
 				t.Errorf("%q handed the reviewer the helper's password", tc.argv)
 			}
-			if tc.argv[0] == "gh" && strings.TrimSpace(out) != "sheepdog-reviewer-no-token" {
+			if tc.argv[0] == "gh" && strings.TrimSpace(out) != "ava-voice-reviewer-no-token" {
 				t.Errorf("gh auth token printed something other than the placeholder (%d bytes)", len(out))
 			}
 			if tc.ref == "" {

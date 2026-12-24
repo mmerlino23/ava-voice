@@ -81,12 +81,12 @@ func (a *App) wire() error {
 		bcfg.Provider, bcfg.Model = FakeBrainProvider, FakeBrainModel
 		model, model2 := braintest.Reflex(), braintest.Reflex()
 		model2.Models = braintest.Catalog2()
-		if v := os.Getenv("SHEEPDOG_FAKE_BRAIN_DELAY_MS"); v != "" {
+		if v := os.Getenv("AVA_VOICE_FAKE_BRAIN_DELAY_MS"); v != "" {
 			// A dev knob for watching turns overlap (docs/config.md [brain]):
 			// every fake model call takes this long.
 			ms, err := strconv.Atoi(v)
 			if err != nil || ms < 0 {
-				return fmt.Errorf("app: SHEEPDOG_FAKE_BRAIN_DELAY_MS=%q: want a non-negative integer", v)
+				return fmt.Errorf("app: AVA_VOICE_FAKE_BRAIN_DELAY_MS=%q: want a non-negative integer", v)
 			}
 			model.Delay, model2.Delay = time.Duration(ms)*time.Millisecond, time.Duration(ms)*time.Millisecond
 		}
@@ -137,7 +137,7 @@ func (a *App) wire() error {
 	a.factory = factory.New(factory.Paths{DataDir: cfg.DataDir}, factoryHC)
 	a.factory.Log = a.log
 	// A run's `sheepdog factory …` must reach this daemon, whatever config it was started with.
-	a.factory.RunEnv = map[string]string{"SHEEPDOG_WEB_PORT": strconv.Itoa(cfg.Web.Port)}
+	a.factory.RunEnv = map[string]string{"AVA_VOICE_WEB_PORT": strconv.Itoa(cfg.Web.Port)}
 	if exe, err := os.Executable(); err == nil {
 		a.factory.Bin = exe
 	}

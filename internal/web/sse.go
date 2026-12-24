@@ -136,7 +136,7 @@ func (s *Server) handleEvents(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Connection", "keep-alive")
 	w.Header().Set("X-Accel-Buffering", "no")
 	w.WriteHeader(http.StatusOK)
-	_, _ = fmt.Fprintf(w, ": sheepdog events %s\n\n", s.deps.Version)
+	_, _ = fmt.Fprintf(w, ": ava-voice events %s\n\n", s.deps.Version)
 	flusher.Flush()
 
 	var last int64

@@ -469,12 +469,12 @@ func TestSystemRunCommandScrubsEnvAndKillsGroupOnTimeout(t *testing.T) {
 	t.Setenv("CLAUDE_CODE_OAUTH_TOKEN", "oauth-kept")
 	t.Setenv("CLAUDE_CODE_USE_BEDROCK", "1")
 	t.Setenv("HERDR_TASK_STORE", "/tmp/x")
-	t.Setenv("SHEEPDOG_WEB_PORT", "9999")
+	t.Setenv("AVA_VOICE_WEB_PORT", "9999")
 	t.Setenv("GH_REPO", "wrong/repo")
 
 	tmp := t.TempDir()
 	out := SystemRunCommand(context.Background(), tmp, []string{"FACTORY_CANARY_TEST=yes"}, "sh", "-c",
-		`printf "cc=%s ep=%s oauth=%s br=%s herdr=%s sd=%s gh=%s extra=%s" "$CLAUDECODE" "$CLAUDE_CODE_ENTRYPOINT" "$CLAUDE_CODE_OAUTH_TOKEN" "$CLAUDE_CODE_USE_BEDROCK" "$HERDR_TASK_STORE" "$SHEEPDOG_WEB_PORT" "$GH_REPO" "$FACTORY_CANARY_TEST"`)
+		`printf "cc=%s ep=%s oauth=%s br=%s herdr=%s sd=%s gh=%s extra=%s" "$CLAUDECODE" "$CLAUDE_CODE_ENTRYPOINT" "$CLAUDE_CODE_OAUTH_TOKEN" "$CLAUDE_CODE_USE_BEDROCK" "$HERDR_TASK_STORE" "$AVA_VOICE_WEB_PORT" "$GH_REPO" "$FACTORY_CANARY_TEST"`)
 	if out.Exit != 0 || out.Stdout != "cc= ep= oauth=oauth-kept br=1 herdr= sd= gh= extra=yes" {
 		t.Fatalf("SystemRunCommand env scrub = %+v", out)
 	}

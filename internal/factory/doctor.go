@@ -45,7 +45,7 @@ const probeScript = `d="$1"; while [ ! -e "$d" ] && [ "$d" != "/" ] && [ "$d" !=
 // cleanExecScript strips daemon keys and parent Claude Code session markers
 // inside herdr-core's machine.exec while keeping CLAUDE_CODE_* auth/provider
 // settings, and exits 127 cleanly when $1 is missing from herdr-core's own PATH.
-const cleanExecScript = `for v in $(env | sed -n 's/^\([A-Za-z_][A-Za-z0-9_]*\)=.*/\1/p'); do case "$v" in CLAUDE_CODE_USE_*|CLAUDE_CODE_SKIP_*|CLAUDE_CODE_DISABLE_*|CLAUDE_CODE_ENABLE_*|CLAUDE_CODE_MAX_*|CLAUDE_CODE_OAUTH_*|CLAUDE_CODE_CLIENT_*|CLAUDE_CODE_API_*) ;; HERDR_*|SHEEPDOG_*|GEMINI_API_KEY*|VERTEX_*|DEEPSEEK_API_KEY|OPENAI_ORCH_API_KEY|GH_REPO|CLAUDECODE|CLAUDE_PID|CLAUDE_CODE_*) unset "$v" ;; esac; done; command -v "$1" >/dev/null 2>&1 || exit 127; exec "$@"`
+const cleanExecScript = `for v in $(env | sed -n 's/^\([A-Za-z_][A-Za-z0-9_]*\)=.*/\1/p'); do case "$v" in CLAUDE_CODE_USE_*|CLAUDE_CODE_SKIP_*|CLAUDE_CODE_DISABLE_*|CLAUDE_CODE_ENABLE_*|CLAUDE_CODE_MAX_*|CLAUDE_CODE_OAUTH_*|CLAUDE_CODE_CLIENT_*|CLAUDE_CODE_API_*) ;; HERDR_*|AVA_VOICE_*|GEMINI_API_KEY*|VERTEX_*|DEEPSEEK_API_KEY|OPENAI_ORCH_API_KEY|GH_REPO|CLAUDECODE|CLAUDE_PID|CLAUDE_CODE_*) unset "$v" ;; esac; done; command -v "$1" >/dev/null 2>&1 || exit 127; exec "$@"`
 
 // CommandOutput is the captured outcome of one child command run by Doctor.
 type CommandOutput struct {
@@ -243,7 +243,7 @@ func CheckHerdrCore(ctx context.Context, o DoctorOptions) onboard.Result {
 	hello, err := client.Hello(ctx)
 	if err != nil {
 		return withCommand(resFail(name, fmt.Sprintf("hc is on PATH, but socket %s does not answer", o.HCSocket),
-			"run: hc server start (or set herdr.hc_socket / SHEEPDOG_HC_SOCKET)"), "hc server start")
+			"run: hc server start (or set herdr.hc_socket / AVA_VOICE_HC_SOCKET)"), "hc server start")
 	}
 	if ver := strings.TrimSpace(hello.Version); ver != "" {
 		return resOK(name, fmt.Sprintf("hc on PATH; socket %s answers (v%s)", o.HCSocket, ver))
@@ -276,7 +276,7 @@ func checkProjectVolume(ctx context.Context, o DoctorOptions) (onboard.Result, s
 	res := probeFolderInHC(ctx, client, o.TempDir, o.Folder, o.VolumeTimeout)
 	if res.err != nil {
 		return resFail(name, fmt.Sprintf("could not probe inside herdr-core: %s", cleanReason(res.err.Error())),
-			"run: hc server restart, then run sheepdog factory doctor again"), ""
+			"run: hc server restart, then run ava-voice factory doctor again"), ""
 	}
 	if !res.timedOut {
 		switch {
@@ -300,7 +300,7 @@ func checkProjectVolume(ctx context.Context, o DoctorOptions) (onboard.Result, s
 			return resFail(name, fmt.Sprintf("%s is not a directory", o.Folder), "pass a project folder path"), ""
 		case res.exitCode < 0:
 			return resFail(name, fmt.Sprintf("probe for %s inside herdr-core was killed by a signal", o.Folder),
-				"run: hc server restart, then run sheepdog factory doctor again"), ""
+				"run: hc server restart, then run ava-voice factory doctor again"), ""
 		default:
 			if o.GOOS == "darwin" {
 				prompt, fix := consentPrompt(o.Home, o.Folder)
@@ -582,7 +582,7 @@ func checkAgentCLIs(ctx context.Context, o DoctorOptions, inHC, customLookPath, 
 	case len(timedOut) > 0:
 		out = append(out, resFail("agent clis",
 			fmt.Sprintf("canary start timed out for %s (a consent or first-run prompt may be waiting)", strings.Join(timedOut, ", ")),
-			"resolve the timed-out CLI prompt above and run sheepdog factory doctor again"))
+			"resolve the timed-out CLI prompt above and run ava-voice factory doctor again"))
 	case len(ready) > 0:
 		out = append(out, resOK("agent clis", fmt.Sprintf("%d ready (%s)", len(ready), strings.Join(ready, ", "))))
 	case installed == 0:
@@ -591,16 +591,16 @@ func checkAgentCLIs(ctx context.Context, o DoctorOptions, inHC, customLookPath, 
 	case loggedIn == 0 && len(notInHCPath) > 0:
 		out = append(out, resFail("agent clis",
 			fmt.Sprintf("agent CLI on PATH locally, but not on herdr-core's PATH (%s)", strings.Join(notInHCPath, ", ")),
-			"run: hc server restart, then run sheepdog factory doctor again"))
+			"run: hc server restart, then run ava-voice factory doctor again"))
 	case loggedIn == 0 && len(unknown) > 0:
 		out = append(out, resFail("agent clis", "agent CLI sign-in "+strings.Join(unknown, "; "),
-			"check the unknown CLI probes above and run sheepdog factory doctor again"))
+			"check the unknown CLI probes above and run ava-voice factory doctor again"))
 	case loggedIn == 0:
 		out = append(out, resFail("agent clis", "no agent CLI is logged in",
 			"sign in to at least one CLI: claude auth login, codex login, or agy"))
 	default:
 		out = append(out, resFail("agent clis", "no logged-in agent CLI passed its canary start",
-			"fix at least one agent CLI above and run sheepdog factory doctor again"))
+			"fix at least one agent CLI above and run ava-voice factory doctor again"))
 	}
 	return out
 }
@@ -1325,7 +1325,7 @@ func shouldScrubEnvKey(key string) bool {
 	}
 	return strings.HasPrefix(key, "HERDR_") ||
 		key == "CLAUDECODE" || key == "CLAUDE_PID" || strings.HasPrefix(key, "CLAUDE_CODE_") ||
-		strings.HasPrefix(key, "SHEEPDOG_") ||
+		strings.HasPrefix(key, "AVA_VOICE_") ||
 		strings.HasPrefix(key, "GEMINI_API_KEY") ||
 		strings.HasPrefix(key, "VERTEX_") ||
 		key == "DEEPSEEK_API_KEY" ||

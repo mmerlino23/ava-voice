@@ -23,26 +23,26 @@ func TestSpokenNames(t *testing.T) {
 		agents []Agent
 		want   map[string]string
 	}{
-		{"one of a kind", []Agent{ag("p1", "claude", "herdr-sheepdog", "README")}, map[string]string{"p1": "Claude"}},
-		{"one of each kind", []Agent{ag("p1", "claude", "sheepdog", ""), ag("p2", "codex", "sheepdog", "")},
+		{"one of a kind", []Agent{ag("p1", "claude", "herdr-ava-voice", "README")}, map[string]string{"p1": "Claude"}},
+		{"one of each kind", []Agent{ag("p1", "claude", "ava-voice", ""), ag("p2", "codex", "ava-voice", "")},
 			map[string]string{"p1": "Claude", "p2": "Codex"}},
-		{"two of a kind across projects", []Agent{ag("p1", "claude", "sheepdog", "README"), ag("p2", "claude", "docs-site", "")},
-			map[string]string{"p1": "sheepdog Claude", "p2": "docs site Claude"}},
-		{"two of a kind in one project, titles", []Agent{ag("p1", "claude", "sheepdog", "README"), ag("p2", "claude", "sheepdog", "Fix flaky test")},
+		{"two of a kind across projects", []Agent{ag("p1", "claude", "ava-voice", "README"), ag("p2", "claude", "docs-site", "")},
+			map[string]string{"p1": "ava-voice Claude", "p2": "docs site Claude"}},
+		{"two of a kind in one project, titles", []Agent{ag("p1", "claude", "ava-voice", "README"), ag("p2", "claude", "ava-voice", "Fix flaky test")},
 			map[string]string{"p1": "README Claude", "p2": "Fix flaky test Claude"}},
-		{"three of a kind, one project, one title", []Agent{ag("p1", "codex", "sheepdog", "Run suite and report failure"), ag("p2", "codex", "sheepdog", ""), ag("p3", "codex", "sheepdog", "")},
-			map[string]string{"p1": "Run suite Codex", "p2": "sheepdog Codex 1", "p3": "sheepdog Codex 2"}},
-		{"two left without a unique title, one with", []Agent{ag("p1", "codex", "sheepdog", "Docs"), ag("p2", "codex", "sheepdog", "")},
-			map[string]string{"p1": "Docs Codex", "p2": "sheepdog Codex"}},
-		{"same title twice falls back to numbers", []Agent{ag("p1", "claude", "sheepdog", "README"), ag("p2", "claude", "sheepdog", "readme")},
-			map[string]string{"p1": "sheepdog Claude 1", "p2": "sheepdog Claude 2"}},
-		{"three of a kind across two projects", []Agent{ag("p1", "claude", "sheepdog", "README"), ag("p2", "claude", "sheepdog", "Tests"), ag("p3", "claude", "docs", "x")},
+		{"three of a kind, one project, one title", []Agent{ag("p1", "codex", "ava-voice", "Run suite and report failure"), ag("p2", "codex", "ava-voice", ""), ag("p3", "codex", "ava-voice", "")},
+			map[string]string{"p1": "Run suite Codex", "p2": "ava-voice Codex 1", "p3": "ava-voice Codex 2"}},
+		{"two left without a unique title, one with", []Agent{ag("p1", "codex", "ava-voice", "Docs"), ag("p2", "codex", "ava-voice", "")},
+			map[string]string{"p1": "Docs Codex", "p2": "ava-voice Codex"}},
+		{"same title twice falls back to numbers", []Agent{ag("p1", "claude", "ava-voice", "README"), ag("p2", "claude", "ava-voice", "readme")},
+			map[string]string{"p1": "ava-voice Claude 1", "p2": "ava-voice Claude 2"}},
+		{"three of a kind across two projects", []Agent{ag("p1", "claude", "ava-voice", "README"), ag("p2", "claude", "ava-voice", "Tests"), ag("p3", "claude", "docs", "x")},
 			map[string]string{"p1": "README Claude", "p2": "Tests Claude", "p3": "docs Claude"}},
 		{"long title capped", []Agent{ag("p1", "claude", "s", "one two three four five six seven eight"), ag("p2", "claude", "s", "")},
 			map[string]string{"p1": "one two three Claude", "p2": "s Claude"}},
-		{"exited agents ignored", []Agent{ag("p1", "claude", "sheepdog", "README"), exited(ag("p2", "claude", "sheepdog", "Tests"))},
+		{"exited agents ignored", []Agent{ag("p1", "claude", "ava-voice", "README"), exited(ag("p2", "claude", "ava-voice", "Tests"))},
 			map[string]string{"p1": "Claude"}},
-		{"CEO herdr name wins", []Agent{named(ag("p1", "claude", "sheepdog", "README"), "docs"), ag("p2", "claude", "sheepdog", "Tests")},
+		{"CEO herdr name wins", []Agent{named(ag("p1", "claude", "ava-voice", "README"), "docs"), ag("p2", "claude", "ava-voice", "Tests")},
 			map[string]string{"p1": "docs", "p2": "Claude"}},
 		{"pinned alias is a CEO name", []Agent{pinned(ag("p1", "codex", "auth", ""), "auth"), ag("p2", "codex", "web", "")},
 			map[string]string{"p1": "auth", "p2": "Codex"}},
@@ -84,7 +84,7 @@ func TestStoreSpokenNameChanges(t *testing.T) {
 	now := time.Date(2026, 10, 3, 9, 0, 0, 0, time.UTC)
 	s.now = func() time.Time { return now }
 	tr := func(pane, to string) herdr.Transition {
-		return herdr.Transition{PaneID: pane, To: herdr.State(to), Agent: "claude", WorkspaceID: "w1", WorkspaceLabel: "sheepdog"}
+		return herdr.Transition{PaneID: pane, To: herdr.State(to), Agent: "claude", WorkspaceID: "w1", WorkspaceLabel: "ava-voice"}
 	}
 	if _, _, err := s.Apply(tr("p1", "working")); err != nil {
 		t.Fatal(err)
@@ -105,7 +105,7 @@ func TestStoreSpokenNameChanges(t *testing.T) {
 		t.Fatalf("after a second claude: %+v", a)
 	}
 	b, _ := s.Get("p2")
-	if b.Spoken != "sheepdog Claude" || b.SpokenWas != "" {
+	if b.Spoken != "ava-voice Claude" || b.SpokenWas != "" {
 		t.Fatalf("second agent: %+v", b)
 	}
 	// The second one exits: the first is the only Claude again.
@@ -117,7 +117,7 @@ func TestStoreSpokenNameChanges(t *testing.T) {
 		t.Fatalf("after the second exited: %+v", a)
 	}
 	b, _ = s.Get("p2")
-	if b.Spoken != "sheepdog Claude" || Say(b) != "sheepdog Claude" {
+	if b.Spoken != "ava-voice Claude" || Say(b) != "ava-voice Claude" {
 		t.Fatalf("an exited agent keeps its last name: %+v", b)
 	}
 	// A user rename wins and the derived alias follows it.
@@ -125,7 +125,7 @@ func TestStoreSpokenNameChanges(t *testing.T) {
 		t.Fatal(err)
 	}
 	a, _ = s.Get("p1")
-	if a.Spoken != "docs" || a.SpokenWas != "Claude" || a.Alias != "sheepdog-docs" || a.AliasAuto != true {
+	if a.Spoken != "docs" || a.SpokenWas != "Claude" || a.Alias != "ava-voice-docs" || a.AliasAuto != true {
 		t.Fatalf("after rename: %+v", a)
 	}
 	if _, _, err := s.Apply(tr("p2", "working")); err != nil {

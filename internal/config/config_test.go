@@ -28,7 +28,7 @@ func TestDefaults(t *testing.T) {
 	if cfg.Herdr.Socket != def.Herdr.Socket || !strings.HasSuffix(cfg.Herdr.Socket, filepath.Join(".config", "herdr", "herdr.sock")) {
 		t.Errorf("herdr.socket = %q", cfg.Herdr.Socket)
 	}
-	if !strings.HasSuffix(cfg.State.Path, filepath.Join("sheepdog", "state.json")) {
+	if !strings.HasSuffix(cfg.State.Path, filepath.Join("ava-voice", "state.json")) {
 		t.Errorf("state.path = %q", cfg.State.Path)
 	}
 	if cfg.DebounceMS != 3000 || cfg.SnapshotIntervalS != 30 {
@@ -75,11 +75,11 @@ path = "/data/s.json"
 	}
 
 	cfg, err = load(path, envFrom(map[string]string{
-		"SHEEPDOG_HERDR_SOCKET":        "/tmp/env.sock",
-		"SHEEPDOG_STATE_PATH":          "/env/state.json",
-		"SHEEPDOG_DATA_DIR":            "/env",
-		"SHEEPDOG_DEBOUNCE_MS":         "250",
-		"SHEEPDOG_SNAPSHOT_INTERVAL_S": "5",
+		"AVA_VOICE_HERDR_SOCKET":        "/tmp/env.sock",
+		"AVA_VOICE_STATE_PATH":          "/env/state.json",
+		"AVA_VOICE_DATA_DIR":            "/env",
+		"AVA_VOICE_DEBOUNCE_MS":         "250",
+		"AVA_VOICE_SNAPSHOT_INTERVAL_S": "5",
 	}))
 	if err != nil {
 		t.Fatalf("load with env: %v", err)
@@ -117,16 +117,16 @@ func TestStateFullFsync(t *testing.T) {
 	if def.State.FullFsync {
 		t.Error("state.full_fsync default should be false")
 	}
-	cfg, err = load(path, envFrom(map[string]string{"SHEEPDOG_STATE_FULL_FSYNC": "false"}))
+	cfg, err = load(path, envFrom(map[string]string{"AVA_VOICE_STATE_FULL_FSYNC": "false"}))
 	if err != nil {
 		t.Fatalf("load with env: %v", err)
 	}
 	if cfg.State.FullFsync {
-		t.Error("SHEEPDOG_STATE_FULL_FSYNC=false should override the file")
+		t.Error("AVA_VOICE_STATE_FULL_FSYNC=false should override the file")
 	}
 
-	if _, err := load(path, envFrom(map[string]string{"SHEEPDOG_STATE_FULL_FSYNC": "loud"})); err == nil {
-		t.Error("non-bool SHEEPDOG_STATE_FULL_FSYNC should be an error")
+	if _, err := load(path, envFrom(map[string]string{"AVA_VOICE_STATE_FULL_FSYNC": "loud"})); err == nil {
+		t.Error("non-bool AVA_VOICE_STATE_FULL_FSYNC should be an error")
 	}
 }
 
@@ -139,16 +139,16 @@ func TestLoadErrors(t *testing.T) {
 	if _, err := load(bad, noEnv); err == nil {
 		t.Error("malformed file should fail")
 	}
-	if _, err := load(filepath.Join(dir, "none.toml"), envFrom(map[string]string{"SHEEPDOG_DEBOUNCE_MS": "soon"})); err == nil {
-		t.Error("non-numeric SHEEPDOG_DEBOUNCE_MS should fail")
+	if _, err := load(filepath.Join(dir, "none.toml"), envFrom(map[string]string{"AVA_VOICE_DEBOUNCE_MS": "soon"})); err == nil {
+		t.Error("non-numeric AVA_VOICE_DEBOUNCE_MS should fail")
 	}
-	if _, err := load(filepath.Join(dir, "none.toml"), envFrom(map[string]string{"SHEEPDOG_SNAPSHOT_INTERVAL_S": "0"})); err == nil {
-		t.Error("zero SHEEPDOG_SNAPSHOT_INTERVAL_S should fail")
+	if _, err := load(filepath.Join(dir, "none.toml"), envFrom(map[string]string{"AVA_VOICE_SNAPSHOT_INTERVAL_S": "0"})); err == nil {
+		t.Error("zero AVA_VOICE_SNAPSHOT_INTERVAL_S should fail")
 	}
 }
 
 func TestLoadUsesRealEnv(t *testing.T) {
-	t.Setenv("SHEEPDOG_HERDR_SOCKET", "/real/env.sock")
+	t.Setenv("AVA_VOICE_HERDR_SOCKET", "/real/env.sock")
 	cfg, err := Load(filepath.Join(t.TempDir(), "none.toml"))
 	if err != nil {
 		t.Fatal(err)
@@ -230,15 +230,15 @@ func TestPendingTTL(t *testing.T) {
 	if cfg.PendingTTLS != 120 {
 		t.Errorf("pending_ttl_s default = %d", cfg.PendingTTLS)
 	}
-	cfg, err = load(filepath.Join(t.TempDir(), "missing.toml"), envFrom(map[string]string{"SHEEPDOG_PENDING_TTL_S": "30"}))
+	cfg, err = load(filepath.Join(t.TempDir(), "missing.toml"), envFrom(map[string]string{"AVA_VOICE_PENDING_TTL_S": "30"}))
 	if err != nil {
 		t.Fatalf("load with env: %v", err)
 	}
 	if cfg.PendingTTLS != 30 {
 		t.Errorf("pending_ttl_s = %d", cfg.PendingTTLS)
 	}
-	if _, err := load(filepath.Join(t.TempDir(), "none.toml"), envFrom(map[string]string{"SHEEPDOG_PENDING_TTL_S": "0"})); err == nil {
-		t.Error("zero SHEEPDOG_PENDING_TTL_S should fail")
+	if _, err := load(filepath.Join(t.TempDir(), "none.toml"), envFrom(map[string]string{"AVA_VOICE_PENDING_TTL_S": "0"})); err == nil {
+		t.Error("zero AVA_VOICE_PENDING_TTL_S should fail")
 	}
 }
 
@@ -265,15 +265,15 @@ func TestWebPort(t *testing.T) {
 	if !cfg.Web.Dev || cfg.Web.DevTestdataDir != "/tmp/fixtures" {
 		t.Errorf("file web.dev = %+v", cfg.Web)
 	}
-	cfg, err = load(path, envFrom(map[string]string{"SHEEPDOG_WEB_PORT": "9090"}))
+	cfg, err = load(path, envFrom(map[string]string{"AVA_VOICE_WEB_PORT": "9090"}))
 	if err != nil || cfg.Web.Port != 9090 {
 		t.Errorf("env web.port = %d err=%v", cfg.Web.Port, err)
 	}
 	if !strings.Contains(cfg.String(), "web.port=9090") {
 		t.Errorf("String lacks web.port: %s", cfg)
 	}
-	if _, err := load(path, envFrom(map[string]string{"SHEEPDOG_WEB_PORT": "70000"})); err == nil {
-		t.Error("bad SHEEPDOG_WEB_PORT should fail")
+	if _, err := load(path, envFrom(map[string]string{"AVA_VOICE_WEB_PORT": "70000"})); err == nil {
+		t.Error("bad AVA_VOICE_WEB_PORT should fail")
 	}
 }
 
@@ -331,12 +331,12 @@ codex_cmd = ["codex", "exec", "{question}"]
 	}
 
 	cfg, err = load(path, envFrom(map[string]string{
-		"SHEEPDOG_CLI_PREFER":          "claude",
-		"SHEEPDOG_CLI_CLAUDE_BIN":      "/opt/claude",
-		"SHEEPDOG_CLI_CLAUDE_MODEL":    "claude-haiku-test",
-		"SHEEPDOG_CLI_CODEX_REASONING": "high",
-		"SHEEPDOG_CLI_TIMEOUT_S":       "10",
-		"SHEEPDOG_CLI_MAX_OUTPUT_KB":   "4",
+		"AVA_VOICE_CLI_PREFER":          "claude",
+		"AVA_VOICE_CLI_CLAUDE_BIN":      "/opt/claude",
+		"AVA_VOICE_CLI_CLAUDE_MODEL":    "claude-haiku-test",
+		"AVA_VOICE_CLI_CODEX_REASONING": "high",
+		"AVA_VOICE_CLI_TIMEOUT_S":       "10",
+		"AVA_VOICE_CLI_MAX_OUTPUT_KB":   "4",
 	}))
 	if err != nil {
 		t.Fatalf("load with env: %v", err)
@@ -351,11 +351,11 @@ codex_cmd = ["codex", "exec", "{question}"]
 		t.Errorf("String lacks cli.prefer: %s", cfg)
 	}
 
-	if _, err := load(path, envFrom(map[string]string{"SHEEPDOG_CLI_TIMEOUT_S": "0"})); err == nil {
-		t.Error("zero SHEEPDOG_CLI_TIMEOUT_S should fail")
+	if _, err := load(path, envFrom(map[string]string{"AVA_VOICE_CLI_TIMEOUT_S": "0"})); err == nil {
+		t.Error("zero AVA_VOICE_CLI_TIMEOUT_S should fail")
 	}
-	if _, err := load(path, envFrom(map[string]string{"SHEEPDOG_CLI_MAX_OUTPUT_KB": "nope"})); err == nil {
-		t.Error("non-numeric SHEEPDOG_CLI_MAX_OUTPUT_KB should fail")
+	if _, err := load(path, envFrom(map[string]string{"AVA_VOICE_CLI_MAX_OUTPUT_KB": "nope"})); err == nil {
+		t.Error("non-numeric AVA_VOICE_CLI_MAX_OUTPUT_KB should fail")
 	}
 }
 
@@ -379,7 +379,7 @@ func TestSupervisorConfig(t *testing.T) {
 	if cfg.Supervisor.Chattiness != "quiet" || cfg.Supervisor.RecentMinutes != 5 {
 		t.Errorf("from file = %+v", cfg.Supervisor)
 	}
-	cfg, err = load(path, envFrom(map[string]string{"SHEEPDOG_SUPERVISOR_CHATTINESS": " Chatty ", "SHEEPDOG_SUPERVISOR_RECENT_MINUTES": "45"}))
+	cfg, err = load(path, envFrom(map[string]string{"AVA_VOICE_SUPERVISOR_CHATTINESS": " Chatty ", "AVA_VOICE_SUPERVISOR_RECENT_MINUTES": "45"}))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -390,9 +390,9 @@ func TestSupervisorConfig(t *testing.T) {
 		t.Errorf("String() = %q", cfg.String())
 	}
 	for _, env := range []map[string]string{
-		{"SHEEPDOG_SUPERVISOR_CHATTINESS": "loud"},
-		{"SHEEPDOG_SUPERVISOR_RECENT_MINUTES": "0"},
-		{"SHEEPDOG_SUPERVISOR_RECENT_MINUTES": "soon"},
+		{"AVA_VOICE_SUPERVISOR_CHATTINESS": "loud"},
+		{"AVA_VOICE_SUPERVISOR_RECENT_MINUTES": "0"},
+		{"AVA_VOICE_SUPERVISOR_RECENT_MINUTES": "soon"},
 	} {
 		if _, err := load(path, envFrom(env)); err == nil {
 			t.Errorf("%v should fail", env)
@@ -430,7 +430,7 @@ func TestSupervisorRepeatWindowConfig(t *testing.T) {
 	if cfg.Supervisor.RepeatWindowS != 30 {
 		t.Errorf("from file = %d, want 30", cfg.Supervisor.RepeatWindowS)
 	}
-	cfg, err = load(path, envFrom(map[string]string{"SHEEPDOG_SUPERVISOR_REPEAT_WINDOW_S": "90"}))
+	cfg, err = load(path, envFrom(map[string]string{"AVA_VOICE_SUPERVISOR_REPEAT_WINDOW_S": "90"}))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -438,8 +438,8 @@ func TestSupervisorRepeatWindowConfig(t *testing.T) {
 		t.Errorf("env override = %d, want 90", cfg.Supervisor.RepeatWindowS)
 	}
 	for _, env := range []map[string]string{
-		{"SHEEPDOG_SUPERVISOR_REPEAT_WINDOW_S": "0"},
-		{"SHEEPDOG_SUPERVISOR_REPEAT_WINDOW_S": "soon"},
+		{"AVA_VOICE_SUPERVISOR_REPEAT_WINDOW_S": "0"},
+		{"AVA_VOICE_SUPERVISOR_REPEAT_WINDOW_S": "soon"},
 	} {
 		if _, err := load(path, envFrom(env)); err == nil {
 			t.Errorf("%v should fail", env)
@@ -477,7 +477,7 @@ func TestSupervisorAuthoriseWindowConfig(t *testing.T) {
 	if cfg.Supervisor.AuthoriseWindowS != 20 {
 		t.Errorf("from file = %d, want 20", cfg.Supervisor.AuthoriseWindowS)
 	}
-	cfg, err = load(path, envFrom(map[string]string{"SHEEPDOG_SUPERVISOR_AUTHORISE_WINDOW_S": "90"}))
+	cfg, err = load(path, envFrom(map[string]string{"AVA_VOICE_SUPERVISOR_AUTHORISE_WINDOW_S": "90"}))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -485,8 +485,8 @@ func TestSupervisorAuthoriseWindowConfig(t *testing.T) {
 		t.Errorf("env override = %d, want 90", cfg.Supervisor.AuthoriseWindowS)
 	}
 	for _, env := range []map[string]string{
-		{"SHEEPDOG_SUPERVISOR_AUTHORISE_WINDOW_S": "0"},
-		{"SHEEPDOG_SUPERVISOR_AUTHORISE_WINDOW_S": "soon"},
+		{"AVA_VOICE_SUPERVISOR_AUTHORISE_WINDOW_S": "0"},
+		{"AVA_VOICE_SUPERVISOR_AUTHORISE_WINDOW_S": "soon"},
 	} {
 		if _, err := load(path, envFrom(env)); err == nil {
 			t.Errorf("%v should fail", env)
@@ -522,7 +522,7 @@ func TestBrainReplyWaitConfig(t *testing.T) {
 	if cfg.Brain.ReplyWaitS != -1 {
 		t.Errorf("from file = %d, want -1", cfg.Brain.ReplyWaitS)
 	}
-	cfg, err = load(path, envFrom(map[string]string{"SHEEPDOG_BRAIN_REPLY_WAIT_S": "5"}))
+	cfg, err = load(path, envFrom(map[string]string{"AVA_VOICE_BRAIN_REPLY_WAIT_S": "5"}))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -532,8 +532,8 @@ func TestBrainReplyWaitConfig(t *testing.T) {
 	if !strings.Contains(cfg.String(), "brain.reply_wait_s=5") {
 		t.Errorf("String() = %s", cfg.String())
 	}
-	if _, err := load(path, envFrom(map[string]string{"SHEEPDOG_BRAIN_REPLY_WAIT_S": "soon"})); err == nil {
-		t.Error("a non-integer SHEEPDOG_BRAIN_REPLY_WAIT_S was accepted")
+	if _, err := load(path, envFrom(map[string]string{"AVA_VOICE_BRAIN_REPLY_WAIT_S": "soon"})); err == nil {
+		t.Error("a non-integer AVA_VOICE_BRAIN_REPLY_WAIT_S was accepted")
 	}
 }
 
@@ -543,7 +543,7 @@ func TestDefaultModelPerProvider(t *testing.T) {
 	for provider, want := range map[string]string{"": "gemini-helium", "gemini": "gemini-helium", "anthropic": "claude-sonnet-5-6", "deepseek": "deepseek-flash", "vertex": "gemini-3.8-flash"} {
 		env := map[string]string{}
 		if provider != "" {
-			env["SHEEPDOG_BRAIN_PROVIDER"] = provider
+			env["AVA_VOICE_BRAIN_PROVIDER"] = provider
 		}
 		cfg, err := load(filepath.Join(t.TempDir(), "missing.toml"), envFrom(env))
 		if err != nil || cfg.Brain.Model != want {
@@ -553,7 +553,7 @@ func TestDefaultModelPerProvider(t *testing.T) {
 		if err != nil || cfg.Brain.Model != "gemini-3.5-flash" {
 			t.Errorf("provider %q: the model in config.toml became %q (%v)", provider, cfg.Brain.Model, err)
 		}
-		env["SHEEPDOG_BRAIN_MODEL"] = "claude-opus-5-5"
+		env["AVA_VOICE_BRAIN_MODEL"] = "claude-opus-5-5"
 		if cfg, err = load(filepath.Join(t.TempDir(), "missing.toml"), envFrom(env)); err != nil || cfg.Brain.Model != "claude-opus-5-5" {
 			t.Errorf("provider %q: the model in the env became %q (%v)", provider, cfg.Brain.Model, err)
 		}
@@ -575,8 +575,8 @@ func TestBrainConfig(t *testing.T) {
 		t.Fatal(err)
 	}
 	cfg, err = load(path, envFrom(map[string]string{
-		"SHEEPDOG_BRAIN_ENABLED": "true", "SHEEPDOG_BRAIN_MODEL": "env-model",
-		"SHEEPDOG_BRAIN_UTTERANCE_TIMEOUT_S": "9", "SHEEPDOG_BRAIN_ANNOUNCE_TURN_TIMEOUT_S": "4", "SHEEPDOG_BRAIN_PRUNE_AFTER_TURNS": "1",
+		"AVA_VOICE_BRAIN_ENABLED": "true", "AVA_VOICE_BRAIN_MODEL": "env-model",
+		"AVA_VOICE_BRAIN_UTTERANCE_TIMEOUT_S": "9", "AVA_VOICE_BRAIN_ANNOUNCE_TURN_TIMEOUT_S": "4", "AVA_VOICE_BRAIN_PRUNE_AFTER_TURNS": "1",
 	}))
 	if err != nil {
 		t.Fatal(err)
@@ -589,9 +589,9 @@ func TestBrainConfig(t *testing.T) {
 	}
 
 	for name, env := range map[string]map[string]string{
-		"enabled":   {"SHEEPDOG_BRAIN_ENABLED": "maybe"},
-		"max_steps": {"SHEEPDOG_BRAIN_MAX_STEPS": "0"},
-		"window":    {"SHEEPDOG_BRAIN_WINDOW_TOKENS": "-1"},
+		"enabled":   {"AVA_VOICE_BRAIN_ENABLED": "maybe"},
+		"max_steps": {"AVA_VOICE_BRAIN_MAX_STEPS": "0"},
+		"window":    {"AVA_VOICE_BRAIN_WINDOW_TOKENS": "-1"},
 	} {
 		if _, err := load(filepath.Join(t.TempDir(), "missing.toml"), envFrom(env)); err == nil {
 			t.Errorf("%s: bad value accepted", name)
@@ -633,7 +633,7 @@ func TestDeepSeekConfig(t *testing.T) {
 	if cfg.Brain.Provider != "deepseek" || cfg.DeepSeek.APIKey != "sk-file" || cfg.DeepSeek.BaseURL != "http://file" || cfg.DeepSeek.Thinking || cfg.DeepSeek.ReasoningEffort != "high" {
 		t.Errorf("file = %+v / %q", cfg.DeepSeek, cfg.Brain.Provider)
 	}
-	cfg, err = load(path, envFrom(map[string]string{"DEEPSEEK_API_KEY": "sk-env", "SHEEPDOG_DEEPSEEK_BASE_URL": "http://env", "SHEEPDOG_DEEPSEEK_THINKING": "true", "SHEEPDOG_DEEPSEEK_REASONING_EFFORT": " MAX ", "SHEEPDOG_BRAIN_PROVIDER": " Gemini "}))
+	cfg, err = load(path, envFrom(map[string]string{"DEEPSEEK_API_KEY": "sk-env", "AVA_VOICE_DEEPSEEK_BASE_URL": "http://env", "AVA_VOICE_DEEPSEEK_THINKING": "true", "AVA_VOICE_DEEPSEEK_REASONING_EFFORT": " MAX ", "AVA_VOICE_BRAIN_PROVIDER": " Gemini "}))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -649,10 +649,10 @@ func TestDeepSeekConfig(t *testing.T) {
 		t.Errorf("empty env key: %v %q", err, cfg.DeepSeek.APIKey)
 	}
 	for name, env := range map[string]map[string]string{
-		"provider": {"SHEEPDOG_BRAIN_PROVIDER": "openai"},
-		"effort":   {"SHEEPDOG_DEEPSEEK_REASONING_EFFORT": "medium"},
-		"thinking": {"SHEEPDOG_DEEPSEEK_THINKING": "maybe"},
-		"base_url": {"SHEEPDOG_DEEPSEEK_BASE_URL": " "},
+		"provider": {"AVA_VOICE_BRAIN_PROVIDER": "openai"},
+		"effort":   {"AVA_VOICE_DEEPSEEK_REASONING_EFFORT": "medium"},
+		"thinking": {"AVA_VOICE_DEEPSEEK_THINKING": "maybe"},
+		"base_url": {"AVA_VOICE_DEEPSEEK_BASE_URL": " "},
 	} {
 		if _, err := load(filepath.Join(t.TempDir(), "missing.toml"), envFrom(env)); err == nil {
 			t.Errorf("%s: bad value accepted", name)
@@ -687,15 +687,15 @@ func TestWebBind(t *testing.T) {
 		t.Errorf("String() = %s", s)
 	}
 
-	cfg, err = load(path, envFrom(map[string]string{"SHEEPDOG_WEB_BIND": "192.168.1.5", "SHEEPDOG_WEB_SHELL": "true", "SHEEPDOG_WEB_ADVERTISE": "100.101.1.1:7777, router.example:8443"}))
+	cfg, err = load(path, envFrom(map[string]string{"AVA_VOICE_WEB_BIND": "192.168.1.5", "AVA_VOICE_WEB_SHELL": "true", "AVA_VOICE_WEB_ADVERTISE": "100.101.1.1:7777, router.example:8443"}))
 	if err != nil {
 		t.Fatalf("load with env: %v", err)
 	}
 	if cfg.Web.Bind != "192.168.1.5" || !cfg.Web.Shell || len(cfg.Web.Advertise) != 2 || cfg.Web.Advertise[1] != "router.example:8443" {
 		t.Errorf("env values = %+v", cfg.Web)
 	}
-	if _, err := load(path, envFrom(map[string]string{"SHEEPDOG_WEB_SHELL": "maybe"})); err == nil {
-		t.Error("SHEEPDOG_WEB_SHELL=maybe loaded")
+	if _, err := load(path, envFrom(map[string]string{"AVA_VOICE_WEB_SHELL": "maybe"})); err == nil {
+		t.Error("AVA_VOICE_WEB_SHELL=maybe loaded")
 	}
 
 	for _, bind := range []string{"127.0.0.1", "localhost", "::1"} {
@@ -721,7 +721,7 @@ func TestPushAPNsConfig(t *testing.T) {
 	if err := os.WriteFile(path, []byte("[push.apns]\nkey_path = \"/secret/AuthKey.p8\"\nkey_id = \"KID\"\nteam_id = \"TEAM\"\ntopic = \"com.example\"\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	cfg, err := load(path, envFrom(map[string]string{"SHEEPDOG_APNS_TOPIC": "com.example.env", "SHEEPDOG_APNS_KEY_ID": "KID2"}))
+	cfg, err := load(path, envFrom(map[string]string{"AVA_VOICE_APNS_TOPIC": "com.example.env", "AVA_VOICE_APNS_KEY_ID": "KID2"}))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -772,17 +772,17 @@ func TestPushModeConfig(t *testing.T) {
 	if s := cfg.String(); !strings.Contains(s, "push.mode=relay push.relay.url=https://relay.example") {
 		t.Errorf("String() = %s", s)
 	}
-	cfg, err = load(path, envFrom(map[string]string{"SHEEPDOG_PUSH_MODE": "off", "SHEEPDOG_PUSH_RELAY_URL": "https://mine.example"}))
+	cfg, err = load(path, envFrom(map[string]string{"AVA_VOICE_PUSH_MODE": "off", "AVA_VOICE_PUSH_RELAY_URL": "https://mine.example"}))
 	if err != nil {
 		t.Fatal(err)
 	}
 	if cfg.Push.Mode != PushModeOff || cfg.Push.Relay.URL != "https://mine.example" {
 		t.Errorf("from env: %+v", cfg.Push)
 	}
-	if _, err := load(path, envFrom(map[string]string{"SHEEPDOG_PUSH_MODE": "carrier-pigeon"})); err == nil || !strings.Contains(err.Error(), "push.mode") {
+	if _, err := load(path, envFrom(map[string]string{"AVA_VOICE_PUSH_MODE": "carrier-pigeon"})); err == nil || !strings.Contains(err.Error(), "push.mode") {
 		t.Errorf("bad mode: %v", err)
 	}
-	if _, err := load(path, envFrom(map[string]string{"SHEEPDOG_PUSH_RELAY_URL": "relay.example"})); err == nil || !strings.Contains(err.Error(), "push.relay.url") {
+	if _, err := load(path, envFrom(map[string]string{"AVA_VOICE_PUSH_RELAY_URL": "relay.example"})); err == nil || !strings.Contains(err.Error(), "push.relay.url") {
 		t.Errorf("bad url: %v", err)
 	}
 }
@@ -801,11 +801,11 @@ func TestAssistantsGatewayURL(t *testing.T) {
 	}
 	for url, ok := range map[string]bool{"": true, "https://mine.example/": true, "http://mine.example": false, "mine.example": false, "https://mine.example/path": false,
 		"https://mine.example?x=1": false, "https://mine.example#": false, "https://:443": false, "https://mine.example ": false, "https://me:a@hunter2" + "@mine.example": false, "https://me:hunter2/%zz" + "@mine.example": false} {
-		cfg, err := load(path, envFrom(map[string]string{"SHEEPDOG_ASSISTANTS_GATEWAY_URL": url}))
+		cfg, err := load(path, envFrom(map[string]string{"AVA_VOICE_ASSISTANTS_GATEWAY_URL": url}))
 		if (err == nil) != ok || ok && cfg.Assistants.GatewayURL != url || !ok && (!strings.Contains(err.Error(), "assistants.gateway_url") || strings.Contains(err.Error(), "hunter2")) {
 			t.Errorf("%q: %+v, %v", url, cfg.Assistants, err)
 		}
-		cfg, err = load(path, envFrom(map[string]string{"SHEEPDOG_PUSH_RELAY_URL": url}))
+		cfg, err = load(path, envFrom(map[string]string{"AVA_VOICE_PUSH_RELAY_URL": url}))
 		if s := fmt.Sprint(cfg, err); strings.Contains(s, "hunter2") || (err == nil) != strings.HasPrefix(url, "http") { // a bad one must not stop the daemon
 			t.Errorf("relay %q: %s", url, s)
 		}
@@ -850,11 +850,11 @@ func TestWebFiles(t *testing.T) {
 	if !strings.Contains(cfg.String(), "web.files=false") {
 		t.Error("config output missing web.files")
 	}
-	cfg, err = load(path, envFrom(map[string]string{"SHEEPDOG_WEB_FILES": "true"}))
+	cfg, err = load(path, envFrom(map[string]string{"AVA_VOICE_WEB_FILES": "true"}))
 	if err != nil || !cfg.Web.Files {
 		t.Fatalf("env: config=%+v err=%v", cfg.Web, err)
 	}
-	if _, err := load(path, envFrom(map[string]string{"SHEEPDOG_WEB_FILES": "maybe"})); err == nil {
+	if _, err := load(path, envFrom(map[string]string{"AVA_VOICE_WEB_FILES": "maybe"})); err == nil {
 		t.Error("invalid boolean accepted")
 	}
 }

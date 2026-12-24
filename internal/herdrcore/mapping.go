@@ -18,7 +18,7 @@ var knownKinds = []string{"claude", "codex", "agy", "gemini", "opencode", "pi", 
 const (
 	stateLive  = "live"
 	claudeApp  = "claude-code"
-	spawnLabel = "sheepdog"
+	spawnLabel = "ava-voice"
 	spawnValue = "spawn"
 	shellValue = "shell"
 )

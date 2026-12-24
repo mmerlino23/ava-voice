@@ -33,37 +33,37 @@ type errorPage struct {
 
 var (
 	pageSetupElsewhere = errorPage{Title: "Setup opens on your computer", Open: true,
-		Text: "Only the computer Sheepdog runs on can open its setup page. On this device, use Sheepdog itself.",
-		How:  "To change the setup, run this in a terminal on that computer:", Command: "sheepdog setup"}
+		Text: "Only the computer Ava Voice runs on can open its setup page. On this device, use Ava Voice itself.",
+		How:  "To change the setup, run this in a terminal on that computer:", Command: "ava-voice setup"}
 	pageElsewhere = errorPage{Title: "This page opens on your computer", Open: true,
-		Text: "Only the computer Sheepdog runs on can open it. On this device, use Sheepdog itself."}
+		Text: "Only the computer Ava Voice runs on can open it. On this device, use Ava Voice itself."}
 	pageFunnel = errorPage{Title: "Turn off Tailscale Funnel first",
 		Text: "Tailscale Funnel opens this computer to the public internet, so this page stays closed.",
 		How:  "Run this in a terminal on the computer, then load this page again:", Command: "tailscale funnel reset"}
-	pageHost = errorPage{Title: "Sheepdog does not answer at this address",
+	pageHost = errorPage{Title: "Ava Voice does not answer at this address",
 		Text: "On its own computer it answers only at 127.0.0.1 or localhost, so that other websites cannot reach it.",
-		How:  "To open it, run this in a terminal on that computer:", Command: "sheepdog open"}
+		How:  "To open it, run this in a terminal on that computer:", Command: "ava-voice open"}
 	pageOrigin = errorPage{Title: "Another website sent this", Open: true,
-		Text: "Sheepdog refused it, and nothing was changed."}
+		Text: "Ava Voice refused it, and nothing was changed."}
 )
 
 // pageFor is the page of an error no handler explained.
 func pageFor(status int) errorPage {
 	switch {
 	case status == http.StatusUnauthorized:
-		return errorPage{Title: "This device is not signed in", Open: true, Text: "Open Sheepdog. It signs you in, or shows how to pair this device."}
+		return errorPage{Title: "This device is not signed in", Open: true, Text: "Open Ava Voice. It signs you in, or shows how to pair this device."}
 	case status == http.StatusForbidden:
-		return errorPage{Title: "Sheepdog does not allow this", Open: true, Text: "It refused to open this address."}
+		return errorPage{Title: "Ava Voice does not allow this", Open: true, Text: "It refused to open this address."}
 	case status == http.StatusNotFound:
 		return errorPage{Title: "There is no such page", Open: true, Text: "The address may be mistyped, or what was here is gone."}
 	case status == http.StatusMethodNotAllowed, status == http.StatusUpgradeRequired:
-		return errorPage{Title: "This address is not a page", Open: true, Text: "It is for the apps that talk to Sheepdog, not for a browser."}
+		return errorPage{Title: "This address is not a page", Open: true, Text: "It is for the apps that talk to Ava Voice, not for a browser."}
 	case status == http.StatusTooManyRequests:
 		return errorPage{Title: "Too many tries", Text: "Wait a minute, then load this page again."}
 	case status >= 500:
-		return errorPage{Title: "Something went wrong", Text: "Sheepdog could not finish this. Load the page again in a moment."}
+		return errorPage{Title: "Something went wrong", Text: "Ava Voice could not finish this. Load the page again in a moment."}
 	}
-	return errorPage{Title: "Sheepdog could not open this", Open: true, Text: "Something in the address is wrong or missing."}
+	return errorPage{Title: "Ava Voice could not open this", Open: true, Text: "Something in the address is wrong or missing."}
 }
 
 // explain says which page a person sees for the error that follows. Programs

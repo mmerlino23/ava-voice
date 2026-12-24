@@ -43,7 +43,7 @@ func TestLogAndEventsDefaults(t *testing.T) {
 		t.Errorf("defaults: %+v %+v", d.Log, d.Events)
 	}
 	cfg, err := load(filepath.Join(t.TempDir(), "none.toml"), func(k string) (string, bool) {
-		v, ok := map[string]string{"SHEEPDOG_EVENTS_RETENTION_DAYS": "0", "SHEEPDOG_LOG_LEVEL": "debug"}[k]
+		v, ok := map[string]string{"AVA_VOICE_EVENTS_RETENTION_DAYS": "0", "AVA_VOICE_LOG_LEVEL": "debug"}[k]
 		return v, ok
 	})
 	if err != nil || cfg.Events.RetentionDays != 0 || cfg.Log.Level != "debug" {

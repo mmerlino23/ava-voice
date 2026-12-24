@@ -41,9 +41,9 @@ func TestFactoryQuietDaemonRestartRecovery(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	workerLabels := map[string]string{"sheepdog.project": "demo", "sheepdog.role": "worker"}
-	reviewerLabels := map[string]string{"sheepdog.project": "demo", "sheepdog.role": "reviewer"}
-	coordLabels := map[string]string{"sheepdog.project": "demo", "sheepdog.role": "coordinator"}
+	workerLabels := map[string]string{"ava-voice.project": "demo", "ava-voice.role": "worker"}
+	reviewerLabels := map[string]string{"ava-voice.project": "demo", "ava-voice.role": "reviewer"}
+	coordLabels := map[string]string{"ava-voice.project": "demo", "ava-voice.role": "coordinator"}
 
 	srv.SetWorkspace(herdr.WorkspaceInfo{WorkspaceID: "w5", Label: "demo"})
 	srv.SetWorkspace(herdr.WorkspaceInfo{WorkspaceID: "w6", Label: "app"})

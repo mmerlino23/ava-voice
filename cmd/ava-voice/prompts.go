@@ -13,10 +13,10 @@ import (
 )
 
 func printPromptsUsage(w io.Writer) {
-	fprintln(w, "usage: sheepdog prompts <export|show> [flags]")
+	fprintln(w, "usage: ava-voice prompts <export|show> [flags]")
 	fprintln(w, "")
 	fprintln(w, "  export [dir]   write the embedded default prompt files to dir (default")
-	fprintln(w, "                 config prompts.dir, ~/.config/sheepdog/prompts)")
+	fprintln(w, "                 config prompts.dir, ~/.config/ava-voice/prompts)")
 	fprintln(w, "  show <name>    print the effective text of one prompt file and its source")
 	fprintln(w, "                 (embedded or override); name is one of:")
 	for _, n := range prompts.WorkspaceFiles {
@@ -24,7 +24,7 @@ func printPromptsUsage(w io.Writer) {
 	}
 	fprintln(w, "")
 	fprintln(w, "flags:")
-	fprintln(w, "  --config PATH   config file (default ~/.config/sheepdog/config.toml)")
+	fprintln(w, "  --config PATH   config file (default ~/.config/ava-voice/config.toml)")
 	fprintln(w, "  --force         export: overwrite files that already exist")
 }
 
@@ -43,7 +43,7 @@ func runPrompts(ctx context.Context, args []string, stdout, stderr io.Writer) in
 		printPromptsUsage(stdout)
 		return 0
 	default:
-		fprintf(stderr, "sheepdog prompts: unknown subcommand %q\n\n", args[0])
+		fprintf(stderr, "ava-voice prompts: unknown subcommand %q\n\n", args[0])
 		printPromptsUsage(stderr)
 		return 2
 	}
@@ -66,7 +66,7 @@ func runPromptsExport(_ context.Context, args []string, stdout, stderr io.Writer
 	if dir == "" {
 		cfg, err := config.Load(*configPath)
 		if err != nil {
-			fprintf(stderr, "sheepdog prompts export: %v\n", err)
+			fprintf(stderr, "ava-voice prompts export: %v\n", err)
 			return 1
 		}
 		dir = cfg.Prompts.Dir
@@ -79,7 +79,7 @@ func runPromptsExport(_ context.Context, args []string, stdout, stderr io.Writer
 		fprintf(stdout, "wrote %s\n", p)
 	}
 	if err != nil {
-		fprintf(stderr, "sheepdog prompts export: %v\n", err)
+		fprintf(stderr, "ava-voice prompts export: %v\n", err)
 		return 1
 	}
 	if len(written) == 0 {
@@ -103,21 +103,21 @@ func runPromptsShow(_ context.Context, args []string, stdout, stderr io.Writer) 
 	}
 	name := fs.Arg(0)
 	if name == "" {
-		fprintln(stderr, "sheepdog prompts show: needs a name, one of:")
+		fprintln(stderr, "ava-voice prompts show: needs a name, one of:")
 		for _, n := range prompts.WorkspaceFiles {
 			fprintf(stderr, "  %s\n", n)
 		}
 		return 2
 	}
 	if !slices.Contains(prompts.WorkspaceFiles, name) {
-		fprintf(stderr, "sheepdog prompts show: unknown prompt file %q (want one of: %s)\n", name, strings.Join(prompts.WorkspaceFiles, ", "))
+		fprintf(stderr, "ava-voice prompts show: unknown prompt file %q (want one of: %s)\n", name, strings.Join(prompts.WorkspaceFiles, ", "))
 		return 2
 	}
 	dir := *promptsDir
 	if dir == "" {
 		cfg, err := config.Load(*configPath)
 		if err != nil {
-			fprintf(stderr, "sheepdog prompts show: %v\n", err)
+			fprintf(stderr, "ava-voice prompts show: %v\n", err)
 			return 1
 		}
 		dir = cfg.Prompts.Dir

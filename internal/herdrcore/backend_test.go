@@ -188,7 +188,7 @@ func TestSnapshotSpacesFromLabels(t *testing.T) {
 	srv.Add(reported("t5", "claude-code", "idle"))
 	// Another app's label does not make a space.
 	other := liveTerminal("t6", "zsh")
-	other.Labels = map[string]string{"sheepdog": "spawn"}
+	other.Labels = map[string]string{"ava-voice": "spawn"}
 	srv.Add(other)
 
 	snap, err := b.Snapshot(testContext(t))

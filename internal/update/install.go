@@ -46,7 +46,7 @@ func Install(ctx context.Context, kind, exe, tag string, out io.Writer) error {
 	if runtime.GOOS == "darwin" && run(ctx, io.Discard, "brew", "list", "--cask", cask) == nil {
 		if err := run(ctx, out, "brew", "upgrade", "--cask", cask); err != nil {
 			// The daemon is updated: say so and carry on to its restart.
-			_, _ = fmt.Fprintf(out, "Sheepdog.app was not updated: %v\n", err)
+			_, _ = fmt.Fprintf(out, "Ava Voice.app was not updated: %v\n", err)
 		}
 	}
 	return nil
@@ -71,13 +71,13 @@ func run(ctx context.Context, out io.Writer, name string, args ...string) error 
 // scripts/install.sh), the sha256 must match, and the new binary must
 // report tag before it is renamed over exe.
 func InstallBinary(ctx context.Context, exe, tag string) error {
-	base := os.Getenv("SHEEPDOG_RELEASE_URL")
+	base := os.Getenv("AVA_VOICE_RELEASE_URL")
 	if base == "" {
 		base = "https://github.com/" + Repo + "/releases/download/" + tag
 	}
 	ctx, cancel := context.WithTimeout(ctx, 10*time.Minute)
 	defer cancel()
-	asset := "sheepdog_" + tag + "_" + runtime.GOOS + "_" + runtime.GOARCH + ".tar.gz"
+	asset := "ava-voice_" + tag + "_" + runtime.GOOS + "_" + runtime.GOARCH + ".tar.gz"
 	sums, err := download(ctx, base+"/checksums.txt", 1<<20)
 	if err != nil {
 		return err
@@ -104,7 +104,7 @@ func InstallBinary(ctx context.Context, exe, tag string) error {
 	if err != nil {
 		return fmt.Errorf("%s: %w", asset, err)
 	}
-	f, err := os.CreateTemp(filepath.Dir(exe), ".sheepdog.*")
+	f, err := os.CreateTemp(filepath.Dir(exe), ".ava-voice.*")
 	if err != nil {
 		return err
 	}
@@ -122,7 +122,7 @@ func InstallBinary(ctx context.Context, exe, tag string) error {
 	}
 	line, err := ProbeVersion(ctx, staged)
 	if err != nil || VersionOf(line) != tag {
-		return fmt.Errorf("the downloaded sheepdog does not start as %s (%q, %v); not installing", tag, line, err)
+		return fmt.Errorf("the downloaded ava-voice does not start as %s (%q, %v); not installing", tag, line, err)
 	}
 	return os.Rename(staged, exe)
 }
@@ -153,12 +153,12 @@ func untarSheepdog(archive []byte) ([]byte, error) {
 	for {
 		h, err := tr.Next()
 		if errors.Is(err, io.EOF) {
-			return nil, errors.New("no sheepdog in the archive")
+			return nil, errors.New("no ava-voice in the archive")
 		}
 		if err != nil {
 			return nil, err
 		}
-		if h.Name == "sheepdog" && h.Typeflag == tar.TypeReg {
+		if h.Name == "ava-voice" && h.Typeflag == tar.TypeReg {
 			return io.ReadAll(io.LimitReader(tr, 512<<20))
 		}
 	}

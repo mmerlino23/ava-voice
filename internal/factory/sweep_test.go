@@ -72,11 +72,11 @@ func setupSweepRepo(t *testing.T) (repo, id string, paths Paths, srv *hctest.Ser
 
 	srv.OnExec = hctest.GitExec
 	client := hc.NewClient(srv.Path)
-	coord, err := client.Run(ctx, hc.RunParams{Name: coordName(id), Cwd: repo, Argv: []string{"true"}, Labels: map[string]string{"sheepdog.project": id, "sheepdog.role": flow.RoleCoordinator, "sheepdog.run": "run-coord"}})
+	coord, err := client.Run(ctx, hc.RunParams{Name: coordName(id), Cwd: repo, Argv: []string{"true"}, Labels: map[string]string{"ava-voice.project": id, "ava-voice.role": flow.RoleCoordinator, "ava-voice.run": "run-coord"}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	stray, err := client.Run(ctx, hc.RunParams{Name: "stray-agent", Cwd: repo, Argv: []string{"true"}, Labels: map[string]string{"sheepdog.project": id, "sheepdog.role": flow.RoleWorker}})
+	stray, err := client.Run(ctx, hc.RunParams{Name: "stray-agent", Cwd: repo, Argv: []string{"true"}, Labels: map[string]string{"ava-voice.project": id, "ava-voice.role": flow.RoleWorker}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -262,7 +262,7 @@ func TestDoctorLiveCoordinatorReportsNoStray(t *testing.T) {
 		Name:   coordName(id),
 		Cwd:    repo,
 		Argv:   []string{"true"},
-		Labels: map[string]string{"sheepdog.project": id, "sheepdog.role": flow.RoleCoordinator, "sheepdog.run": "run-coord"},
+		Labels: map[string]string{"ava-voice.project": id, "ava-voice.role": flow.RoleCoordinator, "ava-voice.run": "run-coord"},
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -397,8 +397,8 @@ func TestDoctorNoStateReportsUnknownNeverItemsAndRunsLocalBase(t *testing.T) {
 		srv.OnExec = hctest.GitExec
 		client := hc.NewClient(srv.Path)
 		for _, p := range []hc.RunParams{
-			{Name: coordName(id), Cwd: repo, Argv: []string{"true"}, Labels: map[string]string{"sheepdog.project": id, "sheepdog.role": flow.RoleCoordinator}},
-			{Name: "worker-t1", Cwd: repo, Argv: []string{"true"}, Labels: map[string]string{"sheepdog.project": id, "sheepdog.role": flow.RoleWorker}},
+			{Name: coordName(id), Cwd: repo, Argv: []string{"true"}, Labels: map[string]string{"ava-voice.project": id, "ava-voice.role": flow.RoleCoordinator}},
+			{Name: "worker-t1", Cwd: repo, Argv: []string{"true"}, Labels: map[string]string{"ava-voice.project": id, "ava-voice.role": flow.RoleWorker}},
 		} {
 			if _, err := client.Run(ctx, p); err != nil {
 				t.Fatal(err)
@@ -798,7 +798,7 @@ func TestEngineSweepOncePerEpisodeAndReusedAddress(t *testing.T) {
 		const strayAddr = "t9"
 		srv.Add(hc.Terminal{
 			Address: strayAddr, Name: "stray-ep", State: "live", Cwd: repo, CreatedMS: 1000,
-			Labels: map[string]string{"sheepdog.project": id, "sheepdog.role": flow.RoleWorker, "sheepdog.run": "run-stray-1"},
+			Labels: map[string]string{"ava-voice.project": id, "ava-voice.role": flow.RoleWorker, "ava-voice.run": "run-stray-1"},
 		})
 		st0, err := LoadState(paths.State(id))
 		if err != nil {
@@ -874,7 +874,7 @@ func TestEngineSweepOncePerEpisodeAndReusedAddress(t *testing.T) {
 		// Reappear at the same address (same CreatedMS) and same worktree path -> BOTH reported again!
 		srv.Add(hc.Terminal{
 			Address: strayAddr, Name: "stray-ep", State: "live", Cwd: repo, CreatedMS: 1000,
-			Labels: map[string]string{"sheepdog.project": id, "sheepdog.role": flow.RoleWorker, "sheepdog.run": "run-stray-1"},
+			Labels: map[string]string{"ava-voice.project": id, "ava-voice.role": flow.RoleWorker, "ava-voice.run": "run-stray-1"},
 		})
 		gitIn(t, repo, "worktree", "add", wt2Path, wt2Branch)
 		if err := os.WriteFile(filepath.Join(wt2Path, "dirty.txt"), []byte("back\n"), 0o600); err != nil {
@@ -907,7 +907,7 @@ func TestEngineSweepOncePerEpisodeAndReusedAddress(t *testing.T) {
 		const strayAddr = "t9"
 		srv.Add(hc.Terminal{
 			Address: strayAddr, Name: "stray-1", State: "live", Cwd: repo, CreatedMS: 1000,
-			Labels: map[string]string{"sheepdog.project": id, "sheepdog.role": flow.RoleWorker, "sheepdog.run": "run-stray-1"},
+			Labels: map[string]string{"ava-voice.project": id, "ava-voice.role": flow.RoleWorker, "ava-voice.run": "run-stray-1"},
 		})
 
 		now := time.Date(2026, 11, 21, 12, 0, 0, 0, time.UTC)
@@ -926,7 +926,7 @@ func TestEngineSweepOncePerEpisodeAndReusedAddress(t *testing.T) {
 		logsBeforeReuse := len(sweepLogLines(t, paths, id))
 		srv.Add(hc.Terminal{
 			Address: strayAddr, Name: "stray-2", State: "live", Cwd: repo, CreatedMS: 2000,
-			Labels: map[string]string{"sheepdog.project": id, "sheepdog.role": flow.RoleWorker, "sheepdog.run": "run-stray-2"},
+			Labels: map[string]string{"ava-voice.project": id, "ava-voice.role": flow.RoleWorker, "ava-voice.run": "run-stray-2"},
 		})
 		now = now.Add(10 * time.Minute) // beyond both 5m and legacy 10m so failure isolates identity/episode handling
 		eng.passProject(ctx, id, false)
@@ -987,7 +987,7 @@ func TestEngineSweepRestartBetweenDoneAndCleanup(t *testing.T) {
 		client := hc.NewClient(srv.Path)
 		coord, err := client.Run(ctx, hc.RunParams{
 			Name: coordName(id), Cwd: repo, Argv: []string{"true"},
-			Labels: map[string]string{"sheepdog.project": id, "sheepdog.role": flow.RoleCoordinator, "sheepdog.run": "run-coord"},
+			Labels: map[string]string{"ava-voice.project": id, "ava-voice.role": flow.RoleCoordinator, "ava-voice.run": "run-coord"},
 		})
 		if err != nil {
 			t.Fatal(err)
@@ -1434,7 +1434,7 @@ func TestEngineSweepUnknownLogsReasonOncePerEpisode(t *testing.T) {
 	client := hc.NewClient(srv.Path)
 	coord, err := client.Run(ctx, hc.RunParams{
 		Name: coordName(id), Cwd: repo, Argv: []string{"true"},
-		Labels: map[string]string{"sheepdog.project": id, "sheepdog.role": flow.RoleCoordinator, "sheepdog.run": "run-coord"},
+		Labels: map[string]string{"ava-voice.project": id, "ava-voice.role": flow.RoleCoordinator, "ava-voice.run": "run-coord"},
 	})
 	if err != nil {
 		t.Fatal(err)

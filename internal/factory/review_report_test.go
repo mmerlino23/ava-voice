@@ -28,7 +28,7 @@ import (
 const hostileFindingsText = "" +
 	"Line 01: backticks `date` and `uname -a`\n" +
 	"Line 02: command substitution $(date) and $(echo pwned)\n" +
-	"Line 03: env vars $HOME ${USER} $SHEEPDOG_RUN_TOKEN\n" +
+	"Line 03: env vars $HOME ${USER} $AVA_VOICE_RUN_TOKEN\n" +
 	"Line 04: single 'quotes' and double \"quotes\" mixed\n" +
 	"Line 05: backslashes \\n \\t \\\\ \\\" \\'\n" +
 	"Line 06: echo pwned > /tmp/srev2-should-not-exist\n" +
@@ -40,7 +40,7 @@ const hostileFindingsText = "" +
 	"Line 12: **major:** bold markdown must NOT count toward RV4\n" +
 	"Line 13: `major:` backticked must NOT count toward RV4\n" +
 	"Line 14: 1. major: numbered list must NOT count toward RV4\n" +
-	"Line 15: minor: style note at cmd/sheepdog/factory.go:42\n" +
+	"Line 15: minor: style note at cmd/ava-voice/factory.go:42\n" +
 	"major: internal/factory/report.go:50 — missing validation; ran `go test ./internal/factory` -> FAIL: exit 1\n" +
 	"Line 17: unicode — em-dash, curly “quotes”, café, 日本語\n" +
 	"Line 18: percent %s %d %v %q %% formatting\n" +
@@ -589,7 +589,7 @@ func TestReportReviewDirtyWorktreeRV7(t *testing.T) {
 			// Register a live terminal in hctest matching a.Review.RunID.
 			term, err := hc.NewClient(f.srv.Path).Run(context.Background(), hc.RunParams{
 				Name: "rev-live", Cwd: f.wt, Argv: []string{"claude"},
-				Labels: map[string]string{"sheepdog.run": "run-rev-1"},
+				Labels: map[string]string{"ava-voice.run": "run-rev-1"},
 			})
 			if err != nil {
 				t.Fatal(err)
@@ -685,7 +685,7 @@ func TestReportReviewLifecycleSilentStopAndN29Nudge(t *testing.T) {
 	t.Parallel()
 	t.Run("accepted verdict stops reviewer silently on next pass", func(t *testing.T) {
 		r, revID, c1, _ := startAgyReviewerRig(t)
-		revTok := r.last().Env["SHEEPDOG_RUN_TOKEN"]
+		revTok := r.last().Env["AVA_VOICE_RUN_TOKEN"]
 		code := r.state().Tasks[0].Attempts[0].Review.Code
 
 		if err := r.eng.Report(revTok, "review", validPassPayload(t, code, c1)); err != nil {
@@ -769,9 +769,9 @@ func TestReviewerLaunchClaudeArgvAndPrompts(t *testing.T) {
 		r := newAgyRig(t, map[string][]flow.Candidate{
 			flow.RoleReviewer: {{CLI: "claude", Model: "opus", Effort: "high"}},
 		})
-		r.eng.Bin = "/opt/bin/sheepdog"
+		r.eng.Bin = "/opt/bin/ava-voice"
 		r.pass() // J7 coordinator
-		coordTok := (*r.runs)[0].Env["SHEEPDOG_RUN_TOKEN"]
+		coordTok := (*r.runs)[0].Env["AVA_VOICE_RUN_TOKEN"]
 		plan := `{"tasks":[{"id":"T1","estimate_lines":50,"title":"feat: claude review","brief":"Add item.go.",` + testScopeJSON + `,"outcomes":[{"text":"item exists","proved_by":"manual: item.go"}]}]}`
 		if err := r.eng.Report(coordTok, "plan apply", []byte(plan)); err != nil {
 			t.Fatalf("plan apply: %v", err)
@@ -779,7 +779,7 @@ func TestReviewerLaunchClaudeArgvAndPrompts(t *testing.T) {
 		r.pass() // N11
 		r.pass() // N23
 		wt := r.state().Tasks[0].Attempts[0].Worktree
-		workerTok := r.last().Env["SHEEPDOG_RUN_TOKEN"]
+		workerTok := r.last().Env["AVA_VOICE_RUN_TOKEN"]
 		if err := os.WriteFile(filepath.Join(wt, "item.go"), []byte("package demo\n"), 0o600); err != nil {
 			t.Fatal(err)
 		}
@@ -799,8 +799,8 @@ func TestReviewerLaunchClaudeArgvAndPrompts(t *testing.T) {
 			t.Fatalf("expected claude reviewer launch, got argv %q", runParams.Argv)
 		}
 		prompt := runParams.Argv[len(runParams.Argv)-1]
-		if !strings.Contains(prompt, "/opt/bin/sheepdog factory report review") {
-			t.Fatalf("claude reviewer prompt missing `/opt/bin/sheepdog factory report review`:\n%s", prompt)
+		if !strings.Contains(prompt, "/opt/bin/ava-voice factory report review") {
+			t.Fatalf("claude reviewer prompt missing `/opt/bin/ava-voice factory report review`:\n%s", prompt)
 		}
 		if strings.Contains(prompt, "<report>") {
 			t.Errorf("claude reviewer prompt still contains <report>:\n%s", prompt)
@@ -817,8 +817,8 @@ func TestReviewerLaunchClaudeArgvAndPrompts(t *testing.T) {
 				allowed = v
 			}
 		}
-		if !strings.Contains(allowed, "Bash(/opt/bin/sheepdog factory report review:*)") {
-			t.Errorf("claude argv missing Bash(/opt/bin/sheepdog factory report review:*):\n%s", allowed)
+		if !strings.Contains(allowed, "Bash(/opt/bin/ava-voice factory report review:*)") {
+			t.Errorf("claude argv missing Bash(/opt/bin/ava-voice factory report review:*):\n%s", allowed)
 		}
 		editCount := strings.Count(allowed, "Edit(")
 		if editCount != 1 {

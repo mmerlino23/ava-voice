@@ -56,7 +56,7 @@ func fakeLive(_ context.Context, key, _, location, model string) error {
 
 func newVertexFixture(t *testing.T, cfg config.Config) *setupFixture {
 	t.Helper()
-	for _, k := range []string{"VERTEX_API_KEY", "VERTEX_PROJECT", "VERTEX_LOCATION", "SHEEPDOG_GEMINI_BACKEND", "SHEEPDOG_BRAIN_PROVIDER", "SHEEPDOG_BRAIN_MODEL", "SHEEPDOG_VOICE_PROVIDER", "GEMINI_API_KEY"} {
+	for _, k := range []string{"VERTEX_API_KEY", "VERTEX_PROJECT", "VERTEX_LOCATION", "AVA_VOICE_GEMINI_BACKEND", "AVA_VOICE_BRAIN_PROVIDER", "AVA_VOICE_BRAIN_MODEL", "AVA_VOICE_VOICE_PROVIDER", "GEMINI_API_KEY"} {
 		t.Setenv(k, "")
 		_ = os.Unsetenv(k)
 	}
@@ -132,7 +132,7 @@ func TestSetupVertexSaves(t *testing.T) {
 	}
 	f.waitRestart(t)
 	env, _ := onboard.ReadEnvFile(f.env)
-	want := map[string]string{"VERTEX_API_KEY": vertexKey, "SHEEPDOG_VOICE_PROVIDER": "gemini", "SHEEPDOG_GEMINI_BACKEND": "vertex", "SHEEPDOG_BRAIN_PROVIDER": "vertex", "SHEEPDOG_BRAIN_MODEL": "gemini-4-hydrogen", "OTHER": "kept"}
+	want := map[string]string{"VERTEX_API_KEY": vertexKey, "AVA_VOICE_VOICE_PROVIDER": "gemini", "AVA_VOICE_GEMINI_BACKEND": "vertex", "AVA_VOICE_BRAIN_PROVIDER": "vertex", "AVA_VOICE_BRAIN_MODEL": "gemini-4-hydrogen", "OTHER": "kept"}
 	for k, v := range want {
 		if env[k] != v {
 			t.Errorf("env %s wrong (has %v)", k, keysOf(env))
@@ -166,10 +166,10 @@ func TestSetupVertexSaves(t *testing.T) {
 		t.Fatalf("back: %d %s", code, body)
 	}
 	env, _ = onboard.ReadEnvFile(f.env)
-	if env["SHEEPDOG_GEMINI_BACKEND"] != "aistudio" || env["SHEEPDOG_BRAIN_PROVIDER"] != "gemini" {
+	if env["AVA_VOICE_GEMINI_BACKEND"] != "aistudio" || env["AVA_VOICE_BRAIN_PROVIDER"] != "gemini" {
 		t.Errorf("back: env %v", keysOf(env))
 	}
-	if _, ok := env["SHEEPDOG_BRAIN_MODEL"]; ok {
+	if _, ok := env["AVA_VOICE_BRAIN_MODEL"]; ok {
 		t.Error("Vertex's model stayed behind")
 	}
 }
@@ -203,10 +203,10 @@ func TestSetupVertexSavedKeyOnlyForItsProject(t *testing.T) {
 	if _, ok := env["VERTEX_API_KEY"]; ok {
 		t.Error("the kept key was written again")
 	}
-	if _, pinned := env["SHEEPDOG_BRAIN_MODEL"]; pinned || env["SHEEPDOG_VOICE_PROVIDER"] != "openai" {
+	if _, pinned := env["AVA_VOICE_BRAIN_MODEL"]; pinned || env["AVA_VOICE_VOICE_PROVIDER"] != "openai" {
 		t.Errorf("env %v", keysOf(env))
 	}
-	if _, ok := env["SHEEPDOG_GEMINI_BACKEND"]; ok {
+	if _, ok := env["AVA_VOICE_GEMINI_BACKEND"]; ok {
 		t.Error("GPT-Live changed the Gemini backend")
 	}
 	// A new location for the voice is checked with the saved key.

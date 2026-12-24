@@ -347,7 +347,7 @@ func TestReportRetroDirtyTreeVoidsRunKBRET3(t *testing.T) {
 			f := newRetroReportFixture(t)
 			term, err := hc.NewClient(f.srv.Path).Run(context.Background(), hc.RunParams{
 				Name: "retro-live", Cwd: f.wt, Argv: []string{"claude"},
-				Labels: map[string]string{"sheepdog.run": "run-retro-1", "sheepdog.role": flow.RoleRetro},
+				Labels: map[string]string{"ava-voice.run": "run-retro-1", "ava-voice.role": flow.RoleRetro},
 			})
 			if err != nil {
 				t.Fatal(err)

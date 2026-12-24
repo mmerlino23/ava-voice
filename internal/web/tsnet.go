@@ -400,7 +400,7 @@ func (s *Server) handleSetupTailscaleHTTPS(w http.ResponseWriter, r *http.Reques
 			return
 		}
 	}
-	if err := onboard.UpsertEnvFile(s.deps.Setup.EnvPath, map[string]string{"SHEEPDOG_WEB_TAILSCALE_HTTPS": strconv.FormatBool(req.Enable)}); err != nil {
+	if err := onboard.UpsertEnvFile(s.deps.Setup.EnvPath, map[string]string{"AVA_VOICE_WEB_TAILSCALE_HTTPS": strconv.FormatBool(req.Enable)}); err != nil {
 		writeError(w, http.StatusInternalServerError, err.Error())
 		return
 	}

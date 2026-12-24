@@ -95,10 +95,10 @@ func (s *Supervisor) windowAgent(paneID string, allowDialog bool) (row state.Age
 		row.PaneID, row.Alias, row.Spoken, row.Kind = paneID, name, name, p.CLI
 		return row, true, true
 	}
-	if row.Labels["sheepdog.project"] != "" {
+	if row.Labels["ava-voice.project"] != "" {
 		// The watcher can report a coordinator's dialog before the engine
 		// has recorded the pane. Keep its existing dialog access.
-		coordinator = allowDialog && row.Labels["sheepdog.role"] == flow.RoleCoordinator && row.State == herdr.StateBlocked
+		coordinator = allowDialog && row.Labels["ava-voice.role"] == flow.RoleCoordinator && row.State == herdr.StateBlocked
 		return row, coordinator, coordinator
 	}
 	return row, false, tracked

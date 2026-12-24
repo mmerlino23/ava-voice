@@ -100,17 +100,17 @@ func TestServeEnvFileFlagParses(t *testing.T) {
 func TestLoadServeEnvFile(t *testing.T) {
 	dir := t.TempDir()
 	envPath := filepath.Join(dir, "custom.env")
-	if err := os.WriteFile(envPath, []byte("SHEEPDOG_ENVFILE_TEST_KEY=from-file\n"), 0o600); err != nil {
+	if err := os.WriteFile(envPath, []byte("AVA_VOICE_ENVFILE_TEST_KEY=from-file\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { _ = os.Unsetenv("SHEEPDOG_ENVFILE_TEST_KEY") })
+	t.Cleanup(func() { _ = os.Unsetenv("AVA_VOICE_ENVFILE_TEST_KEY") })
 
 	var stderr bytes.Buffer
 	if code, ok := loadServeEnvFile(envPath, &stderr); !ok || code != 0 {
 		t.Fatalf("explicit existing file: code=%d ok=%v stderr=%s", code, ok, stderr.String())
 	}
-	if v := os.Getenv("SHEEPDOG_ENVFILE_TEST_KEY"); v != "from-file" {
-		t.Errorf("SHEEPDOG_ENVFILE_TEST_KEY = %q, want it loaded", v)
+	if v := os.Getenv("AVA_VOICE_ENVFILE_TEST_KEY"); v != "from-file" {
+		t.Errorf("AVA_VOICE_ENVFILE_TEST_KEY = %q, want it loaded", v)
 	}
 
 	stderr.Reset()
@@ -133,12 +133,12 @@ func TestLoadServeEnvFile(t *testing.T) {
 func TestImplicitEnvFileFallback(t *testing.T) {
 	cfgDir := t.TempDir()
 	cfgEnv := filepath.Join(cfgDir, ".env")
-	if err := os.WriteFile(cfgEnv, []byte("SHEEPDOG_ENVFILE_FALLBACK=config-dir\n"), 0o600); err != nil {
+	if err := os.WriteFile(cfgEnv, []byte("AVA_VOICE_ENVFILE_FALLBACK=config-dir\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	old := configEnvPath
 	configEnvPath = func() string { return cfgEnv }
-	t.Cleanup(func() { configEnvPath = old; _ = os.Unsetenv("SHEEPDOG_ENVFILE_FALLBACK") })
+	t.Cleanup(func() { configEnvPath = old; _ = os.Unsetenv("AVA_VOICE_ENVFILE_FALLBACK") })
 
 	t.Chdir(t.TempDir())
 	if got := implicitEnvFile(); got != cfgEnv {
@@ -148,7 +148,7 @@ func TestImplicitEnvFileFallback(t *testing.T) {
 	if code, ok := loadServeEnvFile("", &stderr); !ok || code != 0 {
 		t.Fatalf("code=%d stderr=%s", code, stderr.String())
 	}
-	if v := os.Getenv("SHEEPDOG_ENVFILE_FALLBACK"); v != "config-dir" {
+	if v := os.Getenv("AVA_VOICE_ENVFILE_FALLBACK"); v != "config-dir" {
 		t.Errorf("fallback not loaded: %q", v)
 	}
 	if err := os.WriteFile(".env", []byte("X=1\n"), 0o600); err != nil {
@@ -185,12 +185,12 @@ func TestServeEnvFileLoadsAndNeverLogs(t *testing.T) {
 	dir := t.TempDir()
 	envPath := filepath.Join(dir, "custom.env")
 	const secret = "AIzaEnvFileTestMarkerNotAReal"
-	body := "SHEEPDOG_WEB_PORT=0\n" +
+	body := "AVA_VOICE_WEB_PORT=0\n" +
 		"GEMINI_API_KEY=" + secret + "\n"
 	if err := os.WriteFile(envPath, []byte(body), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { _ = os.Unsetenv("SHEEPDOG_WEB_PORT") })
+	t.Cleanup(func() { _ = os.Unsetenv("AVA_VOICE_WEB_PORT") })
 
 	stdout, stderr := &syncBuffer{}, &syncBuffer{}
 	ctx, cancel := context.WithCancel(context.Background())
@@ -235,7 +235,7 @@ func TestServeMockVoiceOffSmoke(t *testing.T) {
 	if err := os.WriteFile(envPath, nil, 0o600); err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("SHEEPDOG_WEB_PORT", "0")
+	t.Setenv("AVA_VOICE_WEB_PORT", "0")
 
 	stdout, stderr := &syncBuffer{}, &syncBuffer{}
 	ctx, cancel := context.WithCancel(context.Background())
@@ -301,7 +301,7 @@ func TestServeMockVoiceOffSmoke(t *testing.T) {
 // service pass the default secret file explicitly; on a fresh install
 // (before setup writes it) it is absent, and serve must start anyway.
 func TestDefaultSecretFileMayBeAbsent(t *testing.T) {
-	missing := filepath.Join(t.TempDir(), "sheepdog", ".env")
+	missing := filepath.Join(t.TempDir(), "ava-voice", ".env")
 	orig := configEnvPath
 	configEnvPath = func() string { return missing }
 	t.Cleanup(func() { configEnvPath = orig })
@@ -317,7 +317,7 @@ func TestDefaultSecretFileMayBeAbsent(t *testing.T) {
 // sets a different SHEEPDOG_WEB_PORT.
 func TestServePortFlagOverridesLoggedPort(t *testing.T) {
 	noKeys(t)
-	unsetEnv(t, "SHEEPDOG_WEB_PORT")
+	unsetEnv(t, "AVA_VOICE_WEB_PORT")
 
 	port := freePort(t)
 	otherPort := freePort(t)
@@ -373,7 +373,7 @@ func TestServePortFlagOverridesLoggedPort(t *testing.T) {
 	}
 
 	// Reload must keep --port even if the env file sets a different port.
-	if err := os.WriteFile(envPath, []byte(fmt.Sprintf("SHEEPDOG_WEB_PORT=%d\n", otherPort)), 0o600); err != nil {
+	if err := os.WriteFile(envPath, []byte(fmt.Sprintf("AVA_VOICE_WEB_PORT=%d\n", otherPort)), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	a.RequestRestart("test")

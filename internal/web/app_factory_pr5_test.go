@@ -24,7 +24,7 @@ func TestFactoryProjectSayDeviceRoute(t *testing.T) {
 		t.Fatalf("Start: %v", err)
 	}
 	id := getProjectsWire(t, f)[0].ID
-	hcSrv.Add(hc.Terminal{Address: "coord-say", Name: "sd-" + id + "-coord", State: "live", Labels: map[string]string{"sheepdog.project": id, "sheepdog.role": flow.RoleCoordinator, "sheepdog.run": "r-say"}})
+	hcSrv.Add(hc.Terminal{Address: "coord-say", Name: "sd-" + id + "-coord", State: "live", Labels: map[string]string{"ava-voice.project": id, "ava-voice.role": flow.RoleCoordinator, "ava-voice.run": "r-say"}})
 	st, _ := factory.LoadState(f.paths.State(id))
 	st.Project.RunID = "coord-say"
 	st.Project.Run = &flow.RunRecord{Role: flow.RoleCoordinator, CLI: "claude", Address: "coord-say", State: flow.PhaseIdle}

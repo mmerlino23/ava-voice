@@ -361,7 +361,7 @@ func TestQuotaFloorHandoffRestartsInSameWorktree(t *testing.T) {
 	}
 	prompt := p.Argv[len(p.Argv)-1]
 	task := q.state().Tasks[0]
-	handoff := strings.TrimSpace(strings.TrimSuffix(prompt, workerPrompt(workerTemplate, task, replacement, "sheepdog")))
+	handoff := strings.TrimSpace(strings.TrimSuffix(prompt, workerPrompt(workerTemplate, task, replacement, "ava-voice")))
 	for _, item := range []string{head[:7], dirtyPath, held, "the claude pool reached its floor", a.Worktree} {
 		if !strings.Contains(handoff, item) {
 			t.Errorf("replacement handoff is missing %q", item)

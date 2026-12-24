@@ -50,7 +50,7 @@ var (
 // or make unrelated tests fail.
 func parallel(t *testing.T) {
 	t.Helper()
-	if os.Getenv("SHEEPDOG_TEST_SERIAL") != "" {
+	if os.Getenv("AVA_VOICE_TEST_SERIAL") != "" {
 		return
 	}
 	defer func() { _ = recover() }()
@@ -63,11 +63,11 @@ func parallel(t *testing.T) {
 // rig, never for a package variable or a deadline.
 func serial(t *testing.T) {
 	t.Helper()
-	t.Setenv("SHEEPDOG_TEST_SERIAL", t.Name())
+	t.Setenv("AVA_VOICE_TEST_SERIAL", t.Name())
 }
 
 func TestMain(m *testing.M) {
-	ghBin, err := os.MkdirTemp("", "sheepdog-gh-shim-")
+	ghBin, err := os.MkdirTemp("", "ava-voice-gh-shim-")
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "test gh shim: mkdir: %v\n", err)
 		os.Exit(2)
@@ -127,7 +127,7 @@ func bindRepoFakeGH(t *testing.T, repo string) string {
 func ensureGitTemplates(t *testing.T) {
 	t.Helper()
 	gitTmplOnce.Do(func() {
-		dir, err := os.MkdirTemp("", "sheepdog-git-tmpl-")
+		dir, err := os.MkdirTemp("", "ava-voice-git-tmpl-")
 		if err != nil {
 			gitTmplErr = err
 			return
@@ -264,13 +264,13 @@ func TestEngineLoopStartsOneCoordinatorAndStopsCleanly(t *testing.T) {
 	}
 
 	// Verify git config project id, cwd, argv and prompt.
-	out, err := exec.Command("git", "-C", repo, "config", "--local", "--get", "sheepdog.projectId").Output()
+	out, err := exec.Command("git", "-C", repo, "config", "--local", "--get", "ava-voice.projectId").Output()
 	if err != nil {
-		t.Fatalf("git config sheepdog.projectId: %v", err)
+		t.Fatalf("git config ava-voice.projectId: %v", err)
 	}
 	projID := strings.TrimSpace(string(out))
 	if projID == "" {
-		t.Fatal("empty sheepdog.projectId")
+		t.Fatal("empty ava-voice.projectId")
 	}
 	realRepo, _ := filepath.EvalSymlinks(repo)
 	if coord.Cwd != realRepo {
@@ -655,8 +655,8 @@ func TestEngineTaskLoopN11ThenN23OnceAndReady(t *testing.T) {
 	var logBuf bytes.Buffer
 	eng := newGitTestEngine(t, paths, client)
 	eng.Log = logging.NewJSONLLogger(&logBuf)
-	eng.Bin = "/tmp/sheepdog-bin"
-	eng.RunEnv = map[string]string{"SHEEPDOG_WEB_PORT": "17777"}
+	eng.Bin = "/tmp/ava-voice-bin"
+	eng.RunEnv = map[string]string{"AVA_VOICE_WEB_PORT": "17777"}
 
 	if err := eng.Start(repo, "Add Greet helper.", 0); err != nil {
 		t.Fatalf("Start: %v", err)
@@ -669,7 +669,7 @@ func TestEngineTaskLoopN11ThenN23OnceAndReady(t *testing.T) {
 	if len(runs) != 1 {
 		t.Fatalf("expected coordinator start, got %d runs", len(runs))
 	}
-	coordTok := runs[0].Env["SHEEPDOG_RUN_TOKEN"]
+	coordTok := runs[0].Env["AVA_VOICE_RUN_TOKEN"]
 	plan := `{"tasks":[{"id":"T1","estimate_lines":50,"title":"feat: add Greet helper","brief":"Write Greet(name).",` + testScopeJSON + `,"outcomes":[{"text":"go test ./... passes","proved_by":"cmd: go test ./..."}],"after":[]}]}`
 	if err := eng.Report(coordTok, "plan apply", []byte(plan)); err != nil {
 		t.Fatalf("plan apply: %v", err)
@@ -702,11 +702,11 @@ func TestEngineTaskLoopN11ThenN23OnceAndReady(t *testing.T) {
 		t.Fatalf("expected worker start on N23, got %d runs", len(runs))
 	}
 	wRun := runs[1]
-	workerTok := wRun.Env["SHEEPDOG_RUN_TOKEN"]
-	if workerTok == "" || workerTok == coordTok || wRun.Env["SHEEPDOG_WEB_PORT"] != "17777" {
+	workerTok := wRun.Env["AVA_VOICE_RUN_TOKEN"]
+	if workerTok == "" || workerTok == coordTok || wRun.Env["AVA_VOICE_WEB_PORT"] != "17777" {
 		t.Fatalf("worker env = %v", wRun.Env)
 	}
-	if wRun.Cwd != att.Worktree || wRun.Labels["sheepdog.role"] != flow.RoleWorker || wRun.Labels["sheepdog.task"] != "T1" {
+	if wRun.Cwd != att.Worktree || wRun.Labels["ava-voice.role"] != flow.RoleWorker || wRun.Labels["ava-voice.task"] != "T1" {
 		t.Fatalf("worker RunParams = %+v", wRun)
 	}
 	wArgv := strings.Join(wRun.Argv, " ")
@@ -714,7 +714,7 @@ func TestEngineTaskLoopN11ThenN23OnceAndReady(t *testing.T) {
 		"DISABLE_AUTOUPDATER=1", "claude", "--model sonnet", "--effort medium",
 		"--permission-mode bypassPermissions", `{"skipDangerousModePermissionPrompt":true}`,
 		"feat: add Greet helper", "Write Greet(name).", "go test ./... passes",
-		"/tmp/sheepdog-bin factory report ready", "Never merge into the base",
+		"/tmp/ava-voice-bin factory report ready", "Never merge into the base",
 	} {
 		if !strings.Contains(wArgv, want) {
 			t.Errorf("worker argv/prompt missing %q:\n%s", want, wArgv)
@@ -799,12 +799,12 @@ func TestEngineTaskLoopN11ThenN23OnceAndReady(t *testing.T) {
 		t.Fatalf("after N29: runs=%d review=%+v acts=%+v gh=%q", len(runs), att.Review, att.Acts, ghCalls(t, gh, ""))
 	}
 	revRun := runs[2]
-	revTok := revRun.Env["SHEEPDOG_RUN_TOKEN"]
-	if revTok == "" || revTok == workerTok || revTok == coordTok || revRun.Cwd != att.Worktree || revRun.Labels["sheepdog.model"] != "opus" {
+	revTok := revRun.Env["AVA_VOICE_RUN_TOKEN"]
+	if revTok == "" || revTok == workerTok || revTok == coordTok || revRun.Cwd != att.Worktree || revRun.Labels["ava-voice.model"] != "opus" {
 		t.Fatalf("reviewer RunParams = %+v", revRun)
 	}
 	rArgv := strings.Join(revRun.Argv, " ")
-	for _, want := range []string{"claude", "--model opus", "--effort medium", "--permission-mode dontAsk", c1, att.Review.Code, "/tmp/sheepdog-bin factory report review"} {
+	for _, want := range []string{"claude", "--model opus", "--effort medium", "--permission-mode dontAsk", c1, att.Review.Code, "/tmp/ava-voice-bin factory report review"} {
 		if !strings.Contains(rArgv, want) {
 			t.Errorf("reviewer argv/prompt missing %q:\n%s", want, rArgv)
 		}
@@ -923,7 +923,7 @@ func TestEngineFailedExecutorsAskOnceAndDoNotSpin(t *testing.T) {
 	id1 := eng1.projectDirs()[0].Name()
 	noPlanReview(t, eng1.Paths, id1)
 	eng1.passProject(ctx, id1, false)
-	if err := eng1.Report(runs1[0].Env["SHEEPDOG_RUN_TOKEN"], "plan apply", []byte(`{"tasks":[{"id":"t1","estimate_lines":50,"title":"feat: x",`+testPlanJSON+`}]}`)); err != nil {
+	if err := eng1.Report(runs1[0].Env["AVA_VOICE_RUN_TOKEN"], "plan apply", []byte(`{"tasks":[{"id":"t1","estimate_lines":50,"title":"feat: x",`+testPlanJSON+`}]}`)); err != nil {
 		t.Fatal(err)
 	}
 	runUntilLogged(eng1, id1, 6)
@@ -942,7 +942,7 @@ func TestEngineFailedExecutorsAskOnceAndDoNotSpin(t *testing.T) {
 	srv2 := hctest.New(t)
 	srv2.OnExec = hctest.GitExec
 	p2 := testPaths(t)
-	p2.ClaudeConfig = "/nonexistent-sheepdog-test-guard/.claude.json"
+	p2.ClaudeConfig = "/nonexistent-ava-voice-test-guard/.claude.json"
 	eng2 := New(p2, hc.NewClient(srv2.Path))
 	eng2.StartCheck = noopStartCheck
 	eng2.probeLaunch = eng1.probeLaunch
@@ -991,7 +991,7 @@ func TestEngineFailedExecutorsAskOnceAndDoNotSpin(t *testing.T) {
 	default:
 		t.Fatal("coordinator did not start")
 	}
-	if err := eng3.Report(coordRun.Env["SHEEPDOG_RUN_TOKEN"], "plan apply", []byte(`{"tasks":[{"id":"t1","estimate_lines":50,"title":"feat: x",`+testPlanJSON+`}]}`)); err != nil {
+	if err := eng3.Report(coordRun.Env["AVA_VOICE_RUN_TOKEN"], "plan apply", []byte(`{"tasks":[{"id":"t1","estimate_lines":50,"title":"feat: x",`+testPlanJSON+`}]}`)); err != nil {
 		t.Fatal(err)
 	}
 	select {
@@ -1012,7 +1012,7 @@ func TestEngineFailedExecutorsAskOnceAndDoNotSpin(t *testing.T) {
 		t.Fatalf("attempt creation started a worker in the same pass: extra runs=%d", len(runs3Ch))
 	}
 
-	eng3.Paths.ClaudeConfig = "/nonexistent-sheepdog-test-guard/.claude.json"
+	eng3.Paths.ClaudeConfig = "/nonexistent-ava-voice-test-guard/.claude.json"
 	eng3.PassInterval = 10 * time.Millisecond
 	reqsBefore := len(srv3.Requests())
 	workerRequests := func() []string {
@@ -1207,7 +1207,7 @@ func TestEngineReviewLoopChangesThenPass(t *testing.T) {
 	var logBuf bytes.Buffer
 	eng := newGitTestEngine(t, paths, client)
 	eng.Log = logging.NewJSONLLogger(&logBuf)
-	eng.Bin = "/tmp/sheepdog-bin"
+	eng.Bin = "/tmp/ava-voice-bin"
 
 	if err := eng.Start(repo, "Add Greet with non-empty validation.", 0); err != nil {
 		t.Fatal(err)
@@ -1217,13 +1217,13 @@ func TestEngineReviewLoopChangesThenPass(t *testing.T) {
 
 	// Coordinator starts and applies 1-task plan; N11 creates worktree; N23 starts worker.
 	eng.passProject(ctx, id, false)
-	coordTok := runs[0].Env["SHEEPDOG_RUN_TOKEN"]
+	coordTok := runs[0].Env["AVA_VOICE_RUN_TOKEN"]
 	if err := eng.Report(coordTok, "plan apply", []byte(`{"tasks":[{"id":"T1","estimate_lines":50,"title":"feat: add Greet","brief":"Greet non-empty names.",`+testScopeJSON+`,"outcomes":[{"text":"go test passes","proved_by":"cmd: go test ./..."}]}]}`)); err != nil {
 		t.Fatal(err)
 	}
 	eng.passProject(ctx, id, false) // N11
 	eng.passProject(ctx, id, false) // N23
-	workerTok := runs[1].Env["SHEEPDOG_RUN_TOKEN"]
+	workerTok := runs[1].Env["AVA_VOICE_RUN_TOKEN"]
 	st, _ := LoadState(paths.State(id))
 	wt := st.Tasks[0].Attempts[0].Worktree
 	workerTerm := st.Tasks[0].Attempts[0].RunID
@@ -1251,7 +1251,7 @@ func TestEngineReviewLoopChangesThenPass(t *testing.T) {
 	if p1 := runs[len(runs)-1].Argv[len(runs[len(runs)-1].Argv)-1]; !strings.Contains(p1, "Review round 1 (full)") || !strings.Contains(p1, "`git diff "+b0+".."+c1+"`") {
 		t.Fatalf("round 1 prompt = %s", p1)
 	}
-	rev1Term, code1, rev1Tok := rev1.RunID, rev1.Code, runs[len(runs)-1].Env["SHEEPDOG_RUN_TOKEN"]
+	rev1Term, code1, rev1Tok := rev1.RunID, rev1.Code, runs[len(runs)-1].Env["AVA_VOICE_RUN_TOKEN"]
 
 	// Wrong code in review report: refused invalid_report, round 1 still not used.
 	logBuf.Reset()
@@ -1289,7 +1289,7 @@ func TestEngineReviewLoopChangesThenPass(t *testing.T) {
 		t.Fatalf("rev1 not stopped after verdict: state=%s err=%v", rs, err)
 	}
 	sends := sendTexts(t, srv.Requests()[reqsBefore:])
-	wantRC := readyCmd("/tmp/sheepdog-bin", []flow.Outcome{{Text: "go test passes", ProvedBy: "cmd: go test ./..."}})
+	wantRC := readyCmd("/tmp/ava-voice-bin", []flow.Outcome{{Text: "go test passes", ProvedBy: "cmd: go test ./..."}})
 	if len(sends) != 1 || !strings.Contains(sends[0], paths.Report(id, "T1", 1)) ||
 		!strings.Contains(sends[0], "fix them, commit, and run "+wantRC+" again") {
 		t.Fatalf("N22 worker sends = %q", sends)
@@ -1334,7 +1334,7 @@ func TestEngineReviewLoopChangesThenPass(t *testing.T) {
 	if !strings.Contains(p2, "Review round 2 (delta)") || !strings.Contains(p2, "`git diff "+m1+".."+c2+"`") || strings.Contains(p2, c1+".."+c2) {
 		t.Fatalf("round 2 delta prompt did not exclude base merge:\n%s", p2)
 	}
-	rev2Term, code2, rev2Tok := rev2.RunID, rev2.Code, runs[len(runs)-1].Env["SHEEPDOG_RUN_TOKEN"]
+	rev2Term, code2, rev2Tok := rev2.RunID, rev2.Code, runs[len(runs)-1].Env["AVA_VOICE_RUN_TOKEN"]
 
 	// Round 2 passes at c2 -> even with green CI, 1 pass does NOT merge (L8 asks round 3).
 	if err := submitFakeReviewerVerdict(t, eng, srv, paths, id, "T1", rev2, rev2Tok, flow.VerdictPass, 0, "Clean fix.\n"); err != nil {
@@ -1357,11 +1357,11 @@ func TestEngineReviewLoopChangesThenPass(t *testing.T) {
 	}
 	r3Run := runs[len(runs)-1]
 	p3 := r3Run.Argv[len(r3Run.Argv)-1]
-	if r3Run.Labels["sheepdog.model"] != "opus" || !slices.Contains(r3Run.Argv, "opus") ||
+	if r3Run.Labels["ava-voice.model"] != "opus" || !slices.Contains(r3Run.Argv, "opus") ||
 		!strings.Contains(p3, "Review round 3 (full)") || !strings.Contains(p3, "`git diff "+b1+".."+c2+"`") || strings.Contains(p3, b0+".."+c2) {
 		t.Fatalf("round 3 argv/prompt = %v\n%s", r3Run.Argv, p3)
 	}
-	rev3Tok := r3Run.Env["SHEEPDOG_RUN_TOKEN"]
+	rev3Tok := r3Run.Env["AVA_VOICE_RUN_TOKEN"]
 
 	// Round 3 passes -> N36 while CI pending -> N42 when CI green, recording rounds [2, 3].
 	writePRJSON(t, gh, "view.json", c2, `[{"__typename":"CheckRun","name":"ci","status":"IN_PROGRESS","conclusion":""}]`)
@@ -1426,9 +1426,9 @@ func testVoidReview(t *testing.T, dirty bool) {
 	var revMu sync.Mutex
 	revToks := map[string]string{}
 	srv.OnRun = func(term hc.Terminal, p hc.RunParams) {
-		if p.Labels["sheepdog.role"] == flow.RoleReviewer {
+		if p.Labels["ava-voice.role"] == flow.RoleReviewer {
 			revMu.Lock()
-			revToks[term.Address] = p.Env["SHEEPDOG_RUN_TOKEN"]
+			revToks[term.Address] = p.Env["AVA_VOICE_RUN_TOKEN"]
 			revMu.Unlock()
 		}
 	}
@@ -1586,7 +1586,7 @@ func TestEngineRebaseAfterReviewedCommitFallsBackToFull(t *testing.T) {
 	eng.passProject(ctx, id, false) // N29 round 1
 	st, _ = LoadState(paths.State(id))
 	rev1 := st.Tasks[0].Attempts[0].Review
-	rev1Tok := runs[len(runs)-1].Env["SHEEPDOG_RUN_TOKEN"]
+	rev1Tok := runs[len(runs)-1].Env["AVA_VOICE_RUN_TOKEN"]
 	if err := submitFakeReviewerVerdict(t, eng, srv, paths, id, "T1", rev1, rev1Tok, flow.VerdictChanges, 0, "major: V should be 2\n"); err != nil {
 		t.Fatalf("round 1 changes verdict: %v", err)
 	}
@@ -1739,7 +1739,7 @@ func TestEngineRejectCarriesToNextReviewerAndMergesAfterTwoPasses(t *testing.T) 
 	gh := bindRepoFakeGH(t, repo)
 
 	eng := newGitTestEngine(t, paths, client)
-	eng.Bin = "/tmp/sheepdog-bin"
+	eng.Bin = "/tmp/ava-voice-bin"
 	if err := eng.Start(repo, "Add Version constant.", 0); err != nil {
 		t.Fatal(err)
 	}
@@ -1747,17 +1747,17 @@ func TestEngineRejectCarriesToNextReviewerAndMergesAfterTwoPasses(t *testing.T) 
 	noPlanReview(t, paths, id)
 
 	eng.passProject(ctx, id, false) // J7 coordinator
-	coordTok := runs[0].Env["SHEEPDOG_RUN_TOKEN"]
+	coordTok := runs[0].Env["AVA_VOICE_RUN_TOKEN"]
 	if err := eng.Report(coordTok, "plan apply", []byte(`{"tasks":[{"id":"T1","estimate_lines":50,"title":"feat: add Version constant","brief":"Add const Version = 1. No test needed for this one-line constant.",`+testScopeJSON+`,"outcomes":[{"text":"go vet passes","proved_by":"cmd: go vet ./..."}]}]}`)); err != nil {
 		t.Fatal(err)
 	}
 	eng.passProject(ctx, id, false) // N11
 	eng.passProject(ctx, id, false) // N23 worker
 	wPrompt := runs[1].Argv[len(runs[1].Argv)-1]
-	if !strings.Contains(wPrompt, `/tmp/sheepdog-bin factory report ready --reject "<why>"`) {
+	if !strings.Contains(wPrompt, `/tmp/ava-voice-bin factory report ready --reject "<why>"`) {
 		t.Fatalf("worker prompt missing --reject instruction:\n%s", wPrompt)
 	}
-	workerTok := runs[1].Env["SHEEPDOG_RUN_TOKEN"]
+	workerTok := runs[1].Env["AVA_VOICE_RUN_TOKEN"]
 	st, _ := LoadState(paths.State(id))
 	wt := st.Tasks[0].Attempts[0].Worktree
 	setIdle(t, srv, client, st.Tasks[0].Attempts[0].RunID, "idle")
@@ -1779,7 +1779,7 @@ func TestEngineRejectCarriesToNextReviewerAndMergesAfterTwoPasses(t *testing.T) 
 
 	st, _ = LoadState(paths.State(id))
 	rev1 := st.Tasks[0].Attempts[0].Review
-	rev1Tok := runs[len(runs)-1].Env["SHEEPDOG_RUN_TOKEN"]
+	rev1Tok := runs[len(runs)-1].Env["AVA_VOICE_RUN_TOKEN"]
 	if err := submitFakeReviewerVerdict(t, eng, srv, paths, id, "T1", rev1, rev1Tok, flow.VerdictChanges, 0, "major: missing unit test for Version\n"); err != nil {
 		t.Fatalf("round 1 changes verdict: %v", err)
 	}
@@ -1822,7 +1822,7 @@ func TestEngineRejectCarriesToNextReviewerAndMergesAfterTwoPasses(t *testing.T) 
 	}
 
 	// Round 2 passes -> L8 holds (no merge after 1 pass) -> starts round 3 at c1 -> round 3 passes -> N42 merges.
-	rev2Tok := runs[len(runs)-1].Env["SHEEPDOG_RUN_TOKEN"]
+	rev2Tok := runs[len(runs)-1].Env["AVA_VOICE_RUN_TOKEN"]
 	if err := submitFakeReviewerVerdict(t, eng, srv, paths, id, "T1", rev2, rev2Tok, flow.VerdictPass, 0, "Rejection verified against brief.\n"); err != nil {
 		t.Fatalf("round 2 pass verdict: %v", err)
 	}
@@ -1840,7 +1840,7 @@ func TestEngineRejectCarriesToNextReviewerAndMergesAfterTwoPasses(t *testing.T) 
 	if strings.Contains(p3, why) || strings.Contains(p3, "Rejected findings") {
 		t.Errorf("round 3 prompt after passing round 2 still carries round-1 reject:\n%s", p3)
 	}
-	rev3Tok := runs[len(runs)-1].Env["SHEEPDOG_RUN_TOKEN"]
+	rev3Tok := runs[len(runs)-1].Env["AVA_VOICE_RUN_TOKEN"]
 	if err := submitFakeReviewerVerdict(t, eng, srv, paths, id, "T1", rev3, rev3Tok, flow.VerdictPass, 0, "Confirmed.\n"); err != nil {
 		t.Fatalf("round 3 pass verdict: %v", err)
 	}
@@ -1896,10 +1896,10 @@ func TestRejectionPromptOnlyNewestRejectedRoundAtHead(t *testing.T) {
 // TestWorkerPromptAllReadyLinesUseProofForm checks item 2: every ready line in
 // the worker prompt (initial, after refusal, after review findings) uses {ready_cmd}.
 func TestWorkerPromptAllReadyLinesUseProofForm(t *testing.T) {
-	rc := readyCmd("sheepdog", []flow.Outcome{
+	rc := readyCmd("ava-voice", []flow.Outcome{
 		{Text: "tests pass", ProvedBy: "cmd: go test ./..."},
 	})
-	prompt := strings.NewReplacer("{ready_cmd}", rc, "{sheepdog}", "sheepdog").Replace(workerTemplate)
+	prompt := strings.NewReplacer("{ready_cmd}", rc, "{ava-voice}", "ava-voice").Replace(workerTemplate)
 	if n := strings.Count(prompt, rc); n != 3 {
 		t.Fatalf("worker prompt contains readyCmd %d time(s), want 3 (initial, retry, after review):\n%s", n, prompt)
 	}
@@ -1909,11 +1909,11 @@ func TestWorkerPromptAllReadyLinesUseProofForm(t *testing.T) {
 // and artifact arguments so shell metacharacters ($, backticks, single quotes)
 // are never expanded when copied into a shell.
 func TestReadyCmdShellSingleQuotes(t *testing.T) {
-	got := readyCmd("sheepdog", []flow.Outcome{
-		{Text: "`sheepdog status` shows $HOME and it's ok", ProvedBy: "cmd: echo $USER `id`"},
+	got := readyCmd("ava-voice", []flow.Outcome{
+		{Text: "`ava-voice status` shows $HOME and it's ok", ProvedBy: "cmd: echo $USER `id`"},
 		{Text: "it's $1 `art`", ProvedBy: "manual: screenshot"},
 	})
-	wantProof := `--proof '` + "`sheepdog status` shows $HOME and it'\\''s ok=echo $USER `id`" + `'`
+	wantProof := `--proof '` + "`ava-voice status` shows $HOME and it'\\''s ok=echo $USER `id`" + `'`
 	wantArt := `--artifact '` + "it'\\''s $1 `art`=<path>" + `'`
 	if !strings.Contains(got, wantProof) || !strings.Contains(got, wantArt) {
 		t.Fatalf("readyCmd =\n  %s\nwant both:\n  %s\n  %s", got, wantProof, wantArt)
@@ -1924,7 +1924,7 @@ func TestReadyCmdShellSingleQuotes(t *testing.T) {
 	if err != nil {
 		t.Fatalf("sh -c: %v: %s", err, out)
 	}
-	wantLit := "`sheepdog status` shows $HOME and it's ok=echo $USER `id`"
+	wantLit := "`ava-voice status` shows $HOME and it's ok=echo $USER `id`"
 	if string(out) != wantLit {
 		t.Fatalf("sh expanded argument to %q, want %q", string(out), wantLit)
 	}
@@ -1951,7 +1951,7 @@ func TestReviewerPromptIncludesProofsTouchedSkippedAndRule(t *testing.T) {
 	id := eng.projectDirs()[0].Name()
 	noPlanReview(t, paths, id)
 	eng.passProject(ctx, id, false) // coordinator
-	coordTok := runs[0].Env["SHEEPDOG_RUN_TOKEN"]
+	coordTok := runs[0].Env["AVA_VOICE_RUN_TOKEN"]
 	plan := `{"tasks":[{"id":"T1","estimate_lines":50,"title":"feat: proofs","brief":"Check proofs.",` + testScopeJSON + `,"outcomes":[` +
 		`{"text":"tests pass","proved_by":"cmd: go test ./..."},` +
 		`{"text":"looks right","proved_by":"manual: screenshot"}` +
@@ -1961,7 +1961,7 @@ func TestReviewerPromptIncludesProofsTouchedSkippedAndRule(t *testing.T) {
 	}
 	eng.passProject(ctx, id, false) // N11
 	eng.passProject(ctx, id, false) // N23 worker
-	workerTok := runs[1].Env["SHEEPDOG_RUN_TOKEN"]
+	workerTok := runs[1].Env["AVA_VOICE_RUN_TOKEN"]
 	st, _ := LoadState(paths.State(id))
 	wt := st.Tasks[0].Attempts[0].Worktree
 
@@ -1974,7 +1974,7 @@ func TestReviewerPromptIncludesProofsTouchedSkippedAndRule(t *testing.T) {
 	if !filepath.IsAbs(gitDir) {
 		gitDir = filepath.Join(wt, gitDir)
 	}
-	proofDir := filepath.Join(gitDir, "sheepdog-proofs")
+	proofDir := filepath.Join(gitDir, "ava-voice-proofs")
 	_ = os.MkdirAll(proofDir, 0o700)
 	logFile := filepath.Join(proofDir, "p1.log")
 	_ = os.WriteFile(logFile, []byte("ok  \x1b[32mpkg/demo\x1b[0m\nline2\nline3\nline4\nline5\nline6-cut\n"), 0o600)
@@ -2019,11 +2019,11 @@ func TestReviewerPromptIncludesProofsTouchedSkippedAndRule(t *testing.T) {
 // the full readyCmd with --proof/--touched/--skipped, never bare report ready.
 func TestWorkerMessagesShowProofForm(t *testing.T) {
 	l := newLanding(t).withTokens()
-	l.eng.Bin = "/tmp/sheepdog-bin"
+	l.eng.Bin = "/tmp/ava-voice-bin"
 	now := time.Now()
 	l.eng.Now = func() time.Time { return now }
 	outcomes := []flow.Outcome{{Text: "tests pass", ProvedBy: "cmd: go test ./..."}}
-	wantRC := readyCmd("/tmp/sheepdog-bin", outcomes)
+	wantRC := readyCmd("/tmp/ava-voice-bin", outcomes)
 	l.edit(func(s *flow.State) {
 		s.Tasks[0].Outcomes = outcomes
 	})
@@ -2101,7 +2101,7 @@ func TestProofPromptQuotesHostileCommandAndArtifact(t *testing.T) {
 // --skipped in its prompt, and a touched-only ready on such a task does not
 // render "(nothing skipped)" unless skipped was explicitly given.
 func TestProoflessTaskPromptAndTouchedOnlyReady(t *testing.T) {
-	rc := readyCmd("sheepdog", []flow.Outcome{{Text: "docs updated"}})
+	rc := readyCmd("ava-voice", []flow.Outcome{{Text: "docs updated"}})
 	if !strings.Contains(rc, "--touched") || !strings.Contains(rc, "--skipped") {
 		t.Fatalf("proof-less readyCmd = %q, want --touched and --skipped", rc)
 	}
@@ -2185,7 +2185,7 @@ func TestTellEndedWorkerLogsHeldAndDeliversToNextWorker(t *testing.T) {
 
 	var launched []hc.RunParams
 	l.srv.OnRun = func(_ hc.Terminal, p hc.RunParams) {
-		if p.Labels["sheepdog.role"] == flow.RoleWorker {
+		if p.Labels["ava-voice.role"] == flow.RoleWorker {
 			launched = append(launched, p)
 		}
 	}

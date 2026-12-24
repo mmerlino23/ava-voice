@@ -34,7 +34,7 @@ func TestParseVerdict(t *testing.T) {
 // second, separate call for its rationale; a final wait becomes a no.
 func TestLLMJudgeRationaleOnlyForNoOrUnsure(t *testing.T) {
 	ctx := context.Background()
-	in := JudgeInput{Criterion: "Did it answer?", Transcript: "CEO: why?\nSheepdog: The clamp test fails.", Final: true}
+	in := JudgeInput{Criterion: "Did it answer?", Transcript: "CEO: why?\nAva Voice: The clamp test fails.", Final: true}
 
 	m := braintest.NewModel(braintest.Step{Text: `{"verdict":"yes","confidence":0.95}`})
 	v, err := (&LLMJudge{Model: m, ModelID: "j"}).Judge(ctx, in)
@@ -181,9 +181,9 @@ func TestPatientRetriesTransient(t *testing.T) {
 
 // Every verdict carries the judge's quote as evidence.
 func TestLLMJudgeEvidence(t *testing.T) {
-	m := braintest.NewModel(braintest.Step{Text: `{"verdict":"yes","confidence":0.9,"evidence":"Sheepdog: The clamp test fails."}`})
+	m := braintest.NewModel(braintest.Step{Text: `{"verdict":"yes","confidence":0.9,"evidence":"Ava Voice: The clamp test fails."}`})
 	v, err := (&LLMJudge{Model: m, ModelID: "j"}).Judge(context.Background(), JudgeInput{Criterion: "c", Transcript: "t", Final: true})
-	if err != nil || v.Evidence != "Sheepdog: The clamp test fails." {
+	if err != nil || v.Evidence != "Ava Voice: The clamp test fails." {
 		t.Fatalf("verdict %+v err %v", v, err)
 	}
 	if !strings.Contains(m.Calls()[0].System(), "Evidence: quote") {

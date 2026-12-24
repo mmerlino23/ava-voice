@@ -357,7 +357,7 @@ func (e *Engine) observeDiskLocked(ctx context.Context, id string, s *flow.State
 	}
 	if e.git != nil && s.Project.Folder != "" {
 		gctx, cancel := context.WithTimeout(ctx, lockGitTimeout)
-		_, err := e.git.Run(gctx, s.Project.Folder, "config", "--local", "sheepdog.projectId", id)
+		_, err := e.git.Run(gctx, s.Project.Folder, "config", "--local", "ava-voice.projectId", id)
 		cancel()
 		if err != nil {
 			if e.git.TakeNoSpace(s.Project.Folder) {

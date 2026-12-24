@@ -72,22 +72,22 @@ func TestSweepFindersAndUnknown(t *testing.T) {
 	// Terminals in hctest: owned coordinator, owned worker, other project, ended-run stray, unowned stray.
 	srv := hctest.New(t)
 	client := hc.NewClient(srv.Path)
-	coord, err := client.Run(ctx, hc.RunParams{Name: "coord", Cwd: repo, Argv: []string{"true"}, Labels: map[string]string{"sheepdog.project": "proj-1", "sheepdog.role": "coordinator", "sheepdog.run": "run-coord"}})
+	coord, err := client.Run(ctx, hc.RunParams{Name: "coord", Cwd: repo, Argv: []string{"true"}, Labels: map[string]string{"ava-voice.project": "proj-1", "ava-voice.role": "coordinator", "ava-voice.run": "run-coord"}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	worker, err := client.Run(ctx, hc.RunParams{Name: "worker", Cwd: wt1.Path, Argv: []string{"true"}, Labels: map[string]string{"sheepdog.project": "proj-1", "sheepdog.role": "worker", "sheepdog.run": "run-w1"}})
+	worker, err := client.Run(ctx, hc.RunParams{Name: "worker", Cwd: wt1.Path, Argv: []string{"true"}, Labels: map[string]string{"ava-voice.project": "proj-1", "ava-voice.role": "worker", "ava-voice.run": "run-w1"}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := client.Run(ctx, hc.RunParams{Name: "other", Cwd: repo, Argv: []string{"true"}, Labels: map[string]string{"sheepdog.project": "proj-other", "sheepdog.role": "worker"}}); err != nil {
+	if _, err := client.Run(ctx, hc.RunParams{Name: "other", Cwd: repo, Argv: []string{"true"}, Labels: map[string]string{"ava-voice.project": "proj-other", "ava-voice.role": "worker"}}); err != nil {
 		t.Fatal(err)
 	}
-	stray, err := client.Run(ctx, hc.RunParams{Name: "stray", Cwd: repo, Argv: []string{"true"}, Labels: map[string]string{"sheepdog.project": "proj-1", "sheepdog.role": "worker"}})
+	stray, err := client.Run(ctx, hc.RunParams{Name: "stray", Cwd: repo, Argv: []string{"true"}, Labels: map[string]string{"ava-voice.project": "proj-1", "ava-voice.role": "worker"}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	endedStray, err := client.Run(ctx, hc.RunParams{Name: "ended-stray", Cwd: repo, Argv: []string{"true"}, Labels: map[string]string{"sheepdog.project": "proj-1", "sheepdog.role": "reviewer", "sheepdog.run": "run-ended"}})
+	endedStray, err := client.Run(ctx, hc.RunParams{Name: "ended-stray", Cwd: repo, Argv: []string{"true"}, Labels: map[string]string{"ava-voice.project": "proj-1", "ava-voice.role": "reviewer", "ava-voice.run": "run-ended"}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -175,7 +175,7 @@ func TestSweepLiveCoordinatorReportsNoStray(t *testing.T) {
 		Name:   "coord-proj-live",
 		Cwd:    t.TempDir(),
 		Argv:   []string{"true"},
-		Labels: map[string]string{"sheepdog.project": "proj-live", "sheepdog.role": "coordinator", "sheepdog.run": "run-coord-live"},
+		Labels: map[string]string{"ava-voice.project": "proj-live", "ava-voice.role": "coordinator", "ava-voice.run": "run-coord-live"},
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -362,7 +362,7 @@ func TestSweepWithoutStateReportsUnknownAndRunsLocalBase(t *testing.T) {
 
 	srv := hctest.New(t)
 	client := hc.NewClient(srv.Path)
-	if _, err := client.Run(ctx, hc.RunParams{Name: "worker", Cwd: repo, Argv: []string{"true"}, Labels: map[string]string{"sheepdog.project": "proj-x", "sheepdog.role": "worker"}}); err != nil {
+	if _, err := client.Run(ctx, hc.RunParams{Name: "worker", Cwd: repo, Argv: []string{"true"}, Labels: map[string]string{"ava-voice.project": "proj-x", "ava-voice.role": "worker"}}); err != nil {
 		t.Fatal(err)
 	}
 
@@ -412,7 +412,7 @@ func TestSweepTerminalsIdentityAndReusedAddress(t *testing.T) {
 	t.Run("exact run label and creation time is owned", func(t *testing.T) {
 		srv.Add(hc.Terminal{
 			Address: "t1", Name: "worker-1", State: "live", Cwd: cwd, CreatedMS: 1000,
-			Labels: map[string]string{"sheepdog.project": "proj-id", "sheepdog.role": flow.RoleWorker, "sheepdog.run": "run-w1"},
+			Labels: map[string]string{"ava-voice.project": "proj-id", "ava-voice.role": flow.RoleWorker, "ava-voice.run": "run-w1"},
 		})
 		defer srv.Remove("t1")
 		p := SweepTerminals(ctx, client, stModern)
@@ -424,7 +424,7 @@ func TestSweepTerminalsIdentityAndReusedAddress(t *testing.T) {
 	t.Run("reused address with different creation time and label is stray", func(t *testing.T) {
 		srv.Add(hc.Terminal{
 			Address: "t1", Name: "worker-reused", State: "live", Cwd: cwd, CreatedMS: 2000,
-			Labels: map[string]string{"sheepdog.project": "proj-id", "sheepdog.role": flow.RoleWorker, "sheepdog.run": "run-other"},
+			Labels: map[string]string{"ava-voice.project": "proj-id", "ava-voice.role": flow.RoleWorker, "ava-voice.run": "run-other"},
 		})
 		defer srv.Remove("t1")
 		p := SweepTerminals(ctx, client, stModern)
@@ -436,7 +436,7 @@ func TestSweepTerminalsIdentityAndReusedAddress(t *testing.T) {
 	t.Run("same run label with different creation time is stray", func(t *testing.T) {
 		srv.Add(hc.Terminal{
 			Address: "t2", Name: "worker-recycled", State: "live", Cwd: cwd, CreatedMS: 2000,
-			Labels: map[string]string{"sheepdog.project": "proj-id", "sheepdog.role": flow.RoleWorker, "sheepdog.run": "run-w1"},
+			Labels: map[string]string{"ava-voice.project": "proj-id", "ava-voice.role": flow.RoleWorker, "ava-voice.run": "run-w1"},
 		})
 		defer srv.Remove("t2")
 		p := SweepTerminals(ctx, client, stModern)
@@ -448,7 +448,7 @@ func TestSweepTerminalsIdentityAndReusedAddress(t *testing.T) {
 	t.Run("matching run label and creation time at moved address is owned", func(t *testing.T) {
 		srv.Add(hc.Terminal{
 			Address: "t3", Name: "worker-1", State: "live", Cwd: cwd, CreatedMS: 1000,
-			Labels: map[string]string{"sheepdog.project": "proj-id", "sheepdog.role": flow.RoleWorker, "sheepdog.run": "run-w1"},
+			Labels: map[string]string{"ava-voice.project": "proj-id", "ava-voice.role": flow.RoleWorker, "ava-voice.run": "run-w1"},
 		})
 		defer srv.Remove("t3")
 		p := SweepTerminals(ctx, client, stModern)
@@ -460,15 +460,15 @@ func TestSweepTerminalsIdentityAndReusedAddress(t *testing.T) {
 	t.Run("legacy fallback without RunRecord or CreatedMS", func(t *testing.T) {
 		srv.Add(hc.Terminal{
 			Address: "t-leg1", Name: "coord-leg", State: "live", Cwd: cwd, CreatedMS: 5000,
-			Labels: map[string]string{"sheepdog.project": "proj-leg", "sheepdog.role": flow.RoleCoordinator},
+			Labels: map[string]string{"ava-voice.project": "proj-leg", "ava-voice.role": flow.RoleCoordinator},
 		})
 		srv.Add(hc.Terminal{
 			Address: "t-leg2", Name: "worker-leg", State: "live", Cwd: cwd, CreatedMS: 6000,
-			Labels: map[string]string{"sheepdog.project": "proj-leg", "sheepdog.role": flow.RoleWorker, "sheepdog.run": "run-leg"},
+			Labels: map[string]string{"ava-voice.project": "proj-leg", "ava-voice.role": flow.RoleWorker, "ava-voice.run": "run-leg"},
 		})
 		srv.Add(hc.Terminal{
 			Address: "t-leg3", Name: "rev-leg", State: "live", Cwd: cwd, CreatedMS: 7000,
-			Labels: map[string]string{"sheepdog.project": "proj-leg", "sheepdog.role": flow.RoleReviewer},
+			Labels: map[string]string{"ava-voice.project": "proj-leg", "ava-voice.role": flow.RoleReviewer},
 		})
 		defer func() {
 			srv.Remove("t-leg1")
@@ -499,7 +499,7 @@ func TestSweepTerminalsIdentityAndReusedAddress(t *testing.T) {
 		stEmpty := flow.State{Project: flow.Project{ID: "proj-stray", Folder: cwd}}
 		srv.Add(hc.Terminal{
 			Address: "t9", Name: "stray-1", State: "live", Cwd: cwd, CreatedMS: 1000,
-			Labels: map[string]string{"sheepdog.project": "proj-stray", "sheepdog.role": flow.RoleWorker, "sheepdog.run": "run-s1"},
+			Labels: map[string]string{"ava-voice.project": "proj-stray", "ava-voice.role": flow.RoleWorker, "ava-voice.run": "run-s1"},
 		})
 		p1 := SweepTerminals(ctx, client, stEmpty)
 		if p1.Unknown != "" || len(p1.Items) != 1 {
@@ -507,7 +507,7 @@ func TestSweepTerminalsIdentityAndReusedAddress(t *testing.T) {
 		}
 		srv.Add(hc.Terminal{
 			Address: "t9", Name: "stray-2", State: "live", Cwd: cwd, CreatedMS: 2000,
-			Labels: map[string]string{"sheepdog.project": "proj-stray", "sheepdog.role": flow.RoleWorker, "sheepdog.run": "run-s2"},
+			Labels: map[string]string{"ava-voice.project": "proj-stray", "ava-voice.role": flow.RoleWorker, "ava-voice.run": "run-s2"},
 		})
 		defer srv.Remove("t9")
 		p2 := SweepTerminals(ctx, client, stEmpty)

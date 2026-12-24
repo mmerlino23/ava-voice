@@ -38,7 +38,7 @@ func TestFactoryQuietSupervisor(t *testing.T) {
 			fn := &fakeNotifier{}
 			h := newHarness(t, withNotifier(fn), func(c *Config) { c.Chattiness = string(Chatty) })
 			pane := "w5:p1"
-			labels := map[string]string{"sheepdog.project": "demo", "sheepdog.role": role}
+			labels := map[string]string{"ava-voice.project": "demo", "ava-voice.role": role}
 
 			h.srv.SetWorkspace(herdr.WorkspaceInfo{WorkspaceID: "demo", Label: "demo"})
 			h.srv.SetAgent(herdr.AgentInfo{
@@ -76,7 +76,7 @@ func TestFactoryQuietSupervisor(t *testing.T) {
 		fn := &fakeNotifier{}
 		h := newHarness(t, withNotifier(fn), func(c *Config) { c.Chattiness = string(Chatty) })
 		pane := "w5:p1"
-		labels := map[string]string{"sheepdog.project": "demo", "sheepdog.role": "coordinator"}
+		labels := map[string]string{"ava-voice.project": "demo", "ava-voice.role": "coordinator"}
 
 		h.srv.SetWorkspace(herdr.WorkspaceInfo{WorkspaceID: "demo", Label: "demo"})
 		h.srv.SetAgent(herdr.AgentInfo{
@@ -168,7 +168,7 @@ func TestFactoryQuietBlockedDecisionsAndBriefing(t *testing.T) {
 
 			pane := "f:" + role
 			ws := "f" + role
-			labels := map[string]string{"sheepdog.project": "demo", "sheepdog.role": role}
+			labels := map[string]string{"ava-voice.project": "demo", "ava-voice.role": role}
 			h.srv.SetWorkspace(herdr.WorkspaceInfo{WorkspaceID: ws, Label: ws})
 			h.srv.SetAgent(herdr.AgentInfo{
 				PaneID: pane, WorkspaceID: ws, TabID: ws + ":t1",
@@ -207,7 +207,7 @@ func TestFactoryQuietBlockedDecisionsAndBriefing(t *testing.T) {
 
 		pane := "f:coord"
 		ws := "fcoord"
-		labels := map[string]string{"sheepdog.project": "demo", "sheepdog.role": "coordinator"}
+		labels := map[string]string{"ava-voice.project": "demo", "ava-voice.role": "coordinator"}
 		h.srv.SetWorkspace(herdr.WorkspaceInfo{WorkspaceID: ws, Label: ws})
 		h.srv.SetAgent(herdr.AgentInfo{
 			PaneID: pane, WorkspaceID: ws, TabID: ws + ":t1",
@@ -238,7 +238,7 @@ func TestFactoryQuietSurvivesRepromptAndRestart(t *testing.T) {
 
 			pane := "f:" + role
 			ws := "f" + role
-			labels := map[string]string{"sheepdog.project": "demo", "sheepdog.role": role}
+			labels := map[string]string{"ava-voice.project": "demo", "ava-voice.role": role}
 			h.srv.SetWorkspace(herdr.WorkspaceInfo{WorkspaceID: ws, Label: ws})
 			h.srv.SetAgent(herdr.AgentInfo{
 				PaneID: pane, WorkspaceID: ws, TabID: ws + ":t1",

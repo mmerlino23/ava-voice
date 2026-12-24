@@ -106,7 +106,7 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		if devCommands[args[0]] != nil {
 			return runDev(ctx, args, stdout, stderr)
 		}
-		fprintf(stderr, "sheepdog: unknown command %q\n\n", args[0])
+		fprintf(stderr, "ava-voice: unknown command %q\n\n", args[0])
 		printUsage(stderr)
 		return 2
 	}
@@ -149,7 +149,7 @@ func runDev(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	}
 	c := devCommands[args[0]]
 	if c == nil {
-		fprintf(stderr, "sheepdog dev: unknown command %q\n\n", args[0])
+		fprintf(stderr, "ava-voice dev: unknown command %q\n\n", args[0])
 		printDevUsage(stderr)
 		return 2
 	}
@@ -157,10 +157,10 @@ func runDev(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 }
 
 func printDevUsage(w io.Writer) {
-	fprintln(w, "usage: sheepdog dev <command> [flags]")
+	fprintln(w, "usage: ava-voice dev <command> [flags]")
 	fprintln(w, "")
-	fprintln(w, "Developer commands, for working on sheepdog itself. Each also runs as")
-	fprintln(w, "`sheepdog <command>` (the older spelling).")
+	fprintln(w, "Developer commands, for working on ava-voice itself. Each also runs as")
+	fprintln(w, "`ava-voice <command>` (the older spelling).")
 	fprintln(w, "")
 	for _, name := range devOrder {
 		fprintf(w, "  %-12s %s\n", name, devCommands[name].help)
@@ -170,21 +170,21 @@ func printDevUsage(w io.Writer) {
 // versionString formats the version, commit, and build date for the
 // "version" subcommand.
 func versionString(version, commit, date string) string {
-	return fmt.Sprintf("sheepdog %s (commit %s, built %s)", version, commit, date)
+	return fmt.Sprintf("ava-voice %s (commit %s, built %s)", version, commit, date)
 }
 
 func printUsage(w io.Writer) {
-	fprintln(w, "sheepdog: Manage your Herdr agent swarm by voice.")
+	fprintln(w, "ava-voice: Manage your Herdr agent swarm by voice.")
 	fprintln(w, "")
-	fprintln(w, "usage: sheepdog <command> [flags]      (sheepdog <command> --help for its flags)")
+	fprintln(w, "usage: ava-voice <command> [flags]      (ava-voice <command> --help for its flags)")
 	fprintln(w, "")
 	fprintln(w, "Set up:")
 	fprintln(w, "  setup       set up in your browser: key, checks, start at login, phone, talk (start here)")
-	fprintln(w, "  init        the same setup as terminal questions (also: sheepdog setup --terminal)")
+	fprintln(w, "  init        the same setup as terminal questions (also: ava-voice setup --terminal)")
 	fprintln(w, "  doctor      check the setup, with fixes; --report: a redacted bundle for a bug report")
 	fprintln(w, "  pair        show the QR code the iOS app scans")
 	fprintln(w, "  keys        set <provider>: type an API key in this terminal, checked and saved (no echo)")
-	fprintln(w, "  agent-guide  the guide an AI agent follows to set sheepdog up for you")
+	fprintln(w, "  agent-guide  the guide an AI agent follows to set ava-voice up for you")
 	fprintln(w, "  demo        try it without herdr-tui or herdr-core: scripted workers (no key needed)")
 	fprintln(w, "  factory     unattended plan, build, review and merge on a repo (factory doctor checks it)")
 	fprintln(w, "")
@@ -198,7 +198,7 @@ func printUsage(w io.Writer) {
 	fprintln(w, "  serve       run the daemon in this terminal (Ctrl-C stops it)")
 	fprintln(w, "")
 	fprintln(w, "Manage:")
-	fprintln(w, "  update        install the latest release the way this sheepdog was installed")
+	fprintln(w, "  update        install the latest release the way this ava-voice was installed")
 	fprintln(w, "  uninstall     stop, remove the login service, ask before deleting config and data")
 	fprintln(w, "  service       install|uninstall|start|status|logs: run at login (launchd / systemd)")
 	fprintln(w, "  data          clear [--events|--all]: delete the event log (your transcripts) or all data")
@@ -208,7 +208,7 @@ func printUsage(w io.Writer) {
 	fprintln(w, "  help          show this help")
 	fprintln(w, "")
 	fprintln(w, "Developer commands (voice-test, brain-test, eval, scorecard, audio-e2e, bench,")
-	fprintln(w, "herdr watch (herdr-tui), prompts, feedback): sheepdog dev --help")
+	fprintln(w, "herdr watch (herdr-tui), prompts, feedback): ava-voice dev --help")
 }
 
 // fprintln and fprintf write to w and intentionally discard the error:

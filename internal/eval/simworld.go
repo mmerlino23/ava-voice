@@ -130,7 +130,7 @@ type SimLogEvent struct {
 }
 
 func newSimWorld(ctx context.Context, sc SimScenario, o simWorldOptions) (*simWorld, error) {
-	dir, err := os.MkdirTemp("", "sheepdog-sim-")
+	dir, err := os.MkdirTemp("", "ava-voice-sim-")
 	if err != nil {
 		return nil, err
 	}
@@ -259,7 +259,7 @@ func (w *simWorld) setWorker(ctx context.Context, alias, screen string, st herdr
 		t := herdr.Transition{PaneID: pane, From: from, To: st, At: time.Now(), Agent: kind, WorkspaceID: "ws-" + alias, WorkspaceLabel: alias, Source: state.SourceInject}
 		if i := slices.IndexFunc(w.sc.Factory, func(p SimProject) bool { return p.CoordinatorPane == pane && p.State == "running" }); i >= 0 {
 			t.WorkspaceID, t.WorkspaceLabel = "", ""
-			t.Labels = map[string]string{"sheepdog.project": w.sc.Factory[i].ID, "sheepdog.role": flow.RoleCoordinator}
+			t.Labels = map[string]string{"ava-voice.project": w.sc.Factory[i].ID, "ava-voice.role": flow.RoleCoordinator}
 		}
 		w.sup.HandleTransition(ctx, t)
 	}
@@ -536,11 +536,11 @@ func WorldFacts(ws WorldState) string {
 			}
 		}
 	}
-	b.WriteString("Notes: a worker screen shows the worker's own history, including what it was asked before this call; only the actions listed below were sent by sheepdog during the call. Every prompt sheepdog sends ends with a standard sign-off request the daemon appends, except a one-line slash command such as /compact, which goes bare (\"When you finish, end with three short lines for someone who cannot see the screen…\"); that is not part of what sheepdog decided.\n")
+	b.WriteString("Notes: a worker screen shows the worker's own history, including what it was asked before this call; only the actions listed below were sent by ava-voice during the call. Every prompt ava-voice sends ends with a standard sign-off request the daemon appends, except a one-line slash command such as /compact, which goes bare (\"When you finish, end with three short lines for someone who cannot see the screen…\"); that is not part of what ava-voice decided.\n")
 	lines := append(append([]SimLine(nil), ws.Timeline...), ws.Actions...)
 	sortLines(lines)
 	if len(lines) == 0 {
-		b.WriteString("No scripted change happened to any worker during the call (each kept doing what its screen shows), and sheepdog sent nothing to any worker.\n")
+		b.WriteString("No scripted change happened to any worker during the call (each kept doing what its screen shows), and ava-voice sent nothing to any worker.\n")
 	}
 	for _, l := range lines {
 		fmt.Fprintf(&b, "[t+%ds] %s\n", l.AtMS/1000, l.Text)
@@ -813,19 +813,19 @@ func (r *simRecorder) Log(source, typ, pane string, payload any) {
 		switch m["kind"] {
 		case "prompt":
 			text := fmt.Sprint(m["text"])
-			r.acts = append(r.acts, SimLine{AtMS: at, Who: "action", Agent: alias, Kind: ActionPrompt, Detail: text, Text: fmt.Sprintf("sheepdog sent %s the prompt %q", alias, text)})
+			r.acts = append(r.acts, SimLine{AtMS: at, Who: "action", Agent: alias, Kind: ActionPrompt, Detail: text, Text: fmt.Sprintf("ava-voice sent %s the prompt %q", alias, text)})
 		case "keys":
 			keys := keysOf(m["keys"])
 			kind, verb := ActionKeys, "answered %s's prompt with keys %s"
 			if keys == "ctrl+c" {
 				kind, verb = ActionInterrupt, "interrupted %s (%s)"
 			}
-			r.acts = append(r.acts, SimLine{AtMS: at, Who: "action", Agent: alias, Kind: kind, Detail: keys, Text: "sheepdog " + fmt.Sprintf(verb, alias, keys)})
+			r.acts = append(r.acts, SimLine{AtMS: at, Who: "action", Agent: alias, Kind: kind, Detail: keys, Text: "ava-voice " + fmt.Sprintf(verb, alias, keys)})
 		}
 	case "factory.say":
 		msg := payload.(factory.Change)
 		name, text := r.w.factory.ProjectName(msg.Project), msg.Text
-		r.acts = append(r.acts, SimLine{AtMS: at, Who: "action", Agent: name, Kind: ActionPrompt, Detail: text, Text: fmt.Sprintf("sheepdog told factory %s %q", name, text)})
+		r.acts = append(r.acts, SimLine{AtMS: at, Who: "action", Agent: name, Kind: ActionPrompt, Detail: text, Text: fmt.Sprintf("ava-voice told factory %s %q", name, text)})
 	case "brain.tool_call":
 		if name, _ := m["name"].(string); name != "" {
 			r.toolCalls = append(r.toolCalls, name)

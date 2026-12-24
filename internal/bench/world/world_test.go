@@ -136,7 +136,7 @@ func TestWorldDrivesTheDaemon(t *testing.T) {
 	waitFor(t, "the cue", func() bool { return len(fired) == 1 })
 	waitFor(t, "bench-codex done", func() bool { return agents(t, base)["bench-codex"].State == "done" })
 	facts := w.Facts()
-	for _, want := range []string{"Worker bench-codex (codex), now done.", "All 12 tests pass.", `sheepdog sent bench-codex the prompt "run the tests"`, "answered bench-claude's prompt with keys"} {
+	for _, want := range []string{"Worker bench-codex (codex), now done.", "All 12 tests pass.", `ava-voice sent bench-codex the prompt "run the tests"`, "answered bench-claude's prompt with keys"} {
 		if !strings.Contains(facts, want) {
 			t.Errorf("facts lack %q:\n%s", want, facts)
 		}

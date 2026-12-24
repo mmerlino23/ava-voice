@@ -15,7 +15,7 @@ func TestAgentGuide(t *testing.T) {
 	if code := runAgentGuide(nil, &out, &errb); code != 0 {
 		t.Fatalf("exit %d: %s", code, errb.String())
 	}
-	for _, want := range []string{"sheepdog keys set", "--stdin", "sheepdog setup --non-interactive", "sheepdog doctor --json", "caused_by", "sheepdog factory doctor --json"} {
+	for _, want := range []string{"ava-voice keys set", "--stdin", "ava-voice setup --non-interactive", "ava-voice doctor --json", "caused_by", "ava-voice factory doctor --json"} {
 		if !strings.Contains(out.String(), want) {
 			t.Errorf("the guide lacks %q", want)
 		}

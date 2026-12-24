@@ -79,7 +79,7 @@ func TestProtocolGoldens(t *testing.T) {
 	}))
 
 	// /ws, app to daemon: what the app sends.
-	put("ws/client/client-ready.json", wsproto.ClientReady(wsproto.ProtocolVersion, wsproto.ClientInfo{Name: "sheepdog-ios", Version: "0.2.0 (12)", Platform: "ios"}))
+	put("ws/client/client-ready.json", wsproto.ClientReady(wsproto.ProtocolVersion, wsproto.ClientInfo{Name: "ava-voice-ios", Version: "0.2.0 (12)", Platform: "ios"}))
 	put("ws/client/mute.json", wsproto.Mute(true))
 	put("ws/client/silence.json", wsproto.Silence(false))
 	put("ws/client/speaking.json", wsproto.Speaking(true))
@@ -98,7 +98,7 @@ func TestProtocolGoldens(t *testing.T) {
 
 	// /term control messages.
 	one, col, row := 1, 12, 5
-	put("term/client/term-hello.json", termproto.Message{Type: termproto.TypeHello, Protocol: &one, Client: &termproto.ClientInfo{Name: "Sheepdog", Version: "0.2.0", Platform: "iOS 26.1"}})
+	put("term/client/term-hello.json", termproto.Message{Type: termproto.TypeHello, Protocol: &one, Client: &termproto.ClientInfo{Name: "Ava Voice", Version: "0.2.0", Platform: "iOS 26.1"}})
 	put("term/client/term-open.json", termproto.Message{Type: termproto.TypeOpen, Ch: 1, Target: &termproto.Target{PaneID: "w1:p2"}, Mode: termproto.ModeControl, Cols: 58, Rows: 30})
 	put("term/client/term-open-shell.json", termproto.Message{Type: termproto.TypeOpen, Ch: 3, Target: &termproto.Target{Shell: &termproto.Shell{Cwd: "/Users/me/app"}}, Mode: termproto.ModeControl, Cols: 58, Rows: 30})
 	put("term/client/term-resize.json", termproto.Message{Type: termproto.TypeResize, Ch: 1, Cols: 44, Rows: 28})

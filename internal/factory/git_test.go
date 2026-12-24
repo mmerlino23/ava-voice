@@ -55,7 +55,7 @@ func TestDaemonProjectPathsUseMachineExec(t *testing.T) {
 	// The login-session runner can resolve the alias and read the proof.
 	root := filepath.Join(parent, "login-session-only")
 	alias := filepath.Join(parent, "alias")
-	proof := filepath.Join(root, ".git", "sheepdog-proofs", "p.log")
+	proof := filepath.Join(root, ".git", "ava-voice-proofs", "p.log")
 	if err := os.MkdirAll(filepath.Dir(proof), 0o700); err != nil {
 		t.Fatal(err)
 	}
@@ -77,7 +77,7 @@ func TestDaemonProjectPathsUseMachineExec(t *testing.T) {
 		switch {
 		case p.Cwd == alias && slices.Contains(p.Argv, "--show-toplevel"):
 			return hc.ExecResult{Code: &zero, Stdout: []byte(root + "\n")}, nil
-		case slices.Contains(p.Argv, "sheepdog.projectId"):
+		case slices.Contains(p.Argv, "ava-voice.projectId"):
 			return hc.ExecResult{Code: &one}, nil
 		case p.Cwd == root && slices.Contains(p.Argv, proof):
 			return hc.ExecResult{Code: &zero, Stdout: []byte("login-session proof\n")}, nil
@@ -97,7 +97,7 @@ func TestDaemonProjectPathsUseMachineExec(t *testing.T) {
 	}
 	done := make(chan result, 1)
 	go func() {
-		prompt, err := eng.reviewerPromptWith(ctx, "{proofs}", flow.Task{}, a, "c1", "", "", "", 1, "sheepdog", "")
+		prompt, err := eng.reviewerPromptWith(ctx, "{proofs}", flow.Task{}, a, "c1", "", "", "", 1, "ava-voice", "")
 		done <- result{prompt, err}
 	}()
 	select {

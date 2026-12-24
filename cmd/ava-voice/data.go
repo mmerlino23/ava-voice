@@ -44,7 +44,7 @@ func confirm(in io.Reader, out io.Writer, question string) bool {
 }
 
 func printDataUsage(w io.Writer) {
-	fprintln(w, "usage: sheepdog data clear [--events | --all] [--yes] [--config PATH]")
+	fprintln(w, "usage: ava-voice data clear [--events | --all] [--yes] [--config PATH]")
 	fprintln(w, "")
 	fprintln(w, "Deletes what sheepdog stored (https://github.com/kccarlos/herdr-sheepdog/blob/main/docs/data.md), after asking:")
 	fprintln(w, "  --events   the event log and the orchestrator's transcripts, which hold what")
@@ -52,7 +52,7 @@ func printDataUsage(w io.Writer) {
 	fprintln(w, "  --all      everything under data_dir: also the agent table, notes, the")
 	fprintln(w, "             registered phones and the logs. Your config and keys stay.")
 	fprintln(w, "  --yes      do not ask")
-	fprintln(w, "The daemon must be stopped first (sheepdog stop).")
+	fprintln(w, "The daemon must be stopped first (ava-voice stop).")
 }
 
 // runData implements `sheepdog data clear`.
@@ -75,7 +75,7 @@ func runData(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		return flagExit(err)
 	}
 	if *events && *all {
-		fprintln(stderr, "sheepdog data clear: --events or --all, not both")
+		fprintln(stderr, "ava-voice data clear: --events or --all, not both")
 		return 2
 	}
 	l, code, ok := loadLifecycle(ctx, "data", *configPath, *envFile, stdout, stderr)
@@ -85,12 +85,12 @@ func runData(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	data := l.cfg.DataDir
 	if *all && fileExists(data) {
 		if err := checkDataDir(data); err != nil {
-			fprintf(stderr, "sheepdog data clear: %v\n", err)
+			fprintf(stderr, "ava-voice data clear: %v\n", err)
 			return 1
 		}
 	}
 	if _, _, running := l.running(ctx); running {
-		fprintln(stderr, "sheepdog is running; stop it first (sheepdog stop), then run this again.")
+		fprintln(stderr, "ava-voice is running; stop it first (ava-voice stop), then run this again.")
 		return 1
 	}
 	if *all {
@@ -103,7 +103,7 @@ func runData(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 			return 1
 		}
 		if err := os.RemoveAll(data); err != nil {
-			fprintf(stderr, "sheepdog data clear: %v\n", err)
+			fprintf(stderr, "ava-voice data clear: %v\n", err)
 			return 1
 		}
 		fprintf(stdout, "deleted %s\n", data)
@@ -122,7 +122,7 @@ func runData(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	}
 	removed, err := eventlog.Clear(data)
 	if err != nil {
-		fprintf(stderr, "sheepdog data clear: %v\n", err)
+		fprintf(stderr, "ava-voice data clear: %v\n", err)
 		return 1
 	}
 	fprintf(stdout, "deleted %s\n", plural(len(removed), "file"))
@@ -147,12 +147,12 @@ func checkDataDir(dir string) error {
 			return errors.New("refusing to delete " + abs + ": it holds your home directory")
 		}
 	}
-	for _, mark := range []string{"events", "logs", "brain", "state.json", "sheepdog.pid", "notes.jsonl", "push_devices.json", "cards.jsonl", "wrapups.json"} {
+	for _, mark := range []string{"events", "logs", "brain", "state.json", "ava-voice.pid", "notes.jsonl", "push_devices.json", "cards.jsonl", "wrapups.json"} {
 		if fileExists(filepath.Join(abs, mark)) {
 			return nil
 		}
 	}
-	return errors.New("refusing to delete " + abs + ": it does not look like a sheepdog data directory (no events/, logs/ or state.json)")
+	return errors.New("refusing to delete " + abs + ": it does not look like a ava-voice data directory (no events/, logs/ or state.json)")
 }
 
 func plural(n int, what string) string {

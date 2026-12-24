@@ -136,7 +136,7 @@ func TestSetupModeWithoutAKey(t *testing.T) {
 		time.Sleep(20 * time.Millisecond) // sleep-ok: poll interval; the loop ends on the state or the deadline
 		v = stateVoice(t, a.URL())
 	}
-	if !v.SetupNeeded || v.Problem != "Setup needed: no Gemini API key yet. Run `sheepdog setup`." {
+	if !v.SetupNeeded || v.Problem != "Setup needed: no Gemini API key yet. Run `ava-voice setup`." {
 		t.Fatalf("voice = %+v", v)
 	}
 	if err := stop(); err != nil {

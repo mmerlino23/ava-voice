@@ -27,38 +27,38 @@ import (
 )
 
 func printSetupUsage(w io.Writer) {
-	fprintln(w, "usage: sheepdog setup [--terminal] [--no-open] [--layout] [--config PATH] [--env-file PATH]")
-	fprintln(w, "       sheepdog setup --non-interactive [--herdr auto|herdr|hc] [--phone-access on|off]")
+	fprintln(w, "usage: ava-voice setup [--terminal] [--no-open] [--layout] [--config PATH] [--env-file PATH]")
+	fprintln(w, "       ava-voice setup --non-interactive [--herdr auto|herdr|hc] [--phone-access on|off]")
 	fprintln(w, "                      [--service on|off] [--start=false] [init's model flags: --card …]")
 	fprintln(w, "")
-	fprintln(w, "Sets sheepdog up in your browser: starts the daemon if it is not running (it")
+	fprintln(w, "Sets ava-voice up in your browser: starts the daemon if it is not running (it")
 	fprintln(w, "comes up without keys) and opens its setup page, http://127.0.0.1:<port>/setup:")
 	fprintln(w, "a voice and its key (checked live) or no voice for now, the checks, start at")
 	fprintln(w, "login, pairing your phone, and a button to open it. Run it again any time to add")
 	fprintln(w, "a voice, change keys or re-pair.")
 	fprintln(w, "")
 	fprintln(w, "Without a display (over SSH) or with --terminal it asks the same questions in")
-	fprintln(w, "the terminal instead (sheepdog init), then starts the daemon, or restarts a")
+	fprintln(w, "the terminal instead (ava-voice init), then starts the daemon, or restarts a")
 	fprintln(w, "running one, and says whether it comes back after the computer restarts.")
 	fprintln(w, "")
-	fprintln(w, "With herdr-app it installs the Sheepdog panel first; once the panel shows, setup")
+	fprintln(w, "With herdr-app it installs the Ava Voice panel first; once the panel shows, setup")
 	fprintln(w, "ends there and opens no browser: the rest is in the panel.")
 	fprintln(w, "")
-	fprintln(w, "With --non-interactive it asks nothing (for an agent: sheepdog agent-guide): the")
-	fprintln(w, "models as sheepdog init --non-interactive writes them, keys only from the env, the")
+	fprintln(w, "With --non-interactive it asks nothing (for an agent: ava-voice agent-guide): the")
+	fprintln(w, "models as ava-voice init --non-interactive writes them, keys only from the env, the")
 	fprintln(w, "panel and the choices below, then it starts the daemon. A missing key stops it.")
 	fprintln(w, "")
 	fprintln(w, "flags:")
 	fprintln(w, "  --terminal        ask in the terminal, no browser")
 	fprintln(w, "  --no-open         print the page's URL without opening a browser")
-	fprintln(w, "  --layout          only build the Sheepdog layout again from herdr-app's window;")
-	fprintln(w, "                    a layout you changed is kept as layouts/sheepdog.json.old-<time>")
-	fprintln(w, "  --config PATH     config file (default ~/.config/sheepdog/config.toml)")
-	fprintln(w, "  --env-file PATH   secret file (default ~/.config/sheepdog/.env)")
+	fprintln(w, "  --layout          only build the Ava Voice layout again from herdr-app's window;")
+	fprintln(w, "                    a layout you changed is kept as layouts/ava-voice.json.old-<time>")
+	fprintln(w, "  --config PATH     config file (default ~/.config/ava-voice/config.toml)")
+	fprintln(w, "  --env-file PATH   secret file (default ~/.config/ava-voice/.env)")
 	fprintln(w, "  --non-interactive ask nothing (see above); with it only:")
 	fprintln(w, "  --herdr KIND      the herdr to watch: auto, herdr (herdr-tui) or hc (herdr-core)")
 	fprintln(w, "  --phone-access on|off  let paired phones reach it over the network, or this machine only")
-	fprintln(w, "  --service on|off  start sheepdog at login, or not")
+	fprintln(w, "  --service on|off  start ava-voice at login, or not")
 	fprintln(w, "  --start=false     do not start the daemon (not with --service on, which starts it)")
 }
 
@@ -83,7 +83,7 @@ func runSetup(ctx context.Context, args []string, stdin io.Reader, stdout, stder
 	configPath, envFile := lifecycleFlags(fs)
 	terminal := fs.Bool("terminal", false, "terminal prompts")
 	noOpen := fs.Bool("no-open", false, "do not open a browser")
-	layoutOnly := fs.Bool("layout", false, "only build the Sheepdog layout again")
+	layoutOnly := fs.Bool("layout", false, "only build the Ava Voice layout again")
 	var ni setupNonInteractiveOptions
 	fs.BoolVar(&ni.on, "non-interactive", false, "ask nothing")
 	fs.StringVar(&ni.herdr, "herdr", "", "auto | herdr | hc")
@@ -111,13 +111,13 @@ func runSetup(ctx context.Context, args []string, stdin io.Reader, stdout, stder
 	})
 	switch {
 	case fs.NArg() > 0:
-		fprintf(stderr, "sheepdog setup: unexpected %q\n", fs.Arg(0))
+		fprintf(stderr, "ava-voice setup: unexpected %q\n", fs.Arg(0))
 		return 2
 	case ni.on:
 		ni.configPath, ni.envFile = *configPath, *envFile
 		return setupNonInteractive(ctx, ni, stdout, stderr)
 	case len(onlyNI) > 0:
-		fprintf(stderr, "sheepdog setup: %s: only with --non-interactive\n", strings.Join(onlyNI, ", "))
+		fprintf(stderr, "ava-voice setup: %s: only with --non-interactive\n", strings.Join(onlyNI, ", "))
 		return 2
 	}
 	if *layoutOnly {
@@ -155,7 +155,7 @@ func runSetup(ctx context.Context, args []string, stdin io.Reader, stdout, stder
 		Shown:         &shown,
 	})
 	if err != nil {
-		fprintf(stderr, "sheepdog setup: %v\n", err)
+		fprintf(stderr, "ava-voice setup: %v\n", err)
 		return 1
 	} else if wrote {
 		if _, pidKnown, running := l.running(ctx); running && (pidKnown || l.serviceInstalled()) {
@@ -168,13 +168,13 @@ func runSetup(ctx context.Context, args []string, stdin io.Reader, stdout, stder
 	}
 	info, _, running := l.running(ctx)
 	if !running {
-		fprintln(stdout, "Starting sheepdog…")
+		fprintln(stdout, "Starting ava-voice…")
 		if code := l.start(ctx); code != 0 {
-			fprintln(stderr, "\nThe setup page needs the daemon. Fix the above, or set up in the terminal: sheepdog setup --terminal")
+			fprintln(stderr, "\nThe setup page needs the daemon. Fix the above, or set up in the terminal: ava-voice setup --terminal")
 			return code
 		}
 		if info, _, running = l.running(ctx); !running {
-			fprintln(stderr, "sheepdog started but does not answer; see sheepdog logs")
+			fprintln(stderr, "ava-voice started but does not answer; see ava-voice logs")
 			return 1
 		}
 	}
@@ -192,7 +192,7 @@ func finishSetup(shown, url string, noOpen bool, stdout, stderr io.Writer) int {
 		return 0
 	}
 	fprintln(stdout, "")
-	fprintln(stdout, "Set up sheepdog in your browser:")
+	fprintln(stdout, "Set up ava-voice in your browser:")
 	fprintln(stdout, "")
 	fprintf(stdout, "    %s\n", url)
 	fprintln(stdout, "")
@@ -200,7 +200,7 @@ func finishSetup(shown, url string, noOpen bool, stdout, stderr io.Writer) int {
 		return 0
 	}
 	if err := openBrowser(url); err != nil {
-		fprintf(stderr, "Could not open a browser (%v): open the URL above yourself, or run: sheepdog setup --terminal\n", err)
+		fprintf(stderr, "Could not open a browser (%v): open the URL above yourself, or run: ava-voice setup --terminal\n", err)
 		return 1
 	}
 	fprintln(stdout, "Your browser should show the page now; if not, open the address above. You can close this terminal.")
@@ -266,7 +266,7 @@ func setupTerminal(ctx context.Context, configPath, envFile string, asked bool, 
 		Out:           stdout,
 		Chosen:        &chosen,
 	}); err != nil {
-		fprintf(stderr, "sheepdog setup: %v\n", err)
+		fprintf(stderr, "ava-voice setup: %v\n", err)
 		return 1
 	}
 	if p := shared; p.tty != nil && l.cfg.Web.IsLoopback() {
@@ -274,10 +274,10 @@ func setupTerminal(ctx context.Context, configPath, envFile string, asked bool, 
 		yes, err := p.yesNo(phoneQuestion, false)
 		if err == nil && yes {
 			if err := onboard.SetPhoneAccess(envPath, true); err != nil {
-				fprintf(stderr, "sheepdog setup: %v\n", err)
+				fprintf(stderr, "ava-voice setup: %v\n", err)
 				return 1
 			}
-			fprintf(stdout, "Phone access: saved as on (SHEEPDOG_WEB_BIND=%s in %s). Scan the code from: sheepdog pair%s\n", onboard.PhoneBind, envPath, l.flags())
+			fprintf(stdout, "Phone access: saved as on (AVA_VOICE_WEB_BIND=%s in %s). Scan the code from: ava-voice pair%s\n", onboard.PhoneBind, envPath, l.flags())
 			if l, code, ok = loadLifecycle(ctx, "setup", configPath, envPath, io.Discard, stderr); !ok {
 				return code
 			}
@@ -299,7 +299,7 @@ func setupTerminal(ctx context.Context, configPath, envFile string, asked bool, 
 				return code
 			}
 		} else if _, err := l.waitUp(ctx, nil, 0); err != nil { // the service just started it
-			fprintf(stderr, "sheepdog did not start: %v. Its log: sheepdog logs%s\n", err, l.flags())
+			fprintf(stderr, "ava-voice did not start: %v. Its log: ava-voice logs%s\n", err, l.flags())
 			return 1
 		}
 	}
@@ -311,10 +311,10 @@ func setupTerminal(ctx context.Context, configPath, envFile string, asked bool, 
 	fprintln(stdout, "")
 	fprintln(stdout, "Next:")
 	if noHerdr(l.cfg) {
-		fprintln(stdout, "  First "+onboard.HerdrInstall+" and start it. Sheepdog finds it by itself.")
+		fprintln(stdout, "  First "+onboard.HerdrInstall+" and start it. Ava Voice finds it by itself.")
 	}
-	fprintf(stdout, "  %-21s  pair a phone (QR code), or this computer's browser while phone access is off\n", "sheepdog pair"+l.flags())
-	fprintf(stdout, "  %-21s  the Sheepdog page, on this computer\n", "sheepdog open"+l.flags())
+	fprintf(stdout, "  %-21s  pair a phone (QR code), or this computer's browser while phone access is off\n", "ava-voice pair"+l.flags())
+	fprintf(stdout, "  %-21s  the Ava Voice page, on this computer\n", "ava-voice open"+l.flags())
 	if !hasDisplay() {
 		fprintln(stdout, "")
 		fprintf(stdout, "No browser here? From your own computer: ssh -N -L %[1]d:127.0.0.1:%[1]d <this host>, then open http://127.0.0.1:%[1]d/voice there.\n", l.cfg.Web.Port)
@@ -331,7 +331,7 @@ func (l *lifecycle) portOurs(ctx context.Context) bool {
 	}
 	port := l.cfg.Web.Port
 	if running {
-		fprintf(l.errw, "Port %d belongs to another Sheepdog: another user's, or one with its own data folder. Nothing was installed or started. Give this one another port: %s\nThen run: sheepdog setup --terminal%s\n",
+		fprintf(l.errw, "Port %d belongs to another Ava Voice: another user's, or one with its own data folder. Nothing was installed or started. Give this one another port: %s\nThen run: ava-voice setup --terminal%s\n",
 			port, otherPort(l.configPath, port), l.flags())
 		return false
 	}
@@ -365,17 +365,17 @@ var readLinger = onboard.SystemLinger
 // just failed, or one that would replace another config's service.
 func (l *lifecycle) afterReboot(ctx context.Context, in *prompter, installFailed bool) {
 	if !l.serviceInstalled() {
-		line := "Sheepdog does not start by itself after this computer restarts. Run then: sheepdog start" + l.flags()
+		line := "Ava Voice does not start by itself after this computer restarts. Run then: ava-voice start" + l.flags()
 		if l.otherService() {
 			line = "The login service runs another config. This " + line
 		} else if !installFailed {
-			line += " (or set up start at login: sheepdog stop" + l.flags() + " && sheepdog service install" + l.flags() + ")"
+			line += " (or set up start at login: ava-voice stop" + l.flags() + " && ava-voice service install" + l.flags() + ")"
 		}
 		fprintln(l.out, line)
 		return
 	}
 	l.unusedFiles()
-	const atLogin = "After this computer restarts, Sheepdog starts when you log in."
+	const atLogin = "After this computer restarts, Ava Voice starts when you log in."
 	if runtimeGOOS != "linux" {
 		fprintln(l.out, atLogin)
 		return
@@ -386,7 +386,7 @@ func (l *lifecycle) afterReboot(ctx context.Context, in *prompter, installFailed
 		return
 	}
 	if !on {
-		fprintln(l.out, "Sheepdog now stops when you log out, and after a restart it waits until you log in.")
+		fprintln(l.out, "Ava Voice now stops when you log out, and after a restart it waits until you log in.")
 		fprintf(l.out, "To run without a login it needs: loginctl enable-linger %[1]s. That lets all your user services run while you are logged out. Undo: loginctl disable-linger %[1]s\n", user)
 		yes, err := in.yesNo("Turn it on now?", !hasDisplay())
 		if err != nil || !yes {
@@ -398,7 +398,7 @@ func (l *lifecycle) afterReboot(ctx context.Context, in *prompter, installFailed
 			return
 		}
 	}
-	fprintln(l.out, "Sheepdog keeps running when you log out and starts by itself after this computer restarts.")
+	fprintln(l.out, "Ava Voice keeps running when you log out and starts by itself after this computer restarts.")
 }
 
 // unusedFiles says when the login service, which runs the Sheepdog of this data
@@ -417,8 +417,8 @@ func (l *lifecycle) unusedFiles() {
 		}
 	}
 	if unused {
-		fprintf(l.out, "To use it, run: sheepdog service install%s\n", l.flags())
-		fprintln(l.out, "For a second Sheepdog beside the first, give the config its own data_dir and web.port, then run setup again.")
+		fprintf(l.out, "To use it, run: ava-voice service install%s\n", l.flags())
+		fprintln(l.out, "For a second Ava Voice beside the first, give the config its own data_dir and web.port, then run setup again.")
 	}
 }
 
@@ -478,14 +478,14 @@ var (
 	setupLayoutSwitch setupLayoutSwitchFunc = func(ctx context.Context) (string, error) {
 		ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 		defer cancel()
-		out, err := exec.CommandContext(ctx, "herdr-app", "do", "layout.switch", `{"name":"sheepdog"}`).CombinedOutput()
+		out, err := exec.CommandContext(ctx, "herdr-app", "do", "layout.switch", `{"name":"ava-voice"}`).CombinedOutput()
 		return string(out), err
 	}
 	// layout.clone keeps main's theme, sizes and options, and switches to the copy.
 	setupLayoutClone setupLayoutSwitchFunc = func(ctx context.Context) (string, error) {
 		ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 		defer cancel()
-		out, err := exec.CommandContext(ctx, "herdr-app", "do", "layout.clone", `{"name":"main","as":"sheepdog"}`).CombinedOutput()
+		out, err := exec.CommandContext(ctx, "herdr-app", "do", "layout.clone", `{"name":"main","as":"ava-voice"}`).CombinedOutput()
 		return string(out), err
 	}
 	setupHerdrAppRunning = func(ctx context.Context) bool {
@@ -508,7 +508,7 @@ func setupEnvironment(ctx context.Context, cfg config.Config, envPath string, o 
 	fprintf(o.Out, "  %-23s %s\n", "herdr-core", setupPresence(env.HerdrCore))
 	fprintf(o.Out, "  %-23s %s\n", "herdr-app", setupFound(env.HerdrApp))
 	if env.OS == "darwin" {
-		fprintf(o.Out, "  %-23s %s\n", "Sheepdog.app", setupFound(env.SheepdogApp))
+		fprintf(o.Out, "  %-23s %s\n", "Ava Voice.app", setupFound(env.SheepdogApp))
 	}
 
 	advice := onboard.AdviseBackend(cfg, env)
@@ -530,8 +530,8 @@ func setupEnvironment(ctx context.Context, cfg config.Config, envPath string, o 
 		}
 		labels := []string{hcLabel, "herdr-tui"}
 		labels[map[string]int{config.HerdrBackendHC: 0, config.HerdrBackendHerdr: 1}[curKind]] += " (current)"
-		fprintln(o.Out, "Agents running in the other herdr will not appear in Sheepdog.")
-		chosen, err := o.Prompt.chooseDef("Which herdr should Sheepdog use", []string{config.HerdrBackendHC, config.HerdrBackendHerdr}, labels, def)
+		fprintln(o.Out, "Agents running in the other herdr will not appear in Ava Voice.")
+		chosen, err := o.Prompt.chooseDef("Which herdr should Ava Voice use", []string{config.HerdrBackendHC, config.HerdrBackendHerdr}, labels, def)
 		if err != nil {
 			return false, err
 		}
@@ -539,19 +539,19 @@ func setupEnvironment(ctx context.Context, cfg config.Config, envPath string, o 
 	case advice.Set != "":
 		pin = advice.Set
 	case advice.Ask:
-		fprintf(o.Out, "Set it with this line in %s:\n  SHEEPDOG_HERDR_BACKEND=%s\n", envPath, advice.Default)
+		fprintf(o.Out, "Set it with this line in %s:\n  AVA_VOICE_HERDR_BACKEND=%s\n", envPath, advice.Default)
 	}
 	effective := cfg.Herdr.Backend
 	if pin != "" {
-		if err := onboard.EditEnvFile(envPath, map[string]string{"SHEEPDOG_HERDR_BACKEND": pin}, nil); err != nil {
+		if err := onboard.EditEnvFile(envPath, map[string]string{"AVA_VOICE_HERDR_BACKEND": pin}, nil); err != nil {
 			return false, err
 		}
 		if o.Setenv != nil {
-			if err := o.Setenv("SHEEPDOG_HERDR_BACKEND", pin); err != nil {
-				return false, fmt.Errorf("update SHEEPDOG_HERDR_BACKEND for the restart: %w", err)
+			if err := o.Setenv("AVA_VOICE_HERDR_BACKEND", pin); err != nil {
+				return false, fmt.Errorf("update AVA_VOICE_HERDR_BACKEND for the restart: %w", err)
 			}
 		}
-		fprintf(o.Out, "Set SHEEPDOG_HERDR_BACKEND=%s in %s.\n", pin, envPath)
+		fprintf(o.Out, "Set AVA_VOICE_HERDR_BACKEND=%s in %s.\n", pin, envPath)
 		effective = pin
 	}
 	wroteBackend := pin != ""
@@ -568,7 +568,7 @@ func setupEnvironment(ctx context.Context, cfg config.Config, envPath string, o 
 		if res, err := panelsync.Sync(env.HerdrAppHome, src); err == nil && res.State.Installed && !res.State.Modified {
 			env.Panel = onboard.PanelCurrent
 			if res.Updated {
-				fprintln(o.Out, "Updated the Sheepdog panel for herdr-app (panel.auto_update).")
+				fprintln(o.Out, "Updated the Ava Voice panel for herdr-app (panel.auto_update).")
 			}
 		}
 	}
@@ -577,7 +577,7 @@ func setupEnvironment(ctx context.Context, cfg config.Config, envPath string, o 
 		install := !o.Interactive
 		if o.Interactive && o.Prompt != nil {
 			var err error
-			install, err = o.Prompt.yesNo("Install the Sheepdog panel for herdr-app?", true)
+			install, err = o.Prompt.yesNo("Install the Ava Voice panel for herdr-app?", true)
 			if err != nil {
 				return wroteBackend, err
 			}
@@ -587,9 +587,9 @@ func setupEnvironment(ctx context.Context, cfg config.Config, envPath string, o 
 				return wroteBackend, fmt.Errorf("install the herdr-app panel: %w", err)
 			}
 			installedPanel = true
-			fprintln(o.Out, "Installed the Sheepdog panel for herdr-app.")
+			fprintln(o.Out, "Installed the Ava Voice panel for herdr-app.")
 			if o.HerdrAppCheck != nil && probeHasCommand(o.Probe, "herdr-app") {
-				dir := filepath.Join(env.HerdrAppHome, "mods", "sheepdog")
+				dir := filepath.Join(env.HerdrAppHome, "mods", "ava-voice")
 				line, err := o.HerdrAppCheck(ctx, dir)
 				hidden := 0
 				if err == nil {
@@ -624,8 +624,8 @@ func setupEnvironment(ctx context.Context, cfg config.Config, envPath string, o 
 			fprintf(o.Out, "Warning: could not record the panel install: %v\n", err)
 		}
 		switched := setupSheepdogLayout(ctx, env, o)
-		if _, err := panelsync.ReadMarker(filepath.Join(env.HerdrAppHome, "mods", "sheepdog")); err == nil {
-			if switched && prevShown != "" && prevShown != "sheepdog" {
+		if _, err := panelsync.ReadMarker(filepath.Join(env.HerdrAppHome, "mods", "ava-voice")); err == nil {
+			if switched && prevShown != "" && prevShown != "ava-voice" {
 				if err := panelsync.RecordPreviousLayout(env.HerdrAppHome, prevShown); err != nil {
 					fprintf(o.Out, "Warning: could not record the previous layout: %v\n", err)
 				}
@@ -638,7 +638,7 @@ func setupEnvironment(ctx context.Context, cfg config.Config, envPath string, o 
 	}
 	if env.OS == "darwin" && env.HerdrApp && !env.SheepdogApp {
 		fprintln(o.Out, "")
-		fprintln(o.Out, "Install Sheepdog.app for voice on this Mac:")
+		fprintln(o.Out, "Install Ava Voice.app for voice on this Mac:")
 		fprintln(o.Out, "  brew install --cask kccarlos/tap/sheepdog-app")
 	}
 	return wroteBackend, nil
@@ -682,7 +682,7 @@ func setupFactoryMod(home string, o setupEnvironmentOptions) {
 func setupBackendLine(want string, oldUp, coreUp bool) (kind, line string) {
 	kind, why := app.ResolveBackend(want, oldUp, coreUp)
 	if !oldUp && !coreUp && why != "pinned" {
-		return kind, "herdr backend: neither is running; Sheepdog uses whichever starts first."
+		return kind, "herdr backend: neither is running; Ava Voice uses whichever starts first."
 	}
 	if (kind == config.HerdrBackendHC && !coreUp) || (kind != config.HerdrBackendHC && !oldUp) {
 		why += "; not running"
@@ -706,14 +706,14 @@ func (l *lifecycle) printRunningHerdr(ctx context.Context, url, chosenKind strin
 
 func formatDaemonHerdr(h statusHerdr, chosenKind string) string {
 	if want, _ := onboard.HerdrTarget(config.Herdr{Backend: chosenKind}); h.Program != want {
-		return fmt.Sprintf("Daemon herdr: %s — differs from your choice (%s).\n  Fix: run `sheepdog restart` (or check SHEEPDOG_HERDR_BACKEND in your shell or login service).", h.line(), want)
+		return fmt.Sprintf("Daemon herdr: %s — differs from your choice (%s).\n  Fix: run `ava-voice restart` (or check AVA_VOICE_HERDR_BACKEND in your shell or login service).", h.line(), want)
 	}
 	return "Daemon herdr: " + h.line()
 }
 
 func setupSheepdogLayout(ctx context.Context, env onboard.Environment, o setupEnvironmentOptions) bool {
 	if env.PanelDocked {
-		fprintf(o.Out, "The Sheepdog panel is docked in herdr-app's %s layout.\n", env.ShownLayout)
+		fprintf(o.Out, "The Ava Voice panel is docked in herdr-app's %s layout.\n", env.ShownLayout)
 		if o.AppRunning != nil && o.AppRunning(ctx) {
 			setShown(o, "panel")
 		} else {
@@ -725,25 +725,25 @@ func setupSheepdogLayout(ctx context.Context, env onboard.Environment, o setupEn
 	switchNow := false
 	declined := false
 	if o.Interactive && o.Prompt != nil {
-		yes, err := o.Prompt.yesNo("Switch herdr-app to the Sheepdog layout (herdr-app's window with the panel docked on the right)?", true)
+		yes, err := o.Prompt.yesNo("Switch herdr-app to the Ava Voice layout (herdr-app's window with the panel docked on the right)?", true)
 		if err != nil {
-			fprintf(o.Out, "Warning: could not ask about the Sheepdog layout: %v\n", err)
+			fprintf(o.Out, "Warning: could not ask about the Ava Voice layout: %v\n", err)
 		} else {
 			switchNow = yes
 			declined = !yes
 		}
 	}
 	if declined {
-		fprintln(o.Out, "Skipped the Sheepdog layout. To dock the panel later, run sheepdog setup again, or open the panel and choose Copy my layout.")
+		fprintln(o.Out, "Skipped the Ava Voice layout. To dock the panel later, run ava-voice setup again, or open the panel and choose Copy my layout.")
 		return false
 	}
 	if !switchNow {
 		setupWriteLayout(ctx, env, o, false)
 		if probeHasCommand(o.Probe, "herdr-app") {
 			fprintln(o.Out, "To switch herdr-app to it, run:")
-			fprintln(o.Out, `  herdr-app do layout.switch '{"name":"sheepdog"}'`)
+			fprintln(o.Out, `  herdr-app do layout.switch '{"name":"ava-voice"}'`)
 		} else {
-			fprintln(o.Out, "Open herdr-app's layout picker and choose Sheepdog, or press Ctrl+Shift+L to cycle to it.")
+			fprintln(o.Out, "Open herdr-app's layout picker and choose Ava Voice, or press Ctrl+Shift+L to cycle to it.")
 		}
 		return false
 	}
@@ -752,7 +752,7 @@ func setupSheepdogLayout(ctx context.Context, env onboard.Environment, o setupEn
 		return false
 	}
 	if !probeHasCommand(o.Probe, "herdr-app") {
-		fprintln(o.Out, "Open herdr-app's layout picker and choose Sheepdog, or press Ctrl+Shift+L to cycle to it.")
+		fprintln(o.Out, "Open herdr-app's layout picker and choose Ava Voice, or press Ctrl+Shift+L to cycle to it.")
 		return false
 	}
 	if o.LayoutSwitch == nil {
@@ -770,8 +770,8 @@ func setupSheepdogLayout(ctx context.Context, env onboard.Environment, o setupEn
 	// herdr-app answers ok even for a layout it does not have, so the
 	// switch counts only once its shared state says so.
 	for i := 0; ; i++ {
-		if onboard.ShownLayout(env.HerdrAppHome, o.Probe) == "sheepdog" {
-			fprintln(o.Out, "Switched herdr-app to the Sheepdog layout.")
+		if onboard.ShownLayout(env.HerdrAppHome, o.Probe) == "ava-voice" {
+			fprintln(o.Out, "Switched herdr-app to the Ava Voice layout.")
 			setShown(o, "panel")
 			return true
 		}
@@ -800,10 +800,10 @@ func setupSheepdogShortcut(env onboard.Environment, o setupEnvironmentOptions) {
 		fprintf(o.Out, "Warning: could not inspect %s/keys.json: %v\n", env.HerdrAppHome, err)
 		return
 	}
-	if mk, _ := panelsync.ReadMarker(filepath.Join(env.HerdrAppHome, "mods", "sheepdog")); ks.AlreadyOurs || mk.KeyDeclined {
+	if mk, _ := panelsync.ReadMarker(filepath.Join(env.HerdrAppHome, "mods", "ava-voice")); ks.AlreadyOurs || mk.KeyDeclined {
 		return
 	}
-	yes, err := o.Prompt.yesNo(fmt.Sprintf("Add a keyboard shortcut (%s) in herdr-app to focus the Sheepdog panel?", key), false)
+	yes, err := o.Prompt.yesNo(fmt.Sprintf("Add a keyboard shortcut (%s) in herdr-app to focus the Ava Voice panel?", key), false)
 	if err != nil {
 		return
 	} else if !yes {
@@ -814,7 +814,7 @@ func setupSheepdogShortcut(env onboard.Environment, o setupEnvironmentOptions) {
 		return
 	}
 	if ks.Bound {
-		overwrite, err := o.Prompt.yesNo(fmt.Sprintf("%s is already bound to %q in keys.json. Replace it (sheepdog uninstall restores it)?", key, ks.Current), false)
+		overwrite, err := o.Prompt.yesNo(fmt.Sprintf("%s is already bound to %q in keys.json. Replace it (ava-voice uninstall restores it)?", key, ks.Current), false)
 		if err != nil || !overwrite {
 			fprintf(o.Out, "Kept %s -> %s in keys.json.\n", key, ks.Current)
 			return
@@ -860,18 +860,18 @@ func setupWriteLayout(ctx context.Context, env onboard.Environment, o setupEnvir
 	if owner == "edited" {
 		backup, err := panelsync.RestoreBlock(home, time.Now())
 		if err != nil {
-			fprintf(o.Out, "Warning: could not put the panel back into your Sheepdog layout: %v\n", err)
+			fprintf(o.Out, "Warning: could not put the panel back into your Ava Voice layout: %v\n", err)
 			return false
 		}
 		if backup != "" {
-			fprintf(o.Out, "Put the Sheepdog panel back into your Sheepdog layout (it was kept as %s).\n", backup)
+			fprintf(o.Out, "Put the Ava Voice panel back into your Ava Voice layout (it was kept as %s).\n", backup)
 			return true
 		}
-		if disk, _ := os.ReadFile(filepath.Join(home, "layouts", "sheepdog.json")); !panelsync.HasBlock(disk) {
-			fprintln(o.Out, "Your Sheepdog layout (layouts/sheepdog.json) has no Sheepdog panel, and setup did not write it, so it kept it and did not switch to it. To get the panel, build the layout from herdr-app's window, keeping yours as a backup: sheepdog setup --layout")
+		if disk, _ := os.ReadFile(filepath.Join(home, "layouts", "ava-voice.json")); !panelsync.HasBlock(disk) {
+			fprintln(o.Out, "Your Ava Voice layout (layouts/ava-voice.json) has no Ava Voice panel, and setup did not write it, so it kept it and did not switch to it. To get the panel, build the layout from herdr-app's window, keeping yours as a backup: ava-voice setup --layout")
 			return false
 		}
-		fprintln(o.Out, "The Sheepdog layout was changed, so setup kept it. To build it again from herdr-app's window, keeping yours as a backup: sheepdog setup --layout")
+		fprintln(o.Out, "The Ava Voice layout was changed, so setup kept it. To build it again from herdr-app's window, keeping yours as a backup: ava-voice setup --layout")
 		return true
 	}
 	var from []byte
@@ -879,10 +879,10 @@ func setupWriteLayout(ctx context.Context, env onboard.Environment, o setupEnvir
 		from = setupCloneMain(ctx, home, o)
 	}
 	if err := panelsync.WriteLayout(home, from); err != nil {
-		fprintf(o.Out, "Warning: could not build the Sheepdog layout: %v\n", err)
+		fprintf(o.Out, "Warning: could not build the Ava Voice layout: %v\n", err)
 		return false
 	}
-	fprintln(o.Out, "Installed the Sheepdog layout for herdr-app.")
+	fprintln(o.Out, "Installed the Ava Voice layout for herdr-app.")
 	return true
 }
 
@@ -893,7 +893,7 @@ func setupCloneMain(ctx context.Context, home string, o setupEnvironmentOptions)
 		return nil
 	}
 	for i := 0; ; i++ {
-		if b, err := os.ReadFile(filepath.Join(home, "layouts", "sheepdog.json")); err == nil {
+		if b, err := os.ReadFile(filepath.Join(home, "layouts", "ava-voice.json")); err == nil {
 			if _, err := panelsync.AddBlock(b); err == nil {
 				return b // whole: one written halfway waits for the next try, then main.json
 			}
@@ -912,19 +912,19 @@ func setupLayoutAgain(home string, stdout, stderr io.Writer) int {
 		fprintf(stdout, "Kept your layout as %s.\n", backup)
 	}
 	if err != nil {
-		fprintf(stderr, "sheepdog setup: could not build the Sheepdog layout: %v\n", err)
+		fprintf(stderr, "ava-voice setup: could not build the Ava Voice layout: %v\n", err)
 		return 1
 	}
-	fprintln(stdout, "Built the Sheepdog layout again from herdr-app's window.")
+	fprintln(stdout, "Built the Ava Voice layout again from herdr-app's window.")
 	return 0
 }
 
 func printLayoutSwitchManual(w io.Writer, err error) {
 	if err != nil {
-		fprintf(w, "Warning: could not switch herdr-app to the Sheepdog layout: %v\n", err)
+		fprintf(w, "Warning: could not switch herdr-app to the Ava Voice layout: %v\n", err)
 	}
 	fprintln(w, "Switch it with:")
-	fprintln(w, `  herdr-app do layout.switch '{"name":"sheepdog"}'`)
+	fprintln(w, `  herdr-app do layout.switch '{"name":"ava-voice"}'`)
 	fprintln(w, "or press Ctrl+Shift+L in herdr-app.")
 }
 

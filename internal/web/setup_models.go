@@ -217,7 +217,7 @@ func (s *Server) handleSetupAnthropicProbe(w http.ResponseWriter, r *http.Reques
 	switch {
 	case res.Status != onboard.OK && strings.Contains(res.Fix, "doctor again"):
 		res.Fix = "check the model name and the key, then press Test tool calling again"
-	case res.Status != onboard.OK && strings.Contains(res.Fix, "sheepdog setup"):
+	case res.Status != onboard.OK && strings.Contains(res.Fix, "ava-voice setup"):
 		res.Fix = "paste the Anthropic key above, then press Test tool calling again"
 	}
 	writeJSON(w, http.StatusOK, SetupProbeResponse{OK: res.Status == onboard.OK, Detail: res.Detail, Fix: res.Fix})

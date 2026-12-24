@@ -23,9 +23,9 @@ import (
 )
 
 // MarkerName is the file in the panel folder that says what setup installed.
-const MarkerName = ".sheepdog-install.json"
+const MarkerName = ".ava-voice-install.json"
 
-const layoutFile = "sheepdog.json"
+const layoutFile = "ava-voice.json"
 
 // swapDirsFn is the OS single-syscall directory swap; tests replace it to
 // exercise the two-rename fallback.
@@ -120,7 +120,7 @@ func (s Source) embedded() (map[string]file, error) {
 }
 
 // modDir is the voice panel's folder, which also keeps the layout's marker.
-func modDir(home string) string { return filepath.Join(home, "mods", "sheepdog") }
+func modDir(home string) string { return filepath.Join(home, "mods", "ava-voice") }
 
 // dir is this source's mod folder.
 func (s Source) dir(home string) string { return filepath.Join(home, "mods", s.Variant.Name()) }
@@ -315,7 +315,7 @@ func writeAtomic(dir, name string, data []byte) error {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err
 	}
-	tmp, err := os.CreateTemp(dir, ".sheepdog-tmp-*")
+	tmp, err := os.CreateTemp(dir, ".ava-voice-tmp-*")
 	if err != nil {
 		return err
 	}
@@ -335,7 +335,7 @@ func writeAtomic(dir, name string, data []byte) error {
 }
 
 func buildStage(home, dir string, emb map[string]file, prev Marker, hasPrev bool, mk *Marker) (string, error) {
-	stage, err := os.MkdirTemp(home, ".sheepdog-panel-new-")
+	stage, err := os.MkdirTemp(home, ".ava-voice-panel-new-")
 	if err != nil {
 		return "", err
 	}

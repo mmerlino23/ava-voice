@@ -24,7 +24,7 @@ func TestProjectNameInSupervisorNamesAsksVoiceControlAndBlockedCoordinator(t *te
 	paths, hcSrv := factory.Paths{DataDir: t.TempDir()}, hctest.New(t)
 	hcSrv.OnExec = hctest.GitExec
 	notesDir := filepath.Join(t.TempDir(), "notes")
-	for _, args := range [][]string{{"init", "-b", "main", notesDir}, {"-C", notesDir, "config", "--local", "sheepdog.projectId", projID}} {
+	for _, args := range [][]string{{"init", "-b", "main", notesDir}, {"-C", notesDir, "config", "--local", "ava-voice.projectId", projID}} {
 		if b, err := exec.Command("git", args...).CombinedOutput(); err != nil {
 			t.Fatalf("git %v: %v: %s", args, err, b)
 		}
@@ -74,7 +74,7 @@ func TestProjectNameInSupervisorNamesAsksVoiceControlAndBlockedCoordinator(t *te
 		t.Errorf("voice start = %q, want notes (never id)", r.Spoken)
 	}
 	const coordPane, coordName = "hc:coord-1", "coord-1a2b"
-	labels := map[string]string{"sheepdog.project": projID, "sheepdog.role": flow.RoleCoordinator}
+	labels := map[string]string{"ava-voice.project": projID, "ava-voice.role": flow.RoleCoordinator}
 	h.srv.SetWorkspace(herdr.WorkspaceInfo{WorkspaceID: "ws-notes", Label: "notes"})
 	h.srv.SetAgent(herdr.AgentInfo{PaneID: coordPane, WorkspaceID: "ws-notes", Agent: "claude", Name: coordName, Status: herdr.StateWorking, Cwd: notesDir, Labels: labels})
 	bp, bn := len(h.pusher.all()), len(fn.all())
@@ -96,7 +96,7 @@ func TestBlockedCoordinatorNameInPushTagReviveReconcileAndSpokenNames(t *testing
 	paths, hcSrv := factory.Paths{DataDir: t.TempDir()}, hctest.New(t)
 	hcSrv.OnExec = hctest.GitExec
 	notesDir := filepath.Join(t.TempDir(), "notes")
-	for _, args := range [][]string{{"init", "-b", "main", notesDir}, {"-C", notesDir, "config", "--local", "sheepdog.projectId", projID}} {
+	for _, args := range [][]string{{"init", "-b", "main", notesDir}, {"-C", notesDir, "config", "--local", "ava-voice.projectId", projID}} {
 		if b, err := exec.Command("git", args...).CombinedOutput(); err != nil {
 			t.Fatalf("git %v: %v: %s", args, err, b)
 		}
@@ -111,7 +111,7 @@ func TestBlockedCoordinatorNameInPushTagReviveReconcileAndSpokenNames(t *testing
 	eng.StartCheck = func(context.Context, factory.DoctorOptions) []onboard.Result { return nil }
 	h := newHarness(t, func(c *Config) { c.Factory = eng; c.Chattiness = string(Chatty) })
 
-	labels := map[string]string{"sheepdog.project": projID, "sheepdog.role": flow.RoleCoordinator}
+	labels := map[string]string{"ava-voice.project": projID, "ava-voice.role": flow.RoleCoordinator}
 	h.srv.SetWorkspace(herdr.WorkspaceInfo{WorkspaceID: "ws-notes", Label: "notes"})
 	h.srv.SetAgent(herdr.AgentInfo{PaneID: coordPane, WorkspaceID: "ws-notes", Agent: "claude", Name: coordName, Status: herdr.StateWorking, Cwd: notesDir, Labels: labels})
 	h.srv.SetScreen(coordPane, fixture(t, "codex-approval-prompt.screen.txt"))

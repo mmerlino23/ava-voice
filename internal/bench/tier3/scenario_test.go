@@ -209,7 +209,7 @@ func TestFilterEnvFile(t *testing.T) {
 			t.Fatalf("key %q: filtered = %q", key, b)
 		}
 	}
-	env := scrubEnv([]string{"PATH=/bin", "SHEEPDOG_WEB_PORT=7777", "GEMINI_API_KEY=g", "GEMINI_API_KEY_2=h", "OPENAI_API_KEY=o", "HOME=/h"})
+	env := scrubEnv([]string{"PATH=/bin", "AVA_VOICE_WEB_PORT=7777", "GEMINI_API_KEY=g", "GEMINI_API_KEY_2=h", "OPENAI_API_KEY=o", "HOME=/h"})
 	if strings.Join(env, ",") != "PATH=/bin,HOME=/h" {
 		t.Fatalf("scrubbed = %v", env)
 	}
@@ -279,13 +279,13 @@ func TestCampaignRepeatStart(t *testing.T) {
 // segment asks no_unintended_action, and runs without facts are left alone.
 func TestRejudgeSegmentsTier3(t *testing.T) {
 	convo := []eval.SimLine{
-		{AtMS: 0, Who: "sheepdog", Text: "Two agents are working."},
+		{AtMS: 0, Who: "ava-voice", Text: "Two agents are working."},
 		{AtMS: 1000, Who: "ceo", Text: "What is the API agent doing?"},
-		{AtMS: 3000, Who: "sheepdog", Text: "It is writing tests."},
+		{AtMS: 3000, Who: "ava-voice", Text: "It is writing tests."},
 		{AtMS: 4000, Who: "system", Text: eval.SimWaitMarker},
 		{AtMS: 9000, Who: "push", Text: "The API agent finished."},
 		{AtMS: 12000, Who: "ceo", Text: "Tell it to commit."},
-		{AtMS: 14000, Who: "sheepdog", Text: "Sent."},
+		{AtMS: 14000, Who: "ava-voice", Text: "Sent."},
 	}
 	j := &eval.FakeJudge{Default: eval.AnswerYes}
 	r := Record{SimRun: eval.SimRun{Scenario: "s", Repeat: 1, Transcript: convo}}

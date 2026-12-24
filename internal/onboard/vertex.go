@@ -152,7 +152,7 @@ func vertexResult(v VertexCreds, err error) Result {
 	shown := scrub(ge.Message, v.APIKey)
 	switch {
 	case strings.Contains(msg, "terms of use") || strings.Contains(msg, "terms of service") || strings.Contains(msg, "trust and safety") || strings.Contains(msg, "trust & safety"):
-		return Result{Name: name, Status: Fail, Detail: "Google declined requests from project " + v.Project + " under its terms of use (HTTP " + fmt.Sprint(ge.Status) + "). This is a decision on the Google Cloud account, not a problem with the key or with sheepdog.", Fix: "Google Cloud support can review it; until then, choose another voice or orchestrator"}
+		return Result{Name: name, Status: Fail, Detail: "Google declined requests from project " + v.Project + " under its terms of use (HTTP " + fmt.Sprint(ge.Status) + "). This is a decision on the Google Cloud account, not a problem with the key or with ava-voice.", Fix: "Google Cloud support can review it; until then, choose another voice or orchestrator"}
 	case ge.has("SERVICE_DISABLED") || strings.Contains(msg, "has not been used in project") || strings.Contains(msg, "it is disabled"):
 		return Result{Name: name, Status: Fail, Detail: "the Vertex AI API is not enabled in project " + v.Project, Fix: "enable it at " + enable + ", wait a minute, then try again"}
 	case ge.has("API_KEY_SERVICE_BLOCKED") || strings.Contains(msg, "are blocked"):

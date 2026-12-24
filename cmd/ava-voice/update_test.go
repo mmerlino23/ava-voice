@@ -29,8 +29,8 @@ func fakeUpdateTools(t *testing.T, installed string) (log string) {
 			t.Fatal(err)
 		}
 	}
-	exe := filepath.Join(dir, "sheepdog")
-	if err := os.WriteFile(exe, []byte("#!/bin/sh\necho 'sheepdog "+installed+" (commit x, built y)'\n"), 0o755); err != nil {
+	exe := filepath.Join(dir, "ava-voice")
+	if err := os.WriteFile(exe, []byte("#!/bin/sh\necho 'ava-voice "+installed+" (commit x, built y)'\n"), 0o755); err != nil {
 		t.Fatal(err)
 	}
 	t.Setenv("PATH", dir)
@@ -48,15 +48,15 @@ func TestUpdateRestartsOnlyADaemonOnAnotherVersion(t *testing.T) {
 	oldAPI, oldVersion, oldExe, oldDir := releaseAPI, version, osExecutable, updateDataDir
 	t.Cleanup(func() { releaseAPI, version, osExecutable, updateDataDir = oldAPI, oldVersion, oldExe, oldDir })
 	releaseAPI, version = api.URL, "v0.1.0"
-	osExecutable = func() (string, error) { return "/opt/homebrew/Cellar/sheepdog/0.1.0/bin/sheepdog", nil }
+	osExecutable = func() (string, error) { return "/opt/homebrew/Cellar/ava-voice/0.1.0/bin/ava-voice", nil }
 	updateDataDir = func() string { return t.TempDir() }
 	fakeUpdateTools(t, "v0.2.0")
 	port := freePort(t)
-	t.Setenv("SHEEPDOG_WEB_PORT", fmt.Sprint(port))
+	t.Setenv("AVA_VOICE_WEB_PORT", fmt.Sprint(port))
 
 	running := "v0.2.0"
 	daemonSrv := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		_, _ = w.Write([]byte(`{"name":"sheepdog","version":"` + running + `"}`))
+		_, _ = w.Write([]byte(`{"name":"ava-voice","version":"` + running + `"}`))
 	}))
 	ln, err := listenOn(port)
 	if err != nil {
@@ -68,7 +68,7 @@ func TestUpdateRestartsOnlyADaemonOnAnotherVersion(t *testing.T) {
 
 	// Already on the new version: no restart, the version it reports.
 	code, out, errs := runCLI("update")
-	if code != 0 || !strings.HasSuffix(out, "sheepdog v0.2.0 is running.\n") || strings.Contains(out+errs, "stop") {
+	if code != 0 || !strings.HasSuffix(out, "ava-voice v0.2.0 is running.\n") || strings.Contains(out+errs, "stop") {
 		t.Errorf("current daemon: exit %d\n%s\n%s", code, out, errs)
 	}
 	// On the old version: restarted (here the stop refuses a daemon
@@ -91,9 +91,9 @@ func TestStableExecutableOutlivesAHerdrPluginUpdate(t *testing.T) {
 		root := filepath.Join(home, ".config", "herdr", "plugins", "github-installations", "kccarlos.sheepdog", n, "checkout")
 		_ = os.MkdirAll(filepath.Join(root, "bin"), 0o755)
 		_ = os.WriteFile(filepath.Join(root, "herdr-plugin.toml"), nil, 0o644)
-		bin := filepath.Join(root, "bin", "sheepdog")
+		bin := filepath.Join(root, "bin", "ava-voice")
 		_ = os.WriteFile(bin, []byte("#!/bin/sh\n"), 0o755)
-		link := filepath.Join(home, ".local", "bin", "sheepdog")
+		link := filepath.Join(home, ".local", "bin", "ava-voice")
 		_ = os.MkdirAll(filepath.Dir(link), 0o755)
 		_ = os.Remove(link)
 		if err := os.Symlink(bin, link); err != nil {
@@ -125,10 +125,10 @@ func TestInstallNowInstallsThenRestarts(t *testing.T) {
 	oldVersion, oldExe := version, osExecutable
 	t.Cleanup(func() { version, osExecutable = oldVersion, oldExe })
 	version = "v0.1.0"
-	osExecutable = func() (string, error) { return "/opt/homebrew/Cellar/sheepdog/0.1.0/bin/sheepdog", nil }
+	osExecutable = func() (string, error) { return "/opt/homebrew/Cellar/ava-voice/0.1.0/bin/ava-voice", nil }
 	log := fakeUpdateTools(t, "v0.2.0")
 	tracker := func(tag string) *update.Tracker {
-		tr := update.NewTracker(t.TempDir(), "v0.1.0", "sheepdog update", false)
+		tr := update.NewTracker(t.TempDir(), "v0.1.0", "ava-voice update", false)
 		tr.SetCache(update.Cache{Tag: tag})
 		return tr
 	}
@@ -195,7 +195,7 @@ func TestInstallNowInstallsThenRestarts(t *testing.T) {
 	for _, f := range []string{"go.mod", "herdr-plugin.toml"} {
 		_ = os.WriteFile(filepath.Join(root, f), nil, 0o644)
 	}
-	osExecutable = func() (string, error) { return filepath.Join(root, "bin", "sheepdog"), nil }
+	osExecutable = func() (string, error) { return filepath.Join(root, "bin", "ava-voice"), nil }
 	tr = update.NewTracker(t.TempDir(), "v0.1.0", "git pull", false)
 	tr.SetCache(update.Cache{Tag: "v0.2.0"})
 	if err := installNow(context.Background(), tr, trigger, note, io.Discard)(); err == nil || !strings.Contains(err.Error(), "git pull") {

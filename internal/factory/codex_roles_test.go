@@ -136,9 +136,9 @@ func newCodexRoles(t *testing.T, models map[string][]flow.Candidate, signedIn bo
 	c.now = &now
 	c.srv.OnRun = func(term hc.Terminal, p hc.RunParams) {
 		*c.runs = append(*c.runs, p)
-		if p.Labels["sheepdog.role"] == flow.RoleReviewer {
+		if p.Labels["ava-voice.role"] == flow.RoleReviewer {
 			c.revMu.Lock()
-			c.revToks[term.Address] = p.Env["SHEEPDOG_RUN_TOKEN"]
+			c.revToks[term.Address] = p.Env["AVA_VOICE_RUN_TOKEN"]
 			c.revMu.Unlock()
 		}
 	}
@@ -170,7 +170,7 @@ var (
 func (c *codexRoles) planAndStartWorker() string {
 	c.t.Helper()
 	c.pass() // J7
-	tok := (*c.runs)[0].Env["SHEEPDOG_RUN_TOKEN"]
+	tok := (*c.runs)[0].Env["AVA_VOICE_RUN_TOKEN"]
 	plan := `{"tasks":[{"id":"T1","estimate_lines":50,"title":"feat: codex hello","brief":"Add hello.go with a Hello function.",` + testScopeJSON + `,"outcomes":[{"text":"hello exists","proved_by":"manual: hello.go"}]}]}`
 	if err := c.eng.Report(tok, "plan apply", []byte(plan)); err != nil {
 		c.t.Fatalf("plan apply: %v", err)
@@ -246,7 +246,7 @@ func assertCodexUnattended(t *testing.T, role string, p hc.RunParams, cwd, effor
 			t.Errorf("%s argv carries an env policy that can hide the run token: %q", role, a)
 		}
 	}
-	if p.Env["SHEEPDOG_RUN_TOKEN"] == "" || p.Env["HC_SOCKET"] == "" {
+	if p.Env["AVA_VOICE_RUN_TOKEN"] == "" || p.Env["HC_SOCKET"] == "" {
 		t.Errorf("%s env lacks the run token or HC_SOCKET: %v", role, mapKeys(p.Env))
 	}
 	if p.Cwd != cwd {
@@ -314,7 +314,7 @@ func TestCodexWorkerLaunch(t *testing.T) {
 	st := c.state()
 	a := st.Tasks[0].Attempts[0]
 	assertCodexUnattended(t, "worker", p, a.Worktree, "high")
-	if p.Labels["sheepdog.role"] != flow.RoleWorker || p.Labels["sheepdog.model"] != codexModel || p.Labels["sheepdog.effort"] != "high" {
+	if p.Labels["ava-voice.role"] != flow.RoleWorker || p.Labels["ava-voice.model"] != codexModel || p.Labels["ava-voice.effort"] != "high" {
 		t.Errorf("labels = %v", p.Labels)
 	}
 	if p.Env["CODEX_HOME"] != c.home {
@@ -345,7 +345,7 @@ func TestCodexWorkerReadyAndMerge(t *testing.T) {
 	c := newCodexRoles(t, codexWorkerOnly, true)
 	w := c.planAndStartWorker()
 	st := c.state()
-	wt, tok := st.Tasks[0].Attempts[0].Worktree, c.last().Env["SHEEPDOG_RUN_TOKEN"]
+	wt, tok := st.Tasks[0].Attempts[0].Worktree, c.last().Env["AVA_VOICE_RUN_TOKEN"]
 
 	c.srv.SetScreen(w, codexWorkingScreen("Add hello.go"))
 	*c.now = c.now.Add(5 * time.Second)
@@ -602,7 +602,7 @@ func TestCodexCoordinatorLaunchWakeAndSecondTurn(t *testing.T) {
 	}
 	co, p := st.Project.RunID, c.last()
 	assertCodexUnattended(t, "coordinator", p, st.Project.Folder, "high")
-	if p.Labels["sheepdog.role"] != flow.RoleCoordinator || p.Env["CODEX_HOME"] != c.home {
+	if p.Labels["ava-voice.role"] != flow.RoleCoordinator || p.Env["CODEX_HOME"] != c.home {
 		t.Errorf("labels %v, CODEX_HOME %q", p.Labels, p.Env["CODEX_HOME"])
 	}
 	if prompt := p.Argv[len(p.Argv)-1]; !strings.Contains(prompt, "Codex roles") || !strings.Contains(prompt, "plan apply") {
@@ -732,7 +732,7 @@ func TestCodexLaunchWaitsAreLoggedOnce(t *testing.T) {
 	t.Run("worker", func(t *testing.T) {
 		c := newCodexRoles(t, codexWorkerOnly, false)
 		c.pass() // J7 (Claude coordinator)
-		tok := (*c.runs)[0].Env["SHEEPDOG_RUN_TOKEN"]
+		tok := (*c.runs)[0].Env["AVA_VOICE_RUN_TOKEN"]
 		if err := c.eng.Report(tok, "plan apply", []byte(`{"tasks":[{"id":"T1","estimate_lines":50,"title":"feat: x",`+testPlanJSON+`}]}`)); err != nil {
 			t.Fatalf("plan apply: %v", err)
 		}

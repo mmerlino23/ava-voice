@@ -24,7 +24,7 @@ func TestMain(m *testing.M) {
 		k, _, _ := strings.Cut(kv, "=")
 		u := strings.ToUpper(k)
 		secret := strings.Contains(u, "KEY") || strings.Contains(u, "TOKEN") || strings.Contains(u, "SECRET")
-		for _, p := range []string{"GEMINI_", "VERTEX_", "OPENAI_", "DEEPSEEK_", "OPENROUTER_", "ANTHROPIC_", "SHEEPDOG_"} {
+		for _, p := range []string{"GEMINI_", "VERTEX_", "OPENAI_", "DEEPSEEK_", "OPENROUTER_", "ANTHROPIC_", "AVA_VOICE_"} {
 			secret = secret || strings.HasPrefix(u, p)
 		}
 		if secret {
@@ -218,7 +218,7 @@ func TestSetupSaveKeyedPresets(t *testing.T) {
 	if !ok || c.BaseURL != or.URL+"/v1" || c.APIKeyEnv != "OPENROUTER_API_KEY" || c.Model != "x/tools" {
 		t.Errorf("openrouter entry = %+v", c)
 	}
-	if env["OPENROUTER_API_KEY"] != secretCompatKey || env["SHEEPDOG_BRAIN_PROVIDER"] != "openrouter" || env["SHEEPDOG_BRAIN_MODEL"] != "x/tools" {
+	if env["OPENROUTER_API_KEY"] != secretCompatKey || env["AVA_VOICE_BRAIN_PROVIDER"] != "openrouter" || env["AVA_VOICE_BRAIN_MODEL"] != "x/tools" {
 		t.Errorf("env = %v", keysOf(env))
 	}
 
@@ -328,7 +328,7 @@ func TestSetupSaveLocalPresets(t *testing.T) {
 			if !ok || c.BaseURL != srv.URL+"/v1" || c.Model != "qwen3:8b" || !c.KeyOptional() {
 				t.Errorf("entry = %+v", c)
 			}
-			if env["SHEEPDOG_BRAIN_PROVIDER"] != id || env[c.APIKeyEnv] != "" {
+			if env["AVA_VOICE_BRAIN_PROVIDER"] != id || env[c.APIKeyEnv] != "" {
 				t.Errorf("env = %v", keysOf(env))
 			}
 			// A model change updates the same entry.
@@ -436,8 +436,8 @@ func TestSetupSaveKeepsTheRunningDeepSeekModel(t *testing.T) {
 		t.Fatalf("pick: %d %s", code, raw)
 	}
 	code, body := f.post(t, "/api/setup/keys", `{"voice":"gemini","orchestrator":"deepseek"}`)
-	if env, _ := onboard.ReadEnvFile(f.env); code != 200 || env["SHEEPDOG_BRAIN_MODEL"] != "deepseek-v4-pro" {
-		t.Errorf("save: %d %s, saved model %q", code, body, env["SHEEPDOG_BRAIN_MODEL"])
+	if env, _ := onboard.ReadEnvFile(f.env); code != 200 || env["AVA_VOICE_BRAIN_MODEL"] != "deepseek-v4-pro" {
+		t.Errorf("save: %d %s, saved model %q", code, body, env["AVA_VOICE_BRAIN_MODEL"])
 	}
 }
 
@@ -476,7 +476,7 @@ func TestSetupGeminiOrchestratorModel(t *testing.T) {
 
 	code, body := f.post(t, "/api/setup/keys", `{"voice":"gemini","orchestrator":"gemini","gemini_model":"gemini-3.8-flash"}`)
 	env, _ := onboard.ReadEnvFile(f.env)
-	if code != 200 || env["SHEEPDOG_BRAIN_PROVIDER"] != "gemini" || env["SHEEPDOG_BRAIN_MODEL"] != "gemini-3.8-flash" {
+	if code != 200 || env["AVA_VOICE_BRAIN_PROVIDER"] != "gemini" || env["AVA_VOICE_BRAIN_MODEL"] != "gemini-3.8-flash" {
 		t.Errorf("save: %d %s %v", code, body, keysOf(env))
 	}
 
@@ -487,8 +487,8 @@ func TestSetupGeminiOrchestratorModel(t *testing.T) {
 			t.Fatal(err)
 		}
 		code, body = f.post(t, "/api/setup/keys", `{"voice":"gemini","orchestrator":"gemini","gemini_model":"gemini-helium"}`)
-		if env, _ = onboard.ReadEnvFile(f.env); code != 200 || env["SHEEPDOG_BRAIN_MODEL"] != tc.want {
-			t.Errorf("config %q: %d %s, saved model %q, want %q", tc.toml, code, body, env["SHEEPDOG_BRAIN_MODEL"], tc.want)
+		if env, _ = onboard.ReadEnvFile(f.env); code != 200 || env["AVA_VOICE_BRAIN_MODEL"] != tc.want {
+			t.Errorf("config %q: %d %s, saved model %q, want %q", tc.toml, code, body, env["AVA_VOICE_BRAIN_MODEL"], tc.want)
 		}
 	}
 }

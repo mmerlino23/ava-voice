@@ -37,14 +37,14 @@ func TestInterruptToolCloseRailBlocked(t *testing.T) {
 		braintest.Step{Calls: []*genai.FunctionCall{braintest.FC(ToolInterrupt, map[string]any{"agent": "auth", "close": true})}},
 		braintest.Step{Text: braintest.Reply("Do you mean that one?", "")},
 	), nil)
-	h.host.CloseErr = fmt.Errorf("%w: auth works in sheepdog's own directory", ErrNotPermitted)
+	h.host.CloseErr = fmt.Errorf("%w: auth works in ava-voice's own directory", ErrNotPermitted)
 	if _, err := h.ask("close it", ""); err != nil {
 		t.Fatal(err)
 	}
 	if h.log.count("brain.rail_blocked") != 1 {
 		t.Error("no brain.rail_blocked for a refused close")
 	}
-	if !strings.Contains(h.model.Calls()[1].Text(), "sheepdog's own directory") {
+	if !strings.Contains(h.model.Calls()[1].Text(), "ava-voice's own directory") {
 		t.Errorf("the model did not read the refusal:\n%s", h.model.Calls()[1].Text())
 	}
 }

@@ -8,7 +8,7 @@ import (
 // FreeTrialNotice is the line the model pickers show after Google refused a
 // call on its free tier's daily limit. It says what happened, not what the key
 // is now, so it stays true when billing was turned on since.
-const FreeTrialNotice = "Google's free limit was reached. Add a DeepSeek or Anthropic key with sheepdog setup on your computer, or turn on billing for your Gemini key."
+const FreeTrialNotice = "Google's free limit was reached. Add a DeepSeek or Anthropic key with ava-voice setup on your computer, or turn on billing for your Gemini key."
 
 // freeTierSeenFor is how long the notice stays without a successful call: the
 // daily limit has reset by then.

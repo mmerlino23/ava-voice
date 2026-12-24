@@ -40,8 +40,8 @@ func TestFactoryCommandCLI(t *testing.T) {
 	t.Setenv("HOME", home)
 	t.Setenv("XDG_CONFIG_HOME", filepath.Join(home, ".config"))
 	t.Setenv("XDG_DATA_HOME", filepath.Join(home, ".local", "share"))
-	_ = os.Unsetenv("SHEEPDOG_HC_SOCKET")
-	t.Cleanup(func() { _ = os.Unsetenv("SHEEPDOG_HC_SOCKET") })
+	_ = os.Unsetenv("AVA_VOICE_HC_SOCKET")
+	t.Cleanup(func() { _ = os.Unsetenv("AVA_VOICE_HC_SOCKET") })
 
 	var gotOpts factory.DoctorOptions
 	var stubResults []onboard.Result
@@ -149,7 +149,7 @@ func TestFactoryCommandCLI(t *testing.T) {
 	})
 
 	t.Run("broken default config.toml fails even with --hc-socket", func(t *testing.T) {
-		defCfg := filepath.Join(home, ".config", "sheepdog", "config.toml")
+		defCfg := filepath.Join(home, ".config", "ava-voice", "config.toml")
 		if err := os.MkdirAll(filepath.Dir(defCfg), 0o700); err != nil {
 			t.Fatal(err)
 		}
@@ -172,7 +172,7 @@ func TestFactoryCommandCLI(t *testing.T) {
 
 	t.Run("valid default config.toml supplies herdr.hc_socket without overriding canary model", func(t *testing.T) {
 		stubResults = []onboard.Result{{Name: "herdr-core", Status: onboard.OK, Detail: "ok"}}
-		defCfg := filepath.Join(home, ".config", "sheepdog", "config.toml")
+		defCfg := filepath.Join(home, ".config", "ava-voice", "config.toml")
 		if err := os.MkdirAll(filepath.Dir(defCfg), 0o700); err != nil {
 			t.Fatal(err)
 		}
@@ -344,15 +344,15 @@ func TestFactoryPlanApplyCLI(t *testing.T) {
 	}))
 	t.Cleanup(srv.Close)
 	_, port, _ := net.SplitHostPort(srv.Listener.Addr().String())
-	t.Setenv("SHEEPDOG_WEB_PORT", port)
-	t.Setenv("SHEEPDOG_RUN_TOKEN", "tok-1")
+	t.Setenv("AVA_VOICE_WEB_PORT", port)
+	t.Setenv("AVA_VOICE_RUN_TOKEN", "tok-1")
 
 	plan := filepath.Join(home, "plan.json")
 	if err := os.WriteFile(plan, []byte(`{"tasks":[{"id":"T1","estimate_lines":50,"title":"feat: x"}]}`), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	// A run's terminal does not need the user's config file: break it.
-	cfgFile := filepath.Join(home, ".config", "sheepdog", "config.toml")
+	cfgFile := filepath.Join(home, ".config", "ava-voice", "config.toml")
 	if err := os.MkdirAll(filepath.Dir(cfgFile), 0o700); err != nil {
 		t.Fatal(err)
 	}
@@ -405,8 +405,8 @@ func TestFactoryReportReadyCLI(t *testing.T) {
 	}))
 	t.Cleanup(srv.Close)
 	_, port, _ := net.SplitHostPort(srv.Listener.Addr().String())
-	t.Setenv("SHEEPDOG_WEB_PORT", port)
-	t.Setenv("SHEEPDOG_RUN_TOKEN", "tok-worker-1")
+	t.Setenv("AVA_VOICE_WEB_PORT", port)
+	t.Setenv("AVA_VOICE_RUN_TOKEN", "tok-worker-1")
 
 	var out, errBuf bytes.Buffer
 	if code := run(context.Background(), []string{"factory", "report"}, &out, &errBuf); code != 2 {
@@ -540,8 +540,8 @@ func TestFactoryReportReadyProofsCLI(t *testing.T) {
 	}))
 	t.Cleanup(srv.Close)
 	_, port, _ := net.SplitHostPort(srv.Listener.Addr().String())
-	t.Setenv("SHEEPDOG_WEB_PORT", port)
-	t.Setenv("SHEEPDOG_RUN_TOKEN", "tok-worker-1")
+	t.Setenv("AVA_VOICE_WEB_PORT", port)
+	t.Setenv("AVA_VOICE_RUN_TOKEN", "tok-worker-1")
 
 	// Set up a main repo and a linked worktree (so .git is a file, not a dir).
 	mainRepo := filepath.Join(t.TempDir(), "main")
@@ -583,7 +583,7 @@ func TestFactoryReportReadyProofsCLI(t *testing.T) {
 		t.Fatalf("proofs = %+v, want 3", lastReq.Args.Proofs)
 	}
 	p0, p1, p2 := lastReq.Args.Proofs[0], lastReq.Args.Proofs[1], lastReq.Args.Proofs[2]
-	if p0.Outcome != "tests pass" || p0.Exit != 0 || !filepath.IsAbs(p0.OutputPath) || !strings.Contains(p0.OutputPath, "sheepdog-proofs") {
+	if p0.Outcome != "tests pass" || p0.Exit != 0 || !filepath.IsAbs(p0.OutputPath) || !strings.Contains(p0.OutputPath, "ava-voice-proofs") {
 		t.Fatalf("p0 = %+v", p0)
 	}
 	if b, err := os.ReadFile(p0.OutputPath); err != nil || !strings.Contains(string(b), "ok-out") || !strings.Contains(string(b), "ok-err") {
@@ -788,8 +788,8 @@ func TestFactoryRecapDecideCLI(t *testing.T) {
 	}))
 	t.Cleanup(srv.Close)
 	_, port, _ := net.SplitHostPort(srv.Listener.Addr().String())
-	t.Setenv("SHEEPDOG_WEB_PORT", port)
-	t.Setenv("SHEEPDOG_RUN_TOKEN", "tok-coord-1")
+	t.Setenv("AVA_VOICE_WEB_PORT", port)
+	t.Setenv("AVA_VOICE_RUN_TOKEN", "tok-coord-1")
 
 	var out, errBuf bytes.Buffer
 	code := run(context.Background(), []string{
@@ -836,8 +836,8 @@ func TestFactoryTaskAndAmendCLI(t *testing.T) {
 	}))
 	t.Cleanup(srv.Close)
 	_, port, _ := net.SplitHostPort(srv.Listener.Addr().String())
-	t.Setenv("SHEEPDOG_WEB_PORT", port)
-	t.Setenv("SHEEPDOG_RUN_TOKEN", "tok-coord-1")
+	t.Setenv("AVA_VOICE_WEB_PORT", port)
+	t.Setenv("AVA_VOICE_RUN_TOKEN", "tok-coord-1")
 
 	var out, errBuf bytes.Buffer
 	if code := run(context.Background(), []string{"factory", "task", "send-back", "T1", "--why", "tests missing"}, &out, &errBuf); code != 0 {
@@ -883,8 +883,8 @@ func setupProofTestEnv(t *testing.T) (wt string, lastProofs *[]flow.Proof) {
 	}))
 	t.Cleanup(srv.Close)
 	_, port, _ := net.SplitHostPort(srv.Listener.Addr().String())
-	t.Setenv("SHEEPDOG_WEB_PORT", port)
-	t.Setenv("SHEEPDOG_RUN_TOKEN", "tok-worker-1")
+	t.Setenv("AVA_VOICE_WEB_PORT", port)
+	t.Setenv("AVA_VOICE_RUN_TOKEN", "tok-worker-1")
 
 	mainRepo := filepath.Join(t.TempDir(), "main")
 	wt = filepath.Join(t.TempDir(), "wt")
@@ -1017,8 +1017,8 @@ func TestFactoryReportReadyTouchedSkippedCLI(t *testing.T) {
 	}))
 	t.Cleanup(srv.Close)
 	_, port, _ := net.SplitHostPort(srv.Listener.Addr().String())
-	t.Setenv("SHEEPDOG_WEB_PORT", port)
-	t.Setenv("SHEEPDOG_RUN_TOKEN", "tok-worker-1")
+	t.Setenv("AVA_VOICE_WEB_PORT", port)
+	t.Setenv("AVA_VOICE_RUN_TOKEN", "tok-worker-1")
 
 	repo := t.TempDir()
 	gitRun := func(args ...string) {
@@ -1109,7 +1109,7 @@ func TestFactoryTemplatesNameRealCommands(t *testing.T) {
 			t.Fatal(err)
 		}
 		found := 0
-		for _, span := range regexp.MustCompile("`\\{sheepdog\\} factory ([^`]+)`").FindAllStringSubmatch(string(raw), -1) {
+		for _, span := range regexp.MustCompile("`\\{ava-voice\\} factory ([^`]+)`").FindAllStringSubmatch(string(raw), -1) {
 			found++
 			words := strings.Fields(span[1])
 			subs := []string{""}
@@ -1131,7 +1131,7 @@ func TestFactoryTemplatesNameRealCommands(t *testing.T) {
 			}
 		}
 		if found == 0 && role != "reviewer" {
-			t.Errorf("%s: no `{sheepdog} factory` command found; the check reads nothing", role)
+			t.Errorf("%s: no `{ava-voice} factory` command found; the check reads nothing", role)
 		}
 	}
 }

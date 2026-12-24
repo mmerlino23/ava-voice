@@ -39,7 +39,7 @@ func TestVerify1CoordinatorIdentity(t *testing.T) {
 		h := newProjectHarness(t, "Goal")
 		h.pass()
 		address := h.state().Project.RunID
-		h.srv.Add(hc.Terminal{Address: address, State: "live", Name: "unrelated", Labels: map[string]string{"sheepdog.run": "another-run"}})
+		h.srv.Add(hc.Terminal{Address: address, State: "live", Name: "unrelated", Labels: map[string]string{"ava-voice.run": "another-run"}})
 		h.pass()
 		if r := h.state().Project.Run; r == nil || r.Result != flow.EndLost {
 			t.Fatalf("after address reuse = %+v, want R33 lost", r)
@@ -289,8 +289,8 @@ func TestVerify13ReviewerUsesLaunchedWorkerModel(t *testing.T) {
 		t.Fatal(err)
 	}
 	worker, err := l.client.Get(ctx, a.RunID)
-	if err != nil || worker.Labels["sheepdog.model"] != "opus" {
-		t.Fatalf("worker model=%q err=%v, want opus", worker.Labels["sheepdog.model"], err)
+	if err != nil || worker.Labels["ava-voice.model"] != "opus" {
+		t.Fatalf("worker model=%q err=%v, want opus", worker.Labels["ava-voice.model"], err)
 	}
 	delete(tk.Request, flow.RoleWorker) // Changing the request doesn't change the worker that did the work.
 	if _, _, err := l.eng.execStartReviewer(ctx, l.id, &s, 0, flow.Facts{}); err != nil {

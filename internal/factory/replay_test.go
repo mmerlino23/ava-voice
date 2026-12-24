@@ -44,18 +44,18 @@ func filled(role, tmpl string) string {
 		Rejects: []flow.Reject{{Head: "c1", Round: 1, Why: "the cache key is right"}}}
 	switch role {
 	case "coordinator", "greeting":
-		return coordinatorPrompt(tmpl, flow.Project{Folder: "/repo", Goal: "Add a greeting."}, "sheepdog")
+		return coordinatorPrompt(tmpl, flow.Project{Folder: "/repo", Goal: "Add a greeting."}, "ava-voice")
 	case "worker":
-		return workerPrompt(tmpl, t, a, "sheepdog")
+		return workerPrompt(tmpl, t, a, "ava-voice")
 	case "retro":
 		e := &Engine{}
-		return e.retroPrompt(tmpl, t, a, flow.DefaultSettings(), "c1", "git diff b..c1", 80, 4, "sheepdog", "/tmp/draft.md")
+		return e.retroPrompt(tmpl, t, a, flow.DefaultSettings(), "c1", "git diff b..c1", 80, 4, "ava-voice", "/tmp/draft.md")
 	case "plan_reviewer":
 		facts := "Goal: Add a greeting.\nTasks under review:\n- T1 feat: add Greet (for_whom: CLI callers; if_skipped: no greeting; smallest: one Greet func; not_doing: i18n; estimate: 50)\n- T2 feat: verbose flag (for_whom: debuggers; if_skipped: an optional item from the backlog; smallest: --verbose; not_doing: log levels; estimate: 40)\n- T3 feat: persist count (for_whom: users; if_skipped: no count; smallest: write count to state.json; not_doing: history; estimate: 60)\nAccepted tasks: (none)"
-		return fill(tmpl, "{facts}", facts, "{findings_path}", "/tmp/plan-draft.md", "{sheepdog}", "sheepdog", "{code}", "abc123")
+		return fill(tmpl, "{facts}", facts, "{findings_path}", "/tmp/plan-draft.md", "{ava-voice}", "ava-voice", "{code}", "abc123")
 	}
 	e := &Engine{}
-	prompt, err := e.reviewerPromptWith(context.Background(), tmpl, t, a, "c1", flow.RoundFull, "git diff b..c1", e.rejectionPrompt("p", "T1", a, "c1"), 2, "sheepdog", "/tmp/draft.md")
+	prompt, err := e.reviewerPromptWith(context.Background(), tmpl, t, a, "c1", flow.RoundFull, "git diff b..c1", e.rejectionPrompt("p", "T1", a, "c1"), 2, "ava-voice", "/tmp/draft.md")
 	if err != nil {
 		panic(err)
 	}
@@ -161,8 +161,8 @@ func TestTemplatesShortAndSourced(t *testing.T) {
 			t.Errorf("%s: filled prompt keeps %q:\n%s", role, m, p)
 		}
 	}
-	if !strings.Contains(coordinatorTemplate, "{sheepdog} factory plan reject") {
-		t.Errorf("coordinator.md missing `{sheepdog} factory plan reject` (prompts.md 5.1, plan.md 11.3)")
+	if !strings.Contains(coordinatorTemplate, "{ava-voice} factory plan reject") {
+		t.Errorf("coordinator.md missing `{ava-voice} factory plan reject` (prompts.md 5.1, plan.md 11.3)")
 	}
 }
 

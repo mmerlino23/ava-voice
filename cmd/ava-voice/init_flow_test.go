@@ -325,8 +325,8 @@ func TestFlowFreshInstallDefaultsAreFree(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			*prompts = nil
 			r := runFlow(t, tc.stdin)
-			if r.code != 0 || !strings.Contains(r.out, tc.want) || strings.Contains(r.out, "Step 1") || r.env["SHEEPDOG_BRAIN_PROVIDER"] != "gemini" {
-				t.Fatalf("code %d, orchestrator %q\n%s", r.code, r.env["SHEEPDOG_BRAIN_PROVIDER"], r.out)
+			if r.code != 0 || !strings.Contains(r.out, tc.want) || strings.Contains(r.out, "Step 1") || r.env["AVA_VOICE_BRAIN_PROVIDER"] != "gemini" {
+				t.Fatalf("code %d, orchestrator %q\n%s", r.code, r.env["AVA_VOICE_BRAIN_PROVIDER"], r.out)
 			}
 			if use := onboard.DataUse("gemini", "gemini"); strings.Count(r.out, use) != 1 {
 				t.Errorf("want once: %s\n%s", use, r.out)
@@ -348,8 +348,8 @@ func TestFlowKeyWithoutNetwork(t *testing.T) {
 		want  string
 	}{
 		"saved unchecked": {true, answers("2", flowGemini, "", "", "", "", "n"), 0, "Not checked."},
-		"three tries":     {true, answers("2", flowGemini, "n", "", "n", "", "n"), 1, "When the network works, run sheepdog setup again"},
-		"a bad key":       {false, answers("2", "bad", "bad", "bad"), 1, "no working key after 3 tries, so nothing was saved. Get a key at the address above, then run sheepdog setup again"},
+		"three tries":     {true, answers("2", flowGemini, "n", "", "n", "", "n"), 1, "When the network works, run ava-voice setup again"},
+		"a bad key":       {false, answers("2", "bad", "bad", "bad"), 1, "no working key after 3 tries, so nothing was saved. Get a key at the address above, then run ava-voice setup again"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			fakeFlowAPI(t)
@@ -378,7 +378,7 @@ func TestFlowEnterKeepsASavedDeepSeekChoice(t *testing.T) {
 	fakeService(t)
 	dir := t.TempDir()
 	envPath := filepath.Join(dir, ".env")
-	saved := "GEMINI_API_KEY=" + flowGemini + "\nDEEPSEEK_API_KEY=" + flowDeepSeek + "\nSHEEPDOG_BRAIN_PROVIDER=deepseek\n"
+	saved := "GEMINI_API_KEY=" + flowGemini + "\nDEEPSEEK_API_KEY=" + flowDeepSeek + "\nAVA_VOICE_BRAIN_PROVIDER=deepseek\n"
 	if err := os.WriteFile(envPath, []byte(saved), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -387,8 +387,8 @@ func TestFlowEnterKeepsASavedDeepSeekChoice(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if code != 0 || !strings.Contains(out, "Starting point: DeepSeek") || env["SHEEPDOG_BRAIN_PROVIDER"] != "deepseek" {
-		t.Fatalf("code %d, orchestrator %q\n%s", code, env["SHEEPDOG_BRAIN_PROVIDER"], out)
+	if code != 0 || !strings.Contains(out, "Starting point: DeepSeek") || env["AVA_VOICE_BRAIN_PROVIDER"] != "deepseek" {
+		t.Fatalf("code %d, orchestrator %q\n%s", code, env["AVA_VOICE_BRAIN_PROVIDER"], out)
 	}
 }
 
@@ -415,7 +415,7 @@ func TestFlowEnterKeepsTheSavedModel(t *testing.T) {
 				keyPrompts(t)
 				dir := t.TempDir()
 				cfgPath, envPath := filepath.Join(dir, "config.toml"), filepath.Join(dir, ".env")
-				cfg, env := "[gemini.vertex]\nproject = \"my-project\"\n", keys+"SHEEPDOG_BRAIN_PROVIDER="+provider+"\n"
+				cfg, env := "[gemini.vertex]\nproject = \"my-project\"\n", keys+"AVA_VOICE_BRAIN_PROVIDER="+provider+"\n"
 				if pr, ok := onboard.CompatPreset(initPresets(), provider); ok {
 					cfg += "[[brain.openai_compat]]\nname = \"" + provider + "\"\nbase_url = \"" + pr.BaseURL + "\"\nmodel = \"" + saved + "\"\n"
 				}
@@ -423,7 +423,7 @@ func TestFlowEnterKeepsTheSavedModel(t *testing.T) {
 					cfg += "[brain]\nmodel = \"" + saved + "\"\n"
 				}
 				if where == "env" {
-					env += "SHEEPDOG_BRAIN_MODEL=" + saved + "\n"
+					env += "AVA_VOICE_BRAIN_MODEL=" + saved + "\n"
 				}
 				if err := errors.Join(os.WriteFile(cfgPath, []byte(cfg), 0o600), os.WriteFile(envPath, []byte(env), 0o600)); err != nil {
 					t.Fatal(err)
@@ -431,8 +431,8 @@ func TestFlowEnterKeepsTheSavedModel(t *testing.T) {
 				var out bytes.Buffer
 				code := runInit(context.Background(), []string{"--config", cfgPath}, strings.NewReader(strings.Repeat("\n", 30)), &out, &out)
 				got, _ := onboard.ReadEnvFile(envPath)
-				if code != 0 || got["SHEEPDOG_BRAIN_PROVIDER"] != provider || got["SHEEPDOG_BRAIN_MODEL"] != saved {
-					t.Errorf("code %d: %s on %q, want %s on %q\n%s", code, got["SHEEPDOG_BRAIN_PROVIDER"], got["SHEEPDOG_BRAIN_MODEL"], provider, saved, out.String())
+				if code != 0 || got["AVA_VOICE_BRAIN_PROVIDER"] != provider || got["AVA_VOICE_BRAIN_MODEL"] != saved {
+					t.Errorf("code %d: %s on %q, want %s on %q\n%s", code, got["AVA_VOICE_BRAIN_PROVIDER"], got["AVA_VOICE_BRAIN_MODEL"], provider, saved, out.String())
 				}
 			})
 		}
@@ -483,14 +483,14 @@ func TestFlowSavedLocalModelNoLongerInstalled(t *testing.T) {
 	cfgPath, envPath := filepath.Join(dir, "config.toml"), filepath.Join(dir, ".env")
 	ollama, _ := onboard.CompatPreset(initPresets(), "ollama")
 	cfg := "[[brain.openai_compat]]\nname = \"ollama\"\nbase_url = \"" + ollama.BaseURL + "\"\nmodel = \"gone:7b\"\n"
-	env := "GEMINI_API_KEY=" + flowGemini + "\nSHEEPDOG_BRAIN_PROVIDER=ollama\nSHEEPDOG_BRAIN_MODEL=gone:7b\n"
+	env := "GEMINI_API_KEY=" + flowGemini + "\nAVA_VOICE_BRAIN_PROVIDER=ollama\nAVA_VOICE_BRAIN_MODEL=gone:7b\n"
 	if err := errors.Join(os.WriteFile(cfgPath, []byte(cfg), 0o600), os.WriteFile(envPath, []byte(env), 0o600)); err != nil {
 		t.Fatal(err)
 	}
 	code, out := runInitTest(t, strings.Repeat("\n", 30), "--config", cfgPath)
 	got, _ := onboard.ReadEnvFile(envPath)
-	if code != 0 || got["SHEEPDOG_BRAIN_MODEL"] != "llama3.2" || !strings.Contains(out, "gone:7b is not installed") {
-		t.Errorf("code %d, model %q\n%s", code, got["SHEEPDOG_BRAIN_MODEL"], out)
+	if code != 0 || got["AVA_VOICE_BRAIN_MODEL"] != "llama3.2" || !strings.Contains(out, "gone:7b is not installed") {
+		t.Errorf("code %d, model %q\n%s", code, got["AVA_VOICE_BRAIN_MODEL"], out)
 	}
 }
 
@@ -500,7 +500,7 @@ func TestFlowLocalServerNotRunning(t *testing.T) {
 	// LM Studio (8) is down: it is reported with the fix, "s" types the
 	// model name instead.
 	r := runFlow(t, answers("5", "1", flowGemini, "", "", "8", "s", "my-model", "n", "n"))
-	if r.code != 0 || !strings.Contains(r.out, "LM Studio is not running. Start LM Studio, then press Check again.") || r.env["SHEEPDOG_BRAIN_MODEL"] != "my-model" {
+	if r.code != 0 || !strings.Contains(r.out, "LM Studio is not running. Start LM Studio, then press Check again.") || r.env["AVA_VOICE_BRAIN_MODEL"] != "my-model" {
 		t.Fatalf("code %d\n%s", r.code, r.out)
 	}
 }
@@ -519,7 +519,7 @@ func TestFlowOpenRouterListsToolModelsFirst(t *testing.T) {
 	if i < 0 || j < i || k < j {
 		t.Errorf("list order:\n%s", r.out)
 	}
-	if r.env["SHEEPDOG_BRAIN_PROVIDER"] != "openrouter" || r.env["SHEEPDOG_BRAIN_MODEL"] != "vendor/with-tools" || r.env["OPENROUTER_API_KEY"] != flowRouter {
+	if r.env["AVA_VOICE_BRAIN_PROVIDER"] != "openrouter" || r.env["AVA_VOICE_BRAIN_MODEL"] != "vendor/with-tools" || r.env["OPENROUTER_API_KEY"] != flowRouter {
 		t.Errorf("env %v", names(r.env))
 	}
 	if len(*prompts) != 2 || !strings.Contains((*prompts)[1], "openrouter API key") {
@@ -541,14 +541,14 @@ func TestFlowGPTLiveAndOpenAIOrchestratorReusingTheKey(t *testing.T) {
 	if len(*prompts) != 1 {
 		t.Errorf("key prompts %v: the voice key is reused", *prompts)
 	}
-	if r.env["SHEEPDOG_VOICE_PROVIDER"] != "openai" || r.env["SHEEPDOG_VOICE_OPENAI_MODEL"] != "gpt-live-2" || r.env["OPENAI_API_KEY"] != flowOpenAI {
+	if r.env["AVA_VOICE_VOICE_PROVIDER"] != "openai" || r.env["AVA_VOICE_VOICE_OPENAI_MODEL"] != "gpt-live-2" || r.env["OPENAI_API_KEY"] != flowOpenAI {
 		t.Errorf("voice env %v", names(r.env))
 	}
 	if _, ok := r.env["OPENAI_ORCH_API_KEY"]; ok {
 		t.Error("the voice key was copied to the orchestrator's entry")
 	}
-	if r.env["SHEEPDOG_BRAIN_PROVIDER"] != "openai" || r.env["SHEEPDOG_BRAIN_MODEL"] != "gpt-5-mini" || !strings.Contains(r.cfg, `api_key_env = "OPENAI_API_KEY"`) {
-		t.Errorf("brain %q %q\n%s", r.env["SHEEPDOG_BRAIN_PROVIDER"], r.env["SHEEPDOG_BRAIN_MODEL"], r.cfg)
+	if r.env["AVA_VOICE_BRAIN_PROVIDER"] != "openai" || r.env["AVA_VOICE_BRAIN_MODEL"] != "gpt-5-mini" || !strings.Contains(r.cfg, `api_key_env = "OPENAI_API_KEY"`) {
+		t.Errorf("brain %q %q\n%s", r.env["AVA_VOICE_BRAIN_PROVIDER"], r.env["AVA_VOICE_BRAIN_MODEL"], r.cfg)
 	}
 	if !strings.Contains(r.out, "openai tools") || !strings.Contains(r.out, "Cost: $0.05/min of open session · pay per use") {
 		t.Errorf("output:\n%s", r.out)
@@ -573,7 +573,7 @@ func TestFlowVertexVoiceAndOrchestrator(t *testing.T) {
 	if len(*prompts) != 1 {
 		t.Errorf("key prompts %v: the project and key are asked once", *prompts)
 	}
-	if r.env["VERTEX_API_KEY"] != flowVertex || r.env["SHEEPDOG_GEMINI_BACKEND"] != "vertex" || r.env["SHEEPDOG_BRAIN_PROVIDER"] != "vertex" {
+	if r.env["VERTEX_API_KEY"] != flowVertex || r.env["AVA_VOICE_GEMINI_BACKEND"] != "vertex" || r.env["AVA_VOICE_BRAIN_PROVIDER"] != "vertex" {
 		t.Errorf("env %v", names(r.env))
 	}
 	if !strings.Contains(r.cfg, `project = "my-project"`) || !strings.Contains(r.cfg, `location = "us-central1"`) {
@@ -606,18 +606,18 @@ func TestFlowNonInteractiveFlags(t *testing.T) {
 	// A card.
 	t.Setenv("DEEPSEEK_API_KEY", flowDeepSeek)
 	r := runFlow(t, "", "--non-interactive", "--card", "recommended", "--voice-name", "Puck")
-	if r.code != 0 || r.env["SHEEPDOG_BRAIN_PROVIDER"] != "deepseek" || r.env["DEEPSEEK_API_KEY"] != flowDeepSeek || !strings.Contains(r.out, "Starting point: DeepSeek") {
+	if r.code != 0 || r.env["AVA_VOICE_BRAIN_PROVIDER"] != "deepseek" || r.env["DEEPSEEK_API_KEY"] != flowDeepSeek || !strings.Contains(r.out, "Starting point: DeepSeek") {
 		t.Fatalf("recommended: code %d\n%s", r.code, r.out)
 	}
 	// Custom with flags: a preset, a model, a Live model.
 	r = runFlow(t, "", "--non-interactive", "--orchestrator", "openrouter", "--model", "vendor/with-tools", "--voice-model", "gemini-3.5-live")
-	if r.code != 0 || r.env["SHEEPDOG_BRAIN_PROVIDER"] != "openrouter" || r.env["SHEEPDOG_BRAIN_MODEL"] != "vendor/with-tools" || r.env["SHEEPDOG_GEMINI_MODEL"] != "gemini-3.5-live" {
+	if r.code != 0 || r.env["AVA_VOICE_BRAIN_PROVIDER"] != "openrouter" || r.env["AVA_VOICE_BRAIN_MODEL"] != "vendor/with-tools" || r.env["AVA_VOICE_GEMINI_MODEL"] != "gemini-3.5-live" {
 		t.Fatalf("openrouter: code %d\n%s", r.code, r.out)
 	}
 	// A local preset picks its suggested model; the key checks and model
 	// list go to the fake.
 	r = runFlow(t, "", "--non-interactive", "--orchestrator", "ollama")
-	if r.code != 0 || r.env["SHEEPDOG_BRAIN_MODEL"] != "llama3.2" {
+	if r.code != 0 || r.env["AVA_VOICE_BRAIN_MODEL"] != "llama3.2" {
 		t.Fatalf("ollama: code %d\n%s", r.code, r.out)
 	}
 	// A missing key or an unknown choice is an error and writes nothing.
@@ -640,7 +640,7 @@ func TestFlowNonInteractiveVertexAndToolTest(t *testing.T) {
 	t.Setenv("VERTEX_API_KEY", flowVertex)
 	t.Setenv("ANTHROPIC_API_KEY", flowAnthropic)
 	r := runFlow(t, "", "--non-interactive", "--voice", "vertex", "--vertex-project", "p-1", "--vertex-location", "us-central1", "--orchestrator", "anthropic", "--model", "claude-sonnet-5-5")
-	if r.code != 0 || r.env["VERTEX_API_KEY"] != flowVertex || r.env["SHEEPDOG_BRAIN_MODEL"] != "claude-sonnet-5-5" || !strings.Contains(r.cfg, `project = "p-1"`) {
+	if r.code != 0 || r.env["VERTEX_API_KEY"] != flowVertex || r.env["AVA_VOICE_BRAIN_MODEL"] != "claude-sonnet-5-5" || !strings.Contains(r.cfg, `project = "p-1"`) {
 		t.Fatalf("code %d\n%s", r.code, r.out)
 	}
 	if !strings.Contains(r.out, "$2/$10 per million tokens") {
@@ -654,13 +654,13 @@ func TestFlowLegacyFlagsStillWork(t *testing.T) {
 	t.Setenv("GEMINI_API_KEY", flowGemini)
 	t.Setenv("MY_API_KEY", "sk-flow-mine")
 	r := runFlow(t, "", "--non-interactive", "--orchestrator", "compat", "--compat-name", "mine", "--compat-base-url", "http://mine.down/v1", "--compat-model", "m1", "--compat-key-env", "MY_API_KEY", "--skip-validate")
-	if r.code != 0 || r.env["MY_API_KEY"] != "sk-flow-mine" || r.env["SHEEPDOG_BRAIN_PROVIDER"] != "mine" || !strings.Contains(r.cfg, `api_key_env = "MY_API_KEY"`) {
+	if r.code != 0 || r.env["MY_API_KEY"] != "sk-flow-mine" || r.env["AVA_VOICE_BRAIN_PROVIDER"] != "mine" || !strings.Contains(r.cfg, `api_key_env = "MY_API_KEY"`) {
 		t.Fatalf("code %d\n%s\n%s", r.code, r.out, r.cfg)
 	}
 	// --skip-validate saved the keys unchecked: the run says so for each
 	// and names doctor, so a wrong key is not first found on the phone.
 	for _, env := range []string{"GEMINI_API_KEY", "MY_API_KEY"} {
-		if !strings.Contains(r.out, env+" will be saved without checking it (--skip-validate): run sheepdog doctor to check it") {
+		if !strings.Contains(r.out, env+" will be saved without checking it (--skip-validate): run ava-voice doctor to check it") {
 			t.Errorf("no unchecked notice for %s:\n%s", env, r.out)
 		}
 	}
@@ -672,7 +672,7 @@ func TestFlowMissingKeyNamesACommand(t *testing.T) {
 	fakeFlowAPI(t)
 	noOnboardKeys(t)
 	r := runFlow(t, "", "--non-interactive", "--orchestrator", "deepseek")
-	if r.code == 0 || !strings.Contains(r.out, "fix: the person runs sheepdog keys set gemini") {
+	if r.code == 0 || !strings.Contains(r.out, "fix: the person runs ava-voice keys set gemini") {
 		t.Errorf("code %d\n%s", r.code, r.out)
 	}
 }
@@ -727,7 +727,7 @@ func TestFlowSonnetCardOverSavedOpus(t *testing.T) {
 		fakeService(t)
 		dir := t.TempDir()
 		envPath := filepath.Join(dir, ".env")
-		env := "GEMINI_API_KEY=" + flowGemini + "\nANTHROPIC_API_KEY=" + flowAnthropic + "\nSHEEPDOG_BRAIN_PROVIDER=anthropic\nSHEEPDOG_BRAIN_MODEL=claude-opus-5-5\n"
+		env := "GEMINI_API_KEY=" + flowGemini + "\nANTHROPIC_API_KEY=" + flowAnthropic + "\nAVA_VOICE_BRAIN_PROVIDER=anthropic\nAVA_VOICE_BRAIN_MODEL=claude-opus-5-5\n"
 		if err := os.WriteFile(envPath, []byte(env), 0o600); err != nil {
 			t.Fatal(err)
 		}
@@ -757,7 +757,7 @@ func TestFlowVoiceFromAnotherEnvFile(t *testing.T) {
 	fakeService(t)
 	keyPrompts(t)
 	dir := t.TempDir()
-	t.Setenv("SHEEPDOG_DATA_DIR", dir)
+	t.Setenv("AVA_VOICE_DATA_DIR", dir)
 	if err := daemon.WriteEnvRecord(dir, daemon.EnvRecord{Path: filepath.Join(dir, "project.env"), HadKeys: true}); err != nil {
 		t.Fatal(err)
 	}
@@ -812,13 +812,13 @@ func TestFlowNoVoice(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if code != 0 || !strings.Contains(out.String(), step.want) || env["SHEEPDOG_VOICE_ENABLED"] != step.enabled || len(*prompts) != step.keys {
-			t.Fatalf("%s: code %d, enabled %q, key prompts %v\n%s", step.name, code, env["SHEEPDOG_VOICE_ENABLED"], *prompts, out.String())
+		if code != 0 || !strings.Contains(out.String(), step.want) || env["AVA_VOICE_VOICE_ENABLED"] != step.enabled || len(*prompts) != step.keys {
+			t.Fatalf("%s: code %d, enabled %q, key prompts %v\n%s", step.name, code, env["AVA_VOICE_VOICE_ENABLED"], *prompts, out.String())
 		}
 		if step.keys == 0 && len(env) != 1 {
 			t.Errorf("%s: saved %v, want only the choice", step.name, names(env))
 		}
-		if step.keys > 0 && (env["GEMINI_API_KEY"] != flowGemini || env["SHEEPDOG_VOICE_PROVIDER"] != "gemini") {
+		if step.keys > 0 && (env["GEMINI_API_KEY"] != flowGemini || env["AVA_VOICE_VOICE_PROVIDER"] != "gemini") {
 			t.Errorf("%s: the saved key or voice is gone: %v", step.name, names(env))
 		}
 	}

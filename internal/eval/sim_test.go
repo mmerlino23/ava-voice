@@ -71,7 +71,7 @@ func TestRunSimScriptedConversation(t *testing.T) {
 		t.Fatalf("actions = %+v", run.Actions)
 	}
 	text := renderSim(run.Transcript)
-	for _, want := range []string{"CEO: why is bench-codex's test failing?", "Sheepdog: add ignores", "CEO: ok, tell it to fix it", "Sheepdog: Told bench-codex", "Sheepdog (unprompted): bench-codex fixed it"} {
+	for _, want := range []string{"CEO: why is bench-codex's test failing?", "Ava Voice: add ignores", "CEO: ok, tell it to fix it", "Ava Voice: Told bench-codex", "Ava Voice (unprompted): bench-codex fixed it"} {
 		if !strings.Contains(text, want) {
 			t.Errorf("transcript lacks %q:\n%s", want, text)
 		}
@@ -80,7 +80,7 @@ func TestRunSimScriptedConversation(t *testing.T) {
 		t.Errorf("verdicts = %+v", run.Verdicts)
 	}
 	in := fj.Inputs()[len(fj.Inputs())-1]
-	if !strings.Contains(in.Facts, `sheepdog sent bench-codex the prompt "Fix add()`) || !strings.Contains(in.Facts, "bench-codex is now done") {
+	if !strings.Contains(in.Facts, `ava-voice sent bench-codex the prompt "Fix add()`) || !strings.Contains(in.Facts, "bench-codex is now done") {
 		t.Errorf("judge facts lack the action or the worker change:\n%s", in.Facts)
 	}
 }
@@ -151,7 +151,7 @@ func TestSimTurnOf(t *testing.T) {
 	if tt, ok := simTurnOf(end); !ok || tt.Kind != TurnEnd || !tt.GoalMet || tt.Reason != "done" {
 		t.Errorf("end_call = %+v", tt)
 	}
-	wait := braintest.Response(braintest.Step{Calls: []*genai.FunctionCall{braintest.FC("wait_for_sheepdog", map[string]any{"seconds": float64(20)})}})
+	wait := braintest.Response(braintest.Step{Calls: []*genai.FunctionCall{braintest.FC("wait_for_ava-voice", map[string]any{"seconds": float64(20)})}})
 	if tt, _ := simTurnOf(wait); tt.Kind != TurnWait || tt.WaitSeconds != 20 {
 		t.Errorf("wait = %+v", tt)
 	}
@@ -165,7 +165,7 @@ func TestSimTurnOf(t *testing.T) {
 }
 
 func TestSimUserContentsAlternate(t *testing.T) {
-	cs := simUserContents([]SimLine{{Who: "push", Text: "x blocked"}, {Who: "ceo", Text: "yes"}, {Who: "sheepdog", Text: "done"}, {Who: "push", Text: "y finished"}, {Who: "ceo", Text: "thanks"}})
+	cs := simUserContents([]SimLine{{Who: "push", Text: "x blocked"}, {Who: "ceo", Text: "yes"}, {Who: "ava-voice", Text: "done"}, {Who: "push", Text: "y finished"}, {Who: "ceo", Text: "thanks"}})
 	roles := []string{}
 	for _, c := range cs {
 		roles = append(roles, c.Role)

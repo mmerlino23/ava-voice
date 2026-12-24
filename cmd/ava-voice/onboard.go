@@ -34,18 +34,18 @@ var (
 )
 
 func printDoctorUsage(w io.Writer) {
-	fprintln(w, "usage: sheepdog doctor [flags]")
+	fprintln(w, "usage: ava-voice doctor [flags]")
 	fprintln(w, "")
 	fprintln(w, "Checks the setup and prints one line per check with the fix: herdr-tui or")
-	fprintln(w, "herdr-core and its backend, the herdr-app panel, Sheepdog.app on macOS,")
+	fprintln(w, "herdr-core and its backend, the herdr-app panel, Ava Voice.app on macOS,")
 	fprintln(w, "every configured key (live and cheap; the balance where the API shows it),")
 	fprintln(w, "a tool-calling probe on OpenAI-compatible orchestrators (a few tokens),")
 	fprintln(w, "the orchestrator and voice providers, the web port, the bind address,")
 	fprintln(w, "the project folders, push and the secret files' permissions. Exit 1 on any FAIL.")
 	fprintln(w, "")
 	fprintln(w, "flags:")
-	fprintln(w, "  --config PATH     config file (default ~/.config/sheepdog/config.toml)")
-	fprintln(w, "  --env-file PATH   env file (default ./.env, else ~/.config/sheepdog/.env, as serve)")
+	fprintln(w, "  --config PATH     config file (default ~/.config/ava-voice/config.toml)")
+	fprintln(w, "  --env-file PATH   env file (default ./.env, else ~/.config/ava-voice/.env, as serve)")
 	fprintln(w, "  --no-probe        skip the tool-calling probe (no tokens spent)")
 	fprintln(w, "  --json            the checks as JSON for an agent (fields: https://github.com/kccarlos/herdr-sheepdog/blob/main/docs/commands.md); same exit code")
 	fprintln(w, "  --report          print a diagnostic bundle for a bug report instead: versions,")
@@ -75,7 +75,7 @@ func runDoctor(ctx context.Context, args []string, stdout, stderr io.Writer) int
 		return 2
 	}
 	if *asJSON && *report {
-		fprintln(stderr, "sheepdog doctor: --json prints the checks; --report prints the bundle as text. Pick one.")
+		fprintln(stderr, "ava-voice doctor: --json prints the checks; --report prints the bundle as text. Pick one.")
 		return 2
 	}
 	envPath := *envFile
@@ -105,14 +105,14 @@ func runDoctor(ctx context.Context, args []string, stdout, stderr io.Writer) int
 			return 0
 		}
 		if werr := os.WriteFile(*out, []byte(text+"\n"), 0o600); werr != nil {
-			fprintf(stderr, "sheepdog doctor: %v\n", werr)
+			fprintf(stderr, "ava-voice doctor: %v\n", werr)
 			return 1
 		}
 		fprintf(stdout, "wrote %s: review it, then paste it into a GitHub issue (https://github.com/%s/issues/new)\n", *out, releaseRepo)
 		return 0
 	}
 	if err != nil {
-		return printDoctor(stdout, []onboard.Result{{Name: "config", Status: onboard.Fail, Detail: err.Error(), Fix: "fix the file, or move it away and run sheepdog init"}}, *asJSON, true)
+		return printDoctor(stdout, []onboard.Result{{Name: "config", Status: onboard.Fail, Detail: err.Error(), Fix: "fix the file, or move it away and run ava-voice init"}}, *asJSON, true)
 	}
 	src := cfgPath
 	if _, err := os.Stat(cfgPath); err != nil {
@@ -183,7 +183,7 @@ func installedServicePATH() (bool, string) {
 	if err != nil || home == "" {
 		return false, ""
 	}
-	m := service.Manager{Spec: service.Spec{OS: runtimeGOOS, Binary: "/bin/sheepdog", Home: home}}
+	m := service.Manager{Spec: service.Spec{OS: runtimeGOOS, Binary: "/bin/ava-voice", Home: home}}
 	if pathVal, ok := m.InstalledPATH(); ok {
 		return true, pathVal
 	}
@@ -259,7 +259,7 @@ func (p *prompter) readLine() (string, error) {
 	s, err := p.r.ReadString('\n')
 	if err != nil && (!errors.Is(err, io.EOF) || s == "") {
 		if errors.Is(err, io.EOF) && p.tty == nil {
-			return "", errors.New("no terminal to ask in: run this in your own terminal, or run sheepdog setup --non-interactive (sheepdog agent-guide)")
+			return "", errors.New("no terminal to ask in: run this in your own terminal, or run ava-voice setup --non-interactive (ava-voice agent-guide)")
 		}
 		if errors.Is(err, io.EOF) {
 			return "", errors.New("input ended")

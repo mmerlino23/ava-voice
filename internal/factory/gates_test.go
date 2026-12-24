@@ -776,7 +776,7 @@ func TestReviewRecapWakeIgnoresEarlierN31Answer(t *testing.T) {
 			AnsweredBy: "owner", At: t0, AnsweredAt: t0,
 		}},
 	}
-	holdWake(&st, 0, "N6", "a recap is open", "wake_coordinator@recap@1", flow.Facts{}, "sheepdog", t0.Add(time.Minute))
+	holdWake(&st, 0, "N6", "a recap is open", "wake_coordinator@recap@1", flow.Facts{}, "ava-voice", t0.Add(time.Minute))
 	if len(st.Project.Wakes) != 1 {
 		t.Fatalf("wakes = %d, want 1", len(st.Project.Wakes))
 	}
@@ -792,7 +792,7 @@ func TestReviewRecapWakeIgnoresEarlierN31Answer(t *testing.T) {
 		AskedBy: flow.AskedByN24, Status: flow.AskStatusAnswered, Answer: flow.N24OptionContinue,
 		Why: "keep the retry path", AnsweredBy: "owner", At: t0.Add(time.Second), AnsweredAt: t0.Add(2 * time.Second),
 	})
-	holdWake(&st, 0, "N6", "a recap is open", "wake_coordinator@recap@1", flow.Facts{}, "sheepdog", t0.Add(time.Minute))
+	holdWake(&st, 0, "N6", "a recap is open", "wake_coordinator@recap@1", flow.Facts{}, "ava-voice", t0.Add(time.Minute))
 	if len(st.Project.Wakes) != 1 || !strings.Contains(st.Project.Wakes[0].Facts, flow.N24OptionContinue) {
 		t.Fatalf("review recap wake missing N24 answer: %+v", st.Project.Wakes)
 	}

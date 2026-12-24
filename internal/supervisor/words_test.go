@@ -62,10 +62,10 @@ func TestBrainHearsTheRecordedWordsNotTheArgument(t *testing.T) {
 func TestSplitSentenceRunsWhole(t *testing.T) {
 	m := braintest.NewModel(braintest.Step{Text: braintest.Reply("I'll tell it.", "")})
 	h := newBrainHarness(t, m)
-	h.addAgent("w5:p1", "sheepdog", "claude", herdr.StateIdle)
+	h.addAgent("w5:p1", "ava-voice", "claude", herdr.StateIdle)
 
 	for _, ev := range []voice.EventTranscript{
-		{Dir: voice.DirIn, Text: "Tell the sheepdog claude that the iOS app voice still have lags."},
+		{Dir: voice.DirIn, Text: "Tell the ava-voice claude that the iOS app voice still have lags."},
 		{Dir: voice.DirIn, Final: true},
 		{Dir: voice.DirIn, Text: "The status switch to mute sometimes"},
 		{Dir: voice.DirIn, Final: true},
@@ -74,7 +74,7 @@ func TestSplitSentenceRunsWhole(t *testing.T) {
 	}
 	h.relay("sometimes")
 
-	want := `utterance="Tell the sheepdog claude that the iOS app voice still have lags. The status switch to mute sometimes"`
+	want := `utterance="Tell the ava-voice claude that the iOS app voice still have lags. The status switch to mute sometimes"`
 	if text := lastCall(t, m); !strings.Contains(text, want) {
 		t.Errorf("the brain was not asked the whole sentence:\n%s", text)
 	}

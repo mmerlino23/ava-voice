@@ -173,7 +173,7 @@ func TestCheckPort(t *testing.T) {
 		t.Errorf("free: %+v", r)
 	}
 	daemon := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		_, _ = io.WriteString(w, `{"name":"sheepdog","version":"v1.2.3"}`)
+		_, _ = io.WriteString(w, `{"name":"ava-voice","version":"v1.2.3"}`)
 	}))
 	defer daemon.Close()
 	dport, _ := strconv.Atoi(daemon.URL[strings.LastIndex(daemon.URL, ":")+1:])
@@ -199,7 +199,7 @@ func TestCheckBindPushVoice(t *testing.T) {
 		fixHint string
 	}{
 		{"127.0.0.1", 0, OK, "this machine only", ""},
-		{"127.0.0.1", 2, Warn, "2 device(s) paired over the network cannot reach it", "sheepdog setup"},
+		{"127.0.0.1", 2, Warn, "2 device(s) paired over the network cannot reach it", "ava-voice setup"},
 		{"0.0.0.0", 0, OK, "paired devices", ""},
 		{"0.0.0.0", 3, OK, "paired devices", ""},
 	} {
@@ -220,7 +220,7 @@ func TestCheckBindPushVoice(t *testing.T) {
 		t.Errorf("apns, empty: %+v", r)
 	}
 	// The shared relay's URL before its first deploy is a placeholder.
-	if r := CheckPush(ctx, Endpoints{}, config.Push{Relay: config.PushRelay{URL: "https://sheepdog-relay.REPLACE.workers.dev"}}); r.Status != Warn || !strings.Contains(r.Detail, "not deployed") {
+	if r := CheckPush(ctx, Endpoints{}, config.Push{Relay: config.PushRelay{URL: "https://ava-voice-relay.REPLACE.workers.dev"}}); r.Status != Warn || !strings.Contains(r.Detail, "not deployed") {
 		t.Errorf("placeholder relay: %+v", r)
 	}
 	relay := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -568,7 +568,7 @@ func TestLinkCauses(t *testing.T) {
 				t.Errorf("%s: the page's fix is %q", tc.name, fix)
 			}
 			// The command and the person come from the cause.
-			if got.Command != "sheepdog keys set gemini" || !got.Person {
+			if got.Command != "ava-voice keys set gemini" || !got.Person {
 				t.Errorf("%s: command %q person %v", tc.name, got.Command, got.Person)
 			}
 		}
@@ -604,10 +604,10 @@ func TestJSONContract(t *testing.T) {
 		{"herdr-core not running", checkHC(dead), "fail", "hc server start", true},
 		{"herdr-tui not installed", pathed(noHerdr, func() Result { return checkOldHerdr(dead) }), "fail", "", true},
 		{"herdr-tui installed, not running", pathed(withHerdr, func() Result { return checkOldHerdr(dead) }), "fail", "", true},
-		{"phones cannot reach a loopback daemon", CheckBind(config.Web{Bind: "127.0.0.1"}, 1), "warn", "sheepdog setup --non-interactive --phone-access on", true},
-		{"orchestrator without its key", checkOrchestrator(noDeepSeek), "fail", "sheepdog keys set deepseek", true},
+		{"phones cannot reach a loopback daemon", CheckBind(config.Web{Bind: "127.0.0.1"}, 1), "warn", "ava-voice setup --non-interactive --phone-access on", true},
+		{"orchestrator without its key", checkOrchestrator(noDeepSeek), "fail", "ava-voice keys set deepseek", true},
 		{"unused provider without a key", unusedKey, "skip", "", false},
-		{"a key keys set does not know", keyFix(Result{Name: "k", Status: Fail}, "MY_API_KEY", "https://example.invalid"), "fail", "sheepdog setup", true},
+		{"a key keys set does not know", keyFix(Result{Name: "k", Status: Fail}, "MY_API_KEY", "https://example.invalid"), "fail", "ava-voice setup", true},
 		{"ok", Result{Name: "config", Status: OK, Fix: "x", Command: "y", Person: true}, "ok", "", false},
 	} {
 		c := Report([]Result{tc.r}).Checks[0]
@@ -637,7 +637,7 @@ func TestRejectedDeepSeekKeyFix(t *testing.T) {
 		return &http.Response{StatusCode: 401, Header: http.Header{}, Body: io.NopCloser(strings.NewReader("{}"))}, nil
 	})
 	c := ValidateKey(context.Background(), Endpoints{HTTP: &http.Client{Transport: answer}}, config.Default(), Presets(), ValidateRequest{Kind: "deepseek", Key: "sk-wrong"})
-	if c.Status != "fail" || !strings.Contains(c.Fix, "copied the whole key") || strings.Contains(c.Fix, "sheepdog keys set") {
+	if c.Status != "fail" || !strings.Contains(c.Fix, "copied the whole key") || strings.Contains(c.Fix, "ava-voice keys set") {
 		t.Errorf("check = %+v", c)
 	}
 }
@@ -710,7 +710,7 @@ func TestDoctorAsksTheSharedGatewayOnlyWhenTold(t *testing.T) {
 	}{
 		{config.DefaultGatewayURL, false, false},
 		{config.DefaultGatewayURL + "/", false, false},
-		{"https://Gateway.Sheepdog.top", false, false},
+		{"https://Gateway.Ava Voice.top", false, false},
 		{config.DefaultGatewayURL + "/", true, true},
 		{"https://gateway.example", false, true},
 		{"", true, false},
@@ -814,7 +814,7 @@ func TestDoctorOpensTheVoice(t *testing.T) {
 	}{
 		{"connects", cfg, true, nil, OK, "Gemini Live connected", 1, ""},
 		{"refused", cfg, true, errors.New("HTTP 404 for " + goodKey), Fail, "HTTP 404 for [key]", 1, "check the key"},
-		{"too old", cfg, true, &gemini.HandshakeError{Status: 404}, Fail, "HTTP 404", 1, "sheepdog update"},
+		{"too old", cfg, true, &gemini.HandshakeError{Status: 404}, Fail, "HTTP 404", 1, "ava-voice update"},
 		{"offline", cfg, true, fmt.Errorf("failed: %w", &net.OpError{Op: "dial", Err: errors.New("no route to host")}), Fail, "no connection to Google", 1, "network"},
 		{"not asked to", cfg, false, nil, OK, "did not connect", 0, ""},
 		{"GPT-Live is billed", openai, true, nil, OK, "did not connect", 0, ""},

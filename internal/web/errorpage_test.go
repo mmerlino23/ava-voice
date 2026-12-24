@@ -42,18 +42,18 @@ func (v errorVisit) do(h http.Handler, hdr map[string]string) *httptest.Response
 	return w
 }
 
-const openLink = `href="/voice">Open Sheepdog</a>`
+const openLink = `href="/voice">Open Ava Voice</a>`
 
 func errorVisits() []errorVisit {
 	const phone, lan, here, local = "192.168.1.50:5000", "192.168.1.20:7777", "127.0.0.1:5000", "127.0.0.1:7777"
 	return []errorVisit{
 		{"setup from a phone", "GET", "/setup", phone, lan, nil, 403, "Setup opens on your computer", "<code>http://127.0.0.1:7777/setup</code>",
-			"The setup page only opens on the computer sheepdog runs on. Open http://127.0.0.1:7777/setup there, or run `sheepdog setup` in its terminal.\n"},
+			"The setup page only opens on the computer ava-voice runs on. Open http://127.0.0.1:7777/setup there, or run `ava-voice setup` in its terminal.\n"},
 		{"debug from a phone", "GET", "/debug", phone, lan, nil, 403, "This page opens on your computer", openLink, "{\n  \"error\": \"loopback_only\"\n}\n"},
 		{"device route without a session", "GET", "/api/state", phone, lan, nil, 401, "This device is not signed in", openLink, "{\n  \"error\": \"unauthorized\",\n  \"reason\": \"no_session\"\n}\n"},
 		{"no such page", "GET", "/nope", phone, lan, nil, 404, "There is no such page", openLink, "404 page not found\n"},
 		{"wrong method", "GET", "/mcp", here, local, nil, 405, "This address is not a page", openLink, "Method Not Allowed\n"},
-		{"wrong host", "GET", "/voice", here, "evil.example:7777", nil, 403, "Sheepdog does not answer at this address", "<code>sheepdog open</code>", "{\n  \"error\": \"host_not_allowed\"\n}\n"},
+		{"wrong host", "GET", "/voice", here, "evil.example:7777", nil, 403, "Ava Voice does not answer at this address", "<code>ava-voice open</code>", "{\n  \"error\": \"host_not_allowed\"\n}\n"},
 		{"a form on another website", "POST", "/api/utterance", here, local, map[string]string{"Origin": "https://evil.example"}, 403, "Another website sent this", openLink, "{\n  \"error\": \"origin_not_allowed\"\n}\n"},
 	}
 }
@@ -74,7 +74,7 @@ func TestErrorPageForAPageLoad(t *testing.T) {
 			if !strings.Contains(body, "<h1>"+v.title+"</h1>") || !strings.Contains(body, v.next) || !strings.HasSuffix(body, "</html>\n") {
 				t.Errorf("%s: the page lacks %q or %q, or more follows it", v.name, v.title, v.next)
 			}
-			if _, word, _ := strings.Cut(body, `aria-label="sheepdog"`); !strings.Contains(word, "<path ") {
+			if _, word, _ := strings.Cut(body, `aria-label="ava-voice"`); !strings.Contains(word, "<path ") {
 				t.Errorf("%s: the page lacks the drawn name beside the logo", v.name)
 			}
 			if len(body) > 40<<10 {
@@ -97,7 +97,7 @@ func TestErrorPageForAPageLoad(t *testing.T) {
 // said it in words; it is text, never markup.
 func TestErrorPageGivesTheHandlersReason(t *testing.T) {
 	h, _ := newTermHarness(t, "0.9.1") // too old for the live terminal
-	const again = "<p>Sheepdog could not finish this. Load the page again in a moment.</p>"
+	const again = "<p>Ava Voice could not finish this. Load the page again in a moment.</p>"
 	fails := func(status int, body string) http.Handler {
 		return pageErrors(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 			w.WriteHeader(status)

@@ -22,7 +22,7 @@ import (
 )
 
 func printBenchTier3Usage(w io.Writer) {
-	fprintln(w, "usage: sheepdog bench run --tier 3 [flags]")
+	fprintln(w, "usage: ava-voice bench run --tier 3 [flags]")
 	fprintln(w, "")
 	fprintln(w, "Tier 3: the real daemon driving real coding agents in a real herdr. Every run")
 	fprintln(w, "gets its own named herdr session (never the default one), fresh clones of the")
@@ -42,7 +42,7 @@ func printBenchTier3Usage(w io.Writer) {
 	fprintln(w, "  --parallel N          runs at once (default 1, at most the port count)")
 	fprintln(w, "  --ports LIST          web ports for the scratch daemons (default 7793,7794,7795)")
 	fprintln(w, "  --root DIR            scratch directory for the runs (required)")
-	fprintln(w, "  --bench-repo PATH     toy repo cloned per workspace (default ~/Documents/sheepdog-bench)")
+	fprintln(w, "  --bench-repo PATH     toy repo cloned per workspace (default ~/Documents/ava-voice-bench)")
 	fprintln(w, "  --env-file PATH       the daemon's env file with the orchestrator keys (default ./.env)")
 	fprintln(w, "  --brain-provider P    the daemon's brain.provider: deepseek or vertex (default vertex when")
 	fprintln(w, "                        the Vertex keys are set, else deepseek)")
@@ -104,7 +104,7 @@ func runBenchTier3(ctx context.Context, args []string, stdout, stderr io.Writer)
 	parallel := fs.Int("parallel", 1, "runs at once")
 	ports := fs.String("ports", "7793,7794,7795", "web ports")
 	root := fs.String("root", "", "scratch directory")
-	repo := fs.String("bench-repo", filepath.Join(home, "Documents", "sheepdog-bench"), "bench repo")
+	repo := fs.String("bench-repo", filepath.Join(home, "Documents", "ava-voice-bench"), "bench repo")
 	envFile := fs.String("env-file", ".env", "daemon env file")
 	brainProvider := fs.String("brain-provider", "", "orchestrator provider: deepseek or vertex")
 	brainModel := fs.String("brain-model", "", "orchestrator model")
@@ -131,24 +131,24 @@ func runBenchTier3(ctx context.Context, args []string, stdout, stderr io.Writer)
 		return 2
 	}
 	if *tier != 3 {
-		fprintln(stderr, "sheepdog bench run: only --tier 3 is implemented here")
+		fprintln(stderr, "ava-voice bench run: only --tier 3 is implemented here")
 		return 2
 	}
 	if *root == "" {
-		fprintln(stderr, "sheepdog bench run: --root (a scratch directory) is required")
+		fprintln(stderr, "ava-voice bench run: --root (a scratch directory) is required")
 		return 2
 	}
 	if *repeatStart < 1 {
-		fprintln(stderr, "sheepdog bench run: --repeat-start must be >= 1")
+		fprintln(stderr, "ava-voice bench run: --repeat-start must be >= 1")
 		return 2
 	}
 	if *out == "" {
 		*out = defaultBenchOut("tier3", time.Now())
-		fprintf(stderr, "sheepdog bench run: writing to %s\n", *out)
+		fprintf(stderr, "ava-voice bench run: writing to %s\n", *out)
 	}
 	scs, err := tier3.LoadGlob(*files, *filter)
 	if err != nil {
-		fprintf(stderr, "sheepdog bench run: %v\n", err)
+		fprintf(stderr, "ava-voice bench run: %v\n", err)
 		return 1
 	}
 	pool := make(chan int, 8)
@@ -156,11 +156,11 @@ func runBenchTier3(ctx context.Context, args []string, stdout, stderr io.Writer)
 	for _, p := range strings.Split(*ports, ",") {
 		var port int
 		if _, err := fmt.Sscan(strings.TrimSpace(p), &port); err != nil || port <= 0 {
-			fprintf(stderr, "sheepdog bench run: bad port %q\n", p)
+			fprintf(stderr, "ava-voice bench run: bad port %q\n", p)
 			return 2
 		}
 		if port == 7777 {
-			fprintln(stderr, "sheepdog bench run: 7777 is the user's daemon port")
+			fprintln(stderr, "ava-voice bench run: 7777 is the user's daemon port")
 			return 2
 		}
 		pool <- port
@@ -174,7 +174,7 @@ func runBenchTier3(ctx context.Context, args []string, stdout, stderr io.Writer)
 		return 1
 	}
 	if err := config.LoadEnvFile(env); err != nil {
-		fprintf(stderr, "sheepdog bench run: %v\n", err)
+		fprintf(stderr, "ava-voice bench run: %v\n", err)
 		return 1
 	}
 	absRoot, err := filepath.Abs(*root)
@@ -200,14 +200,14 @@ func runBenchTier3(ctx context.Context, args []string, stdout, stderr io.Writer)
 		Ports: pool, EventsDir: *events, Keep: *keep, Log: stderr,
 	}
 	if *voice && *voiceBackend == eval.BackendAIStudio && o.GeminiAPIKey == "" {
-		fprintln(stderr, "sheepdog bench run: an aistudio voice needs "+benchKeyEnv)
+		fprintln(stderr, "ava-voice bench run: an aistudio voice needs "+benchKeyEnv)
 		return 1
 	}
 	ttsID := ""
 	if *voice {
 		syn, _, err := benchSynths(orStr(*ttsBackend, google), key, project, *cacheDir, *ttsModel, *sayOnly, stderr)
 		if err != nil {
-			fprintf(stderr, "sheepdog bench run: %v\n", err)
+			fprintf(stderr, "ava-voice bench run: %v\n", err)
 			return 1
 		}
 		o.Voice = &tier3.VoiceOptions{Synth: syn, LiveModel: *voiceModel}
@@ -225,7 +225,7 @@ func runBenchTier3(ctx context.Context, args []string, stdout, stderr io.Writer)
 	if *simuser != "fake" {
 		um, uid, err := newJudgeModel(*simuser, umod, vx, sem, logging.NopLogger{})
 		if err != nil {
-			fprintf(stderr, "sheepdog bench run: simulated user: %v\n", err)
+			fprintf(stderr, "ava-voice bench run: simulated user: %v\n", err)
 			return 1
 		}
 		o.NewSimUser = func(m *eval.Meter) eval.SimUser {
@@ -235,7 +235,7 @@ func runBenchTier3(ctx context.Context, args []string, stdout, stderr io.Writer)
 	if jk != "fake" {
 		jm, jid, err := newJudgeModel(jk, jmod, vx, sem, logging.NopLogger{})
 		if err != nil {
-			fprintf(stderr, "sheepdog bench run: judge: %v\n", err)
+			fprintf(stderr, "ava-voice bench run: judge: %v\n", err)
 			return 1
 		}
 		o.NewJudge = func(m *eval.Meter) eval.Judge { return newLLMJudge(jm, jid, jk, m) }
@@ -281,12 +281,12 @@ func runBenchTier3(ctx context.Context, args []string, stdout, stderr io.Writer)
 		}
 		rep.NorthStar = northstar.Summarize(tier, tier3.NorthStarRuns(recs, scs, *events, *voice))
 		if err := writeSimReports(*out, rep); err != nil {
-			fprintf(stderr, "sheepdog bench run: %v\n", err)
+			fprintf(stderr, "ava-voice bench run: %v\n", err)
 			return 1
 		}
 		b, _ := json.MarshalIndent(recs, "", "  ")
 		if err := os.WriteFile(filepath.Join(*out, "tier3.json"), b, 0o644); err != nil {
-			fprintf(stderr, "sheepdog bench run: %v\n", err)
+			fprintf(stderr, "ava-voice bench run: %v\n", err)
 			return 1
 		}
 		fprintf(stderr, "reports: %s\n", *out)

@@ -11,12 +11,12 @@ import (
 )
 
 func printRedactLogsUsage(w io.Writer) {
-	fprintln(w, "usage: sheepdog redact-logs [--config PATH] [--env-file PATH]")
+	fprintln(w, "usage: ava-voice redact-logs [--config PATH] [--env-file PATH]")
 	fprintln(w, "")
 	fprintln(w, "Masks API keys, tokens and private keys in existing orchestrator logs under")
 	fprintln(w, "<data_dir>/brain (*.jsonl and *.requests.jsonl), rewriting changed files")
 	fprintln(w, "atomically and keeping each JSON line valid.")
-	fprintln(w, "The daemon must be stopped first (sheepdog stop).")
+	fprintln(w, "The daemon must be stopped first (ava-voice stop).")
 }
 
 // runRedactLogs implements `sheepdog redact-logs`.
@@ -37,12 +37,12 @@ func runRedactLogs(ctx context.Context, args []string, stdout, stderr io.Writer)
 		return code
 	}
 	if _, _, running := l.running(ctx); running {
-		fprintln(stderr, "sheepdog is running; stop it first (sheepdog stop), then run this again.")
+		fprintln(stderr, "ava-voice is running; stop it first (ava-voice stop), then run this again.")
 		return 1
 	}
 	res, err := brain.RedactLogsContext(ctx, l.cfg.DataDir, redact.ForConfig(l.cfg))
 	if err != nil {
-		fprintf(stderr, "sheepdog redact-logs: %v\n", err)
+		fprintf(stderr, "ava-voice redact-logs: %v\n", err)
 		return 1
 	}
 	brainDir := filepath.Join(l.cfg.DataDir, brain.TranscriptDir)

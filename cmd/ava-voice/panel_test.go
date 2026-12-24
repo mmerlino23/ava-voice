@@ -18,8 +18,8 @@ func (r *eventRecorder) Log(_, typ, _ string, _ any) { r.types = append(r.types,
 func panelTrackerFixture(t *testing.T, auto bool) (*panelTracker, string) {
 	t.Helper()
 	home := t.TempDir()
-	old := panelsync.Source{Panel: fstest.MapFS{"mods/sheepdog/main.js": {Data: []byte("old")}}, Layout: []byte("l1"), Version: "v1"}
-	dir := filepath.Join(home, "mods", "sheepdog")
+	old := panelsync.Source{Panel: fstest.MapFS{"mods/ava-voice/main.js": {Data: []byte("old")}}, Layout: []byte("l1"), Version: "v1"}
+	dir := filepath.Join(home, "mods", "ava-voice")
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -33,7 +33,7 @@ func panelTrackerFixture(t *testing.T, auto bool) (*panelTracker, string) {
 	cfg.Panel.AutoUpdate = auto
 	tr := newPanelTracker(cfg)
 	tr.home = home
-	tr.src = panelsync.Source{Panel: fstest.MapFS{"mods/sheepdog/main.js": {Data: []byte("new")}}, Layout: []byte("l2"), Version: "v2"}
+	tr.src = panelsync.Source{Panel: fstest.MapFS{"mods/ava-voice/main.js": {Data: []byte("new")}}, Layout: []byte("l2"), Version: "v2"}
 	return tr, dir
 }
 
@@ -93,7 +93,7 @@ func TestPanelTrackerFollowsHerdrAppWindow(t *testing.T) {
 	tr.log = rec
 	window("after")
 	tr.State()
-	if b, _ := os.ReadFile(filepath.Join(layouts, "sheepdog.json")); !strings.Contains(string(b), "after") || len(rec.types) != 1 || rec.types[0] != "panel.updated" {
+	if b, _ := os.ReadFile(filepath.Join(layouts, "ava-voice.json")); !strings.Contains(string(b), "after") || len(rec.types) != 1 || rec.types[0] != "panel.updated" {
 		t.Fatalf("not followed: %s, events %v", b, rec.types)
 	}
 }

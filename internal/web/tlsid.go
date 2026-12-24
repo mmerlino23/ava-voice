@@ -278,8 +278,8 @@ func newCertPair(now time.Time) (*certPair, error) {
 	}
 	tmpl := &x509.Certificate{
 		SerialNumber:          serial,
-		Subject:               pkix.Name{CommonName: "sheepdog"},
-		DNSNames:              []string{"sheepdog"},
+		Subject:               pkix.Name{CommonName: "ava-voice"},
+		DNSNames:              []string{"ava-voice"},
 		NotBefore:             now.Add(-time.Hour),
 		NotAfter:              now.Add(CertLifetime),
 		KeyUsage:              x509.KeyUsageDigitalSignature,

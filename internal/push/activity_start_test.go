@@ -39,7 +39,7 @@ func TestStartActivityThroughRelay(t *testing.T) {
 	}
 	b := f.activities[0]
 	if f.registers[0]["device_token"] != tokStart || b.Event != "start" || b.Priority != 10 || b.StaleDate != 1_800_000_900 || b.AttributesType != "VoiceSessionAttributes" ||
-		!maps.Equal(b.Attributes, map[string]string{"voiceName": "Sheepdog"}) || b.Alert["title"] == "" || b.Alert["body"] == "" || b.Alert["sound"] != "" {
+		!maps.Equal(b.Attributes, map[string]string{"voiceName": "Ava Voice"}) || b.Alert["title"] == "" || b.Alert["body"] == "" || b.Alert["sound"] != "" {
 		t.Errorf("body = %+v", b)
 	}
 	if b.ContentState.Sealed == nil || b.ContentState.Waiting != 4 || !b.ContentState.WaitingOnly {
@@ -184,7 +184,7 @@ func TestStartActivityDirectAPNs(t *testing.T) {
 	aps, _ := r.body["aps"].(map[string]any)
 	attributes, _ := aps["attributes"].(map[string]any)
 	if r.path != "/3/device/"+tokStart || r.header.Get("apns-priority") != "10" || aps["event"] != "start" || aps["input-push-token"] != float64(1) ||
-		aps["attributes-type"] != "VoiceSessionAttributes" || attributes["voiceName"] != "Sheepdog" || aps["alert"] == nil || aps["content-state"] == nil {
+		aps["attributes-type"] != "VoiceSessionAttributes" || attributes["voiceName"] != "Ava Voice" || aps["alert"] == nil || aps["content-state"] == nil {
 		t.Errorf("%s %v", r.path, aps)
 	}
 }

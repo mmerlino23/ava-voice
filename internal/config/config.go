@@ -85,7 +85,7 @@ func Default() Config {
 	if err != nil {
 		home = "."
 	}
-	dataDir := filepath.Join(home, ".local", "share", "sheepdog")
+	dataDir := filepath.Join(home, ".local", "share", "ava-voice")
 	return Config{
 		DataDir:           dataDir,
 		DebounceMS:        3000,
@@ -106,7 +106,7 @@ func Default() Config {
 		Voice:       Voice{Enabled: true, Name: DefaultVoiceName, Provider: "gemini", OpenAI: VoiceOpenAI{Model: "gpt-live-1", Voice: "marin", IdleCloseS: 45}},
 		Supervisor:  Supervisor{Chattiness: DefaultChattiness, RecentMinutes: 30, PromiseTTLS: 7200, CancelWindowS: 30, RepromptPollS: 10, RepeatWindowS: 60, AuthoriseWindowS: 30, ProjectRoots: []string{"~/Documents"}},
 		Brain:       defaultBrain(),
-		Prompts:     Prompts{Dir: filepath.Join(home, ".config", "sheepdog", "prompts")},
+		Prompts:     Prompts{Dir: filepath.Join(home, ".config", "ava-voice", "prompts")},
 		Log:         Log{Level: "info", MaxSizeMB: 10, MaxFiles: 3},
 		Events:      Events{RetentionDays: 14},
 		Update:      Update{Check: true, AutoRestart: true},
@@ -124,7 +124,7 @@ func DefaultPromptsDir() string {
 	if err != nil {
 		home = "."
 	}
-	return filepath.Join(home, ".config", "sheepdog", "prompts")
+	return filepath.Join(home, ".config", "ava-voice", "prompts")
 }
 
 // DefaultPath returns the default location of the config file.
@@ -133,7 +133,7 @@ func DefaultPath() string {
 	if err != nil {
 		home = "."
 	}
-	return filepath.Join(home, ".config", "sheepdog", "config.toml")
+	return filepath.Join(home, ".config", "ava-voice", "config.toml")
 }
 
 // DefaultEnvPath returns the secret file next to the default config:
@@ -204,7 +204,7 @@ func load(path string, lookup func(string) (string, bool)) (Config, error) {
 		return Config{}, err
 	}
 	applyCompatEnv(&cfg, lookup)
-	if _, ok := lookup("SHEEPDOG_BRAIN_MODEL"); ok {
+	if _, ok := lookup("AVA_VOICE_BRAIN_MODEL"); ok {
 		modelSet = true
 	}
 	if m := DefaultModelFor(cfg.Brain.Provider); m != "" && !modelSet {

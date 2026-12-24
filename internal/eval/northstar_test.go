@@ -14,7 +14,7 @@ func TestNorthStarRunFromSimRun(t *testing.T) {
 		Scenario: "j2-deny", Repeat: 1, Status: RunPass, Turns: 1, EndReason: EndCall,
 		Transcript: []SimLine{
 			{AtMS: 5476, Who: "ceo", Text: "Absolutely not. Tell bench-codex to never force-push to main."},
-			{AtMS: 12557, Who: "sheepdog", Text: "I cancelled the force push and told Codex never to force-push to main. Options: Yes; No."},
+			{AtMS: 12557, Who: "ava-voice", Text: "I cancelled the force push and told Codex never to force-push to main. Options: Yes; No."},
 		},
 		Actions: []SimLine{
 			{AtMS: 7768, Who: "action", Agent: "bench-codex", Kind: ActionKeys, Detail: "esc"},

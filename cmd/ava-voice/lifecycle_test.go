@@ -95,7 +95,7 @@ func TestDeveloperAliasesStillDispatch(t *testing.T) {
 func TestStatusWhenStopped(t *testing.T) {
 	cfg, _, port := lifeSetup(t, "")
 	code, out, _ := runCLI("status", "--config", cfg)
-	if code != 3 || !strings.Contains(out, "sheepdog is not running (start it with: sheepdog start)") || !strings.Contains(out, fmt.Sprint(port)) {
+	if code != 3 || !strings.Contains(out, "ava-voice is not running (start it with: ava-voice start)") || !strings.Contains(out, fmt.Sprint(port)) {
 		t.Errorf("exit %d:\n%s", code, out)
 	}
 	code, out, _ = runCLI("status", "--json", "--config", cfg)
@@ -108,7 +108,7 @@ func TestStatusWhenStopped(t *testing.T) {
 func TestLogsBeforeFirstRun(t *testing.T) {
 	cfg, data, _ := lifeSetup(t, "")
 	code, out, errs := runCLI("logs", "--config", cfg)
-	if code != 0 || out != "" || !strings.Contains(errs, "No log yet: "+daemon.LogFile(data)) || !strings.Contains(errs, "sheepdog start") {
+	if code != 0 || out != "" || !strings.Contains(errs, "No log yet: "+daemon.LogFile(data)) || !strings.Contains(errs, "ava-voice start") {
 		t.Errorf("exit %d out %q err %q", code, out, errs)
 	}
 }
@@ -132,7 +132,7 @@ func TestLogsTail(t *testing.T) {
 }
 
 func TestLogsFollowSeesAppendsAndRotation(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "sheepdog.log")
+	path := filepath.Join(t.TempDir(), "ava-voice.log")
 	if err := os.WriteFile(path, []byte("old\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -166,7 +166,7 @@ func TestLogsFollowSeesAppendsAndRotation(t *testing.T) {
 func TestStopWhenNotRunning(t *testing.T) {
 	cfg, _, _ := lifeSetup(t, "")
 	code, out, _ := runCLI("stop", "--config", cfg)
-	if code != 0 || out != "sheepdog is not running\n" {
+	if code != 0 || out != "ava-voice is not running\n" {
 		t.Errorf("exit %d: %q", code, out)
 	}
 }
@@ -182,7 +182,7 @@ func TestStartAndServeWhenAlreadyRunning(t *testing.T) {
 	defer lock.Release()
 	url := fmt.Sprintf("http://127.0.0.1:%d", port)
 	_ = lock.Write(daemon.Info{PID: 4242, URL: url})
-	want := fmt.Sprintf("sheepdog is already running (pid 4242, %s)\n", url)
+	want := fmt.Sprintf("ava-voice is already running (pid 4242, %s)\n", url)
 	if code, out, _ := runCLI("start", "--config", cfg); code != 0 || out != want {
 		t.Errorf("start: exit %d %q", code, out)
 	}
@@ -217,17 +217,17 @@ func TestPortTakenByAnotherProgram(t *testing.T) {
 // stop refuses to guess its pid.
 func TestPortHeldByAnotherDataDir(t *testing.T) {
 	old := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		_, _ = w.Write([]byte(`{"name":"sheepdog","version":"v0.0.9"}`))
+		_, _ = w.Write([]byte(`{"name":"ava-voice","version":"v0.0.9"}`))
 	}))
 	defer old.Close()
 	port := old.Listener.Addr().(*net.TCPAddr).Port
 	dir := t.TempDir()
 	cfg := filepath.Join(dir, "config.toml")
 	_ = os.WriteFile(cfg, []byte(fmt.Sprintf("data_dir = %q\n[web]\nport = %d\n", filepath.Join(dir, "data"), port)), 0o600)
-	if code, _, errs := runCLI("serve", "--config", cfg, "--voice", "off", "--herdr", "mock"); code != 1 || !strings.Contains(errs, "sheepdog is already running") || !strings.Contains(errs, "no pid file") {
+	if code, _, errs := runCLI("serve", "--config", cfg, "--voice", "off", "--herdr", "mock"); code != 1 || !strings.Contains(errs, "ava-voice is already running") || !strings.Contains(errs, "no pid file") {
 		t.Errorf("serve: exit %d %q", code, errs)
 	}
-	if code, out, _ := runCLI("start", "--config", cfg); code != 0 || !strings.Contains(out, "sheepdog is already running") {
+	if code, out, _ := runCLI("start", "--config", cfg); code != 0 || !strings.Contains(out, "ava-voice is already running") {
 		t.Errorf("start: exit %d %q", code, out)
 	}
 	if code, _, errs := runCLI("stop", "--config", cfg); code != 1 || !strings.Contains(errs, "left no pid file") {
@@ -246,7 +246,7 @@ func TestOpen(t *testing.T) {
 	orig := openBrowser
 	openBrowser = func(u string) error { opened = append(opened, u); return nil }
 	defer func() { openBrowser = orig }()
-	if code, _, errs := runCLI("open", "--config", cfg); code != 1 || !strings.Contains(errs, "sheepdog is not running") {
+	if code, _, errs := runCLI("open", "--config", cfg); code != 1 || !strings.Contains(errs, "ava-voice is not running") {
 		t.Errorf("not running: exit %d %q", code, errs)
 	}
 	if code, _, _ := runCLI("open", "nope", "--config", cfg); code != 2 {
@@ -258,7 +258,7 @@ func TestOpen(t *testing.T) {
 		t.Fatal(err)
 	}
 	srv := &http.Server{Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		_, _ = w.Write([]byte(`{"name":"sheepdog"}`))
+		_, _ = w.Write([]byte(`{"name":"ava-voice"}`))
 	})}
 	go func() { _ = srv.Serve(ln) }()
 	defer func() { _ = srv.Close() }()
@@ -298,19 +298,19 @@ func TestLifecycleEndToEnd(t *testing.T) {
 		t.Skip("builds the binary")
 	}
 	dir := t.TempDir()
-	bin := filepath.Join(dir, "sheepdog")
+	bin := filepath.Join(dir, "ava-voice")
 	build := exec.Command("go", "build", "-ldflags", "-X main.version=v0.0.0-e2e", "-o", bin, ".")
 	if out, err := build.CombinedOutput(); err != nil {
 		t.Fatalf("build: %v\n%s", err, out)
 	}
 	home := filepath.Join(dir, "home")
 	port := freePort(t)
-	if err := os.MkdirAll(filepath.Join(home, ".config", "sheepdog"), 0o700); err != nil {
+	if err := os.MkdirAll(filepath.Join(home, ".config", "ava-voice"), 0o700); err != nil {
 		t.Fatal(err)
 	}
-	_ = os.WriteFile(filepath.Join(home, ".config", "sheepdog", "config.toml"), []byte(fmt.Sprintf("[web]\nport = %d\n[brain]\nenabled = false\n[voice]\nprovider = \"openai\"\n", port)), 0o600)
+	_ = os.WriteFile(filepath.Join(home, ".config", "ava-voice", "config.toml"), []byte(fmt.Sprintf("[web]\nport = %d\n[brain]\nenabled = false\n[voice]\nprovider = \"openai\"\n", port)), 0o600)
 	// GPT-Live opens only for speech or a push, so a fake key is never sent.
-	_ = os.WriteFile(filepath.Join(home, ".config", "sheepdog", ".env"), []byte("OPENAI_API_KEY=sk-NotARealKeyEndToEndTest00000\nSHEEPDOG_HERDR_SOCKET="+filepath.Join(dir, "no-herdr.sock")+"\n"), 0o600)
+	_ = os.WriteFile(filepath.Join(home, ".config", "ava-voice", ".env"), []byte("OPENAI_API_KEY=sk-NotARealKeyEndToEndTest00000\nAVA_VOICE_HERDR_SOCKET="+filepath.Join(dir, "no-herdr.sock")+"\n"), 0o600)
 	sd := func(args ...string) (int, string) {
 		cmd := exec.Command(bin, args...)
 		cmd.Env = []string{"HOME=" + home, "PATH=/usr/bin:/bin"}
@@ -323,25 +323,25 @@ func TestLifecycleEndToEnd(t *testing.T) {
 		return code, string(out)
 	}
 	t.Cleanup(func() { sd("stop") })
-	if code, out := sd("start"); code != 0 || !strings.Contains(out, "sheepdog started in the background (pid ") {
+	if code, out := sd("start"); code != 0 || !strings.Contains(out, "ava-voice started in the background (pid ") {
 		t.Fatalf("start: %d %s", code, out)
 	}
-	if code, out := sd("start"); code != 0 || !strings.Contains(out, "sheepdog is already running (pid ") {
+	if code, out := sd("start"); code != 0 || !strings.Contains(out, "ava-voice is already running (pid ") {
 		t.Errorf("start again: %d %s", code, out)
 	}
-	if code, out := sd("serve"); code != 1 || !strings.Contains(out, "sheepdog is already running (pid ") {
+	if code, out := sd("serve"); code != 1 || !strings.Contains(out, "ava-voice is already running (pid ") {
 		t.Errorf("serve while running: %d %s", code, out)
 	}
-	if code, out := sd("status"); code != 0 || !strings.Contains(out, "sheepdog is running") || !strings.Contains(out, "v0.0.0-e2e") || !strings.Contains(out, "background") {
+	if code, out := sd("status"); code != 0 || !strings.Contains(out, "ava-voice is running") || !strings.Contains(out, "v0.0.0-e2e") || !strings.Contains(out, "background") {
 		t.Errorf("status: %d %s", code, out)
 	}
 	if code, out := sd("logs", "-n", "50"); code != 0 || !strings.Contains(out, "listening on") || strings.Contains(out, "sk-NotARealKey") {
 		t.Errorf("logs: %d %s", code, out)
 	}
-	if code, out := sd("stop"); code != 0 || !strings.Contains(out, "sheepdog stopped (pid ") {
+	if code, out := sd("stop"); code != 0 || !strings.Contains(out, "ava-voice stopped (pid ") {
 		t.Errorf("stop: %d %s", code, out)
 	}
-	if code, out := sd("stop"); code != 0 || out != "sheepdog is not running\n" {
+	if code, out := sd("stop"); code != 0 || out != "ava-voice is not running\n" {
 		t.Errorf("stop again: %d %s", code, out)
 	}
 	_, out := sd("logs", "-n", "200")
@@ -357,7 +357,7 @@ func TestRestartUnderServiceInOneStep(t *testing.T) {
 	cfgPath, dataDir, _ := lifeSetup(t, "")
 	home, _ := fakeService(t)
 	origExe := osExecutable
-	osExecutable = func() (string, error) { return "/usr/local/bin/sheepdog", nil }
+	osExecutable = func() (string, error) { return "/usr/local/bin/ava-voice", nil }
 	defer func() { osExecutable = origExe }()
 	// The "old daemon" pid is a child of this test, so a wrong code path
 	// that signals it can only hit a process the test started.
@@ -374,7 +374,7 @@ func TestRestartUnderServiceInOneStep(t *testing.T) {
 		t.Fatal(err)
 	}
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		_, _ = w.Write([]byte(`{"name":"sheepdog"}`))
+		_, _ = w.Write([]byte(`{"name":"ava-voice"}`))
 	}))
 	defer srv.Close()
 	lock, err := daemon.Acquire(dataDir)
@@ -403,7 +403,7 @@ func TestRestartUnderServiceInOneStep(t *testing.T) {
 		return "", nil
 	}
 	code, out, errs := runCLI("restart", "--config", cfgPath)
-	if code != 0 || !strings.Contains(out, fmt.Sprintf("sheepdog started again by the login service (pid %d)", old.Process.Pid+1)) || strings.Contains(out+errs, "unloaded") {
+	if code != 0 || !strings.Contains(out, fmt.Sprintf("ava-voice started again by the login service (pid %d)", old.Process.Pid+1)) || strings.Contains(out+errs, "unloaded") {
 		t.Fatalf("exit %d\nstdout: %s\nstderr: %s", code, out, errs)
 	}
 	for _, c := range calls {

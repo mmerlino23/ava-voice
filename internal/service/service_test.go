@@ -34,7 +34,7 @@ func (f *fakeRunner) run(_ context.Context, name string, args ...string) (string
 
 func spec(t *testing.T, goos string) Spec {
 	home := t.TempDir()
-	return Spec{OS: goos, Binary: "/opt/homebrew/bin/sheepdog", EnvFile: filepath.Join(home, ".config", "sheepdog", ".env"), Home: home, UID: 501, PATH: "/opt/homebrew/bin:/usr/bin:/bin"}
+	return Spec{OS: goos, Binary: "/opt/homebrew/bin/ava-voice", EnvFile: filepath.Join(home, ".config", "ava-voice", ".env"), Home: home, UID: 501, PATH: "/opt/homebrew/bin:/usr/bin:/bin"}
 }
 
 func TestPlist(t *testing.T) {
@@ -59,7 +59,7 @@ func TestPlist(t *testing.T) {
 	text := string(data)
 	for _, want := range []string{
 		"<string>" + Label + "</string>",
-		"<string>/opt/homebrew/bin/sheepdog</string>\n\t\t<string>serve</string>\n\t\t<string>--background</string>\n\t\t<string>--env-file</string>\n\t\t<string>" + s.EnvFile + "</string>\n\t\t<string>--config</string>\n\t\t<string>/Users/a b/cfg &amp; co.toml</string>",
+		"<string>/opt/homebrew/bin/ava-voice</string>\n\t\t<string>serve</string>\n\t\t<string>--background</string>\n\t\t<string>--env-file</string>\n\t\t<string>" + s.EnvFile + "</string>\n\t\t<string>--config</string>\n\t\t<string>/Users/a b/cfg &amp; co.toml</string>",
 		"<key>RunAtLoad</key>\n\t<true/>",
 		"<key>KeepAlive</key>\n\t<true/>",
 		"<string>/opt/homebrew/bin:/usr/bin:/bin</string>",
@@ -76,14 +76,14 @@ func TestPlist(t *testing.T) {
 
 func TestSystemdUnit(t *testing.T) {
 	s := spec(t, "linux")
-	s.Binary = "/home/u/my bin/sheepdog"
+	s.Binary = "/home/u/my bin/ava-voice"
 	data, err := s.Render()
 	if err != nil {
 		t.Fatal(err)
 	}
 	text := string(data)
 	for _, want := range []string{
-		`ExecStart="/home/u/my bin/sheepdog" serve --background --env-file ` + s.EnvFile,
+		`ExecStart="/home/u/my bin/ava-voice" serve --background --env-file ` + s.EnvFile,
 		"Environment=PATH=/opt/homebrew/bin:/usr/bin:/bin",
 		"Restart=on-failure",
 		"WantedBy=default.target",
@@ -106,7 +106,7 @@ func TestRenderRefuses(t *testing.T) {
 		t.Errorf("windows: %v", err)
 	}
 	s = spec(t, "darwin")
-	s.Binary = "sheepdog"
+	s.Binary = "ava-voice"
 	if _, err := s.Render(); err == nil {
 		t.Error("a relative binary was accepted")
 	}
@@ -458,7 +458,7 @@ func TestRestartInOneStep(t *testing.T) {
 func TestUnitsRestartOnCrashAndUseStdioPath(t *testing.T) {
 	for _, goos := range []string{"darwin", "linux"} {
 		s := spec(t, goos)
-		s.StdioPath = filepath.Join(s.Home, ".local", "share", "sheepdog", "logs", "stdio.log")
+		s.StdioPath = filepath.Join(s.Home, ".local", "share", "ava-voice", "logs", "stdio.log")
 		data, err := s.Render()
 		if err != nil {
 			t.Fatal(err)
@@ -491,13 +491,13 @@ func TestAugmentPATHPreservesShimsAndAppendsFallbacks(t *testing.T) {
 			return "", os.ErrNotExist
 		}
 	}
-	got := AugmentPATH(cur, home, "darwin", []string{"/opt/sheepdog/bin/sheepdog"}, look)
+	got := AugmentPATH(cur, home, "darwin", []string{"/opt/ava-voice/bin/ava-voice"}, look)
 	parts := strings.Split(got, ":")
 	if len(parts) < 6 || parts[0] != shim || parts[1] != nvm {
 		t.Fatalf("version-manager shims did not stay first: %v", parts)
 	}
 	for _, want := range []string{
-		"/opt/sheepdog/bin",
+		"/opt/ava-voice/bin",
 		"/Users/dev/custom-hc/bin",
 		"/Applications/Tailscale.app/Contents/MacOS",
 		"/Users/dev/.local/bin",
@@ -581,7 +581,7 @@ func TestInstallLinuxWithoutSystemctl(t *testing.T) {
 func TestInstalledFlag(t *testing.T) {
 	for _, goos := range []string{"linux", "darwin"} {
 		for _, config := range []string{"", "/a.toml", `/my "50%" $dir & co\a.toml`} {
-			s := Spec{OS: goos, Home: t.TempDir(), Binary: "/bin/sheepdog", EnvFile: "/my dir/x.env", ConfigPath: config}
+			s := Spec{OS: goos, Home: t.TempDir(), Binary: "/bin/ava-voice", EnvFile: "/my dir/x.env", ConfigPath: config}
 			unit, err := s.Render()
 			if err := errors.Join(err, os.MkdirAll(filepath.Dir(s.UnitPath()), 0o755), os.WriteFile(s.UnitPath(), unit, 0o644)); err != nil {
 				t.Fatal(err)

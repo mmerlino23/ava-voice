@@ -64,7 +64,7 @@ func newClient(t *testing.T, srv *herdrtest.Server) (*herdr.Client, *recLogger) 
 
 func TestClientRoundTrips(t *testing.T) {
 	srv := herdrtest.New(t)
-	srv.SetWorkspace(herdr.WorkspaceInfo{WorkspaceID: "w5", Label: "sheepdog-recon"})
+	srv.SetWorkspace(herdr.WorkspaceInfo{WorkspaceID: "w5", Label: "ava-voice-recon"})
 	srv.SetAgent(codexAgent())
 	screen, err := os.ReadFile(filepath.Join(fixtureDir, "codex-approval-prompt.screen.txt"))
 	if err != nil {
@@ -93,7 +93,7 @@ func TestClientRoundTrips(t *testing.T) {
 	}
 
 	snap, err := c.Snapshot(ctx)
-	if err != nil || len(snap.Agents) != 1 || snap.WorkspaceLabel("w5") != "sheepdog-recon" || len(snap.Panes) != 1 {
+	if err != nil || len(snap.Agents) != 1 || snap.WorkspaceLabel("w5") != "ava-voice-recon" || len(snap.Panes) != 1 {
 		t.Fatalf("Snapshot = %+v, %v", snap, err)
 	}
 

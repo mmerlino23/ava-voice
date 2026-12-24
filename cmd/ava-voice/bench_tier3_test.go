@@ -113,7 +113,7 @@ func TestRejudgeTier3Resumes(t *testing.T) {
 	dir := t.TempDir()
 	rec := tier3.Record{SimRun: eval.SimRun{Scenario: scs[0].ID, Repeat: 3, Status: eval.RunPass, Facts: "f",
 		Verdicts:   []eval.NamedVerdict{{Name: "answered", Verdict: eval.Verdict{Answer: eval.AnswerYes}}},
-		Transcript: []eval.SimLine{{Who: "ceo", Text: "status?"}, {AtMS: 900, Who: "sheepdog", Text: "All idle."}}}}
+		Transcript: []eval.SimLine{{Who: "ceo", Text: "status?"}, {AtMS: 900, Who: "ava-voice", Text: "All idle."}}}}
 	b, _ := json.Marshal([]tier3.Record{rec})
 	if err := os.WriteFile(filepath.Join(dir, "tier3.json"), b, 0o644); err != nil {
 		t.Fatal(err)

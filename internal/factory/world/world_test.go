@@ -109,7 +109,7 @@ func TestRunLifecycleAndProcessGroupStop(t *testing.T) {
 		ClaudeConfig: claudeCfg,
 		Argv:         argv,
 		Prompt:       "Plan one task.",
-		Labels:       map[string]string{"sheepdog.role": flow.RoleCoordinator},
+		Labels:       map[string]string{"ava-voice.role": flow.RoleCoordinator},
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -205,7 +205,7 @@ func TestStartTerminalRespectsHerdrSpaceLabel(t *testing.T) {
 			Cwd:          cwd,
 			ClaudeConfig: claudeCfg,
 			Argv:         argv,
-			Labels:       map[string]string{"herdr.space": "proj-1a2b3c4d", "sheepdog.role": flow.RoleWorker},
+			Labels:       map[string]string{"herdr.space": "proj-1a2b3c4d", "ava-voice.role": flow.RoleWorker},
 		}, nil)
 		if err != nil {
 			t.Fatalf("StartTerminal(%s): %v", name, err)
@@ -318,7 +318,7 @@ func TestObserveRunScreensActivityAndExit(t *testing.T) {
 		}
 	}
 
-	srv.Add(hc.Terminal{Address: "t1", State: "live", CreatedMS: 100, Labels: map[string]string{"sheepdog.run": "r1"}})
+	srv.Add(hc.Terminal{Address: "t1", State: "live", CreatedMS: 100, Labels: map[string]string{"ava-voice.run": "r1"}})
 	srv.SetScreen("t1", "line 1\n")
 	rec := flow.RunRecord{ID: "r1", Address: "t1", CLI: "claude", State: flow.PhaseStarting, StartedAt: time.Now()}
 	evs, err := ObserveRun(ctx, client, rec)
@@ -543,7 +543,7 @@ func TestRepoProjectRejectsPathSeparatorsAndDots(t *testing.T) {
 		t.Fatalf("git init: %v: %s", err, out)
 	}
 	for _, bad := range []string{"/", `\`, ".", "..", "a/b", `a\b`, "../escape"} {
-		if out, err := exec.Command("git", "-C", repo, "config", "--local", "sheepdog.projectId", bad).CombinedOutput(); err != nil {
+		if out, err := exec.Command("git", "-C", repo, "config", "--local", "ava-voice.projectId", bad).CombinedOutput(); err != nil {
 			t.Fatalf("git config %q: %v: %s", bad, err, out)
 		}
 		if _, id, err := fixtureGit(t).RepoProject(ctx, repo, false); err != nil || id != "" {
@@ -626,7 +626,7 @@ func TestClaudeFolderTrustAndTestGuard(t *testing.T) {
 	}
 
 	// 4. Path outside os.TempDir() is refused under go test.
-	if _, err := startRun(ctx, client, RunSpec{Name: "coord-t4", Cwd: cwd, ClaudeConfig: "/nonexistent-sheepdog-test-guard/.claude.json", Argv: argv}); err == nil {
+	if _, err := startRun(ctx, client, RunSpec{Name: "coord-t4", Cwd: cwd, ClaudeConfig: "/nonexistent-ava-voice-test-guard/.claude.json", Argv: argv}); err == nil {
 		t.Fatal("expected test-path guard error for ClaudeConfig outside os.TempDir()")
 	}
 }
@@ -778,7 +778,7 @@ func TestNewWorktreeFromRemoteBaseAndIdempotent(t *testing.T) {
 	}
 
 	// Guard: refusing worktree outside os.TempDir() under go test.
-	if _, err := fixtureGit(t).NewWorktree(ctx, repo, "/nonexistent-sheepdog-test-guard/wt", "T2", "feat: x"); err == nil {
+	if _, err := fixtureGit(t).NewWorktree(ctx, repo, "/nonexistent-ava-voice-test-guard/wt", "T2", "feat: x"); err == nil {
 		t.Fatal("expected test guard error outside os.TempDir()")
 	}
 }
@@ -899,7 +899,7 @@ func TestClaudeArgvNeverSwallowsPrompt(t *testing.T) {
 	argvs := [][]string{
 		ClaudeArgv(flow.RoleCoordinator, "opus", "medium", "bypassPermissions"),
 		ClaudeArgv(flow.RoleWorker, "sonnet", "medium", "bypassPermissions"),
-		ClaudeReviewerArgv("opus", "medium", "sheepdog", "/tmp/draft.md"),
+		ClaudeReviewerArgv("opus", "medium", "ava-voice", "/tmp/draft.md"),
 	}
 	for _, argv := range argvs {
 		for _, a := range argv {

@@ -27,7 +27,7 @@ import (
 )
 
 func printBrainTestUsage(w io.Writer) {
-	fprintln(w, "usage: sheepdog brain-test --question \"Q\" [flags]")
+	fprintln(w, "usage: ava-voice brain-test --question \"Q\" [flags]")
 	fprintln(w, "")
 	fprintln(w, "Runs one orchestrator utterance turn — the user's words, relayed through")
 	fprintln(w, "to_supervisor exactly as the daemon does — against a mock herdr with one")
@@ -36,7 +36,7 @@ func printBrainTestUsage(w io.Writer) {
 	fprintln(w, "…) goes to stderr as JSON lines. Needs the provider's key unless --fake.")
 	fprintln(w, "")
 	fprintln(w, "flags:")
-	fprintln(w, "  --config PATH       config file (default ~/.config/sheepdog/config.toml)")
+	fprintln(w, "  --config PATH       config file (default ~/.config/ava-voice/config.toml)")
 	fprintln(w, "  --env-file PATH     load KEY=VALUE lines into the environment first")
 	fprintln(w, "  --question TEXT     the user's words, verbatim (the orchestrator decides what they are)")
 	fprintln(w, "  --kind KIND         accepted and ignored (every request is an utterance now)")
@@ -103,21 +103,21 @@ func parseBrainTestFlags(args []string, stderr io.Writer) (brainTestOpts, int, b
 		return o, 2, false
 	}
 	if o.question == "" {
-		fprintln(stderr, "sheepdog brain-test: needs --question")
+		fprintln(stderr, "ava-voice brain-test: needs --question")
 		return o, 2, false
 	}
 	// --kind and --agent were for the ask/propose request kinds, which
 	// are gone; old scripts that still pass them keep working.
 	if o.kind != "" && o.kind != string(brain.KindUtterance) {
-		fprintf(stderr, "sheepdog brain-test: --kind %s is ignored: every request is an utterance now\n", o.kind)
+		fprintf(stderr, "ava-voice brain-test: --kind %s is ignored: every request is an utterance now\n", o.kind)
 	}
 	if o.agent != "" {
-		fprintln(stderr, "sheepdog brain-test: --agent is ignored: an utterance carries no agent hint (name the agent in --question)")
+		fprintln(stderr, "ava-voice brain-test: --agent is ignored: an utterance carries no agent hint (name the agent in --question)")
 	}
 	switch herdr.State(o.st) {
 	case herdr.StateWorking, herdr.StateIdle, herdr.StateDone, herdr.StateBlocked:
 	default:
-		fprintln(stderr, "sheepdog brain-test: --state must be working, idle, done or blocked")
+		fprintln(stderr, "ava-voice brain-test: --state must be working, idle, done or blocked")
 		return o, 2, false
 	}
 	return o, 0, true
@@ -131,13 +131,13 @@ func runBrainTest(ctx context.Context, args []string, stdout, stderr io.Writer) 
 	}
 	if o.envFile != "" {
 		if err := config.LoadEnvFile(o.envFile); err != nil {
-			fprintf(stderr, "sheepdog brain-test: %v\n", err)
+			fprintf(stderr, "ava-voice brain-test: %v\n", err)
 			return 1
 		}
 	}
 	cfg, err := config.Load(o.configPath)
 	if err != nil {
-		fprintf(stderr, "sheepdog: %v\n", err)
+		fprintf(stderr, "ava-voice: %v\n", err)
 		return 1
 	}
 	fixture := o.fixture
@@ -146,21 +146,21 @@ func runBrainTest(ctx context.Context, args []string, stdout, stderr io.Writer) 
 	}
 	screen, err := os.ReadFile(fixture)
 	if err != nil {
-		fprintf(stderr, "sheepdog brain-test: fixture: %v\n", err)
+		fprintf(stderr, "ava-voice brain-test: fixture: %v\n", err)
 		return 1
 	}
 	log := logging.NewJSONLLogger(stderr)
 
 	dir, err := os.MkdirTemp("", "brain-test")
 	if err != nil {
-		fprintf(stderr, "sheepdog brain-test: %v\n", err)
+		fprintf(stderr, "ava-voice brain-test: %v\n", err)
 		return 1
 	}
 	defer func() { _ = os.RemoveAll(dir) }()
 
 	model, err := brainTestModel(o, cfg, log)
 	if err != nil {
-		fprintf(stderr, "sheepdog brain-test: %v\n", err)
+		fprintf(stderr, "ava-voice brain-test: %v\n", err)
 		return 1
 	}
 	bcfg := app.BrainConfig(cfg)
@@ -189,14 +189,14 @@ func runBrainTest(ctx context.Context, args []string, stdout, stderr io.Writer) 
 	}
 	b, err := brain.New(bcfg, model, log)
 	if err != nil {
-		fprintf(stderr, "sheepdog brain-test: %v\n", err)
+		fprintf(stderr, "ava-voice brain-test: %v\n", err)
 		return 1
 	}
 	defer func() { _ = b.Close() }()
 
 	sup, mock, err := brainTestSupervisor(dir, o.alias, b, log, stderr)
 	if err != nil {
-		fprintf(stderr, "sheepdog brain-test: %v\n", err)
+		fprintf(stderr, "ava-voice brain-test: %v\n", err)
 		return 1
 	}
 	mock.SetScreen(brainTestPane, o.agentKind, string(screen), herdr.State(o.st))
@@ -205,7 +205,7 @@ func runBrainTest(ctx context.Context, args []string, stdout, stderr io.Writer) 
 	if o.transcript != "" {
 		msgs, err := brain.ReadTranscript(o.transcript)
 		if err != nil {
-			fprintf(stderr, "sheepdog brain-test: %v\n", err)
+			fprintf(stderr, "ava-voice brain-test: %v\n", err)
 			return 1
 		}
 		b.Seed(msgs)

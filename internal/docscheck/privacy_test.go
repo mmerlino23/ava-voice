@@ -25,7 +25,7 @@ var skipRepoDirs = map[string]bool{
 	".build":             true,
 	"build":              true,
 	"DerivedData":        true,
-	"Sheepdog.xcodeproj": true,
+	"Ava Voice.xcodeproj": true,
 	"bin":                true,
 	"dist":               true,
 }
@@ -193,7 +193,7 @@ var allowedHomeUsers = map[string]bool{
 }
 
 var allowedMDNSHosts = map[string]bool{
-	"sheepdog":    true,
+	"ava-voice":    true,
 	"mac":         true,
 	"macbook":     true,
 	"macbook-pro": true,
@@ -601,9 +601,9 @@ func TestPrivacyScannerDetectors(t *testing.T) {
 		{"bearer jwt", "Authorization: Bearer " + "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9", "secret-shape"},
 		{"query key param", "https://api.example.com/v1?key=" + "secretQueryKey98765", "secret-shape"},
 		{"pem private key", "-----BEGIN EC " + "PRIVATE KEY-----", "secret-pem"},
-		{"macos personal home", "stored under /" + "Users/jdoe/.config/sheepdog/config.toml", "home-path"},
+		{"macos personal home", "stored under /" + "Users/jdoe/.config/ava-voice/config.toml", "home-path"},
 		{"linux personal home", "path: /" + "home/jdoe/projects/app", "home-path"},
-		{"windows personal home", `C:\` + `Users\jdoe\AppData\Local\sheepdog`, "home-path"},
+		{"windows personal home", `C:\` + `Users\jdoe\AppData\Local\ava-voice`, "home-path"},
 		{"personal mdns host", "connect to https://jdoe-mbp" + ".local:7777", "private-host"},
 		{"personal single-word mdns url", "connect to http://jdoemac" + ".local:7777", "private-host"},
 		{"personal tailnet", "open https://workbox.corp-acme" + ".ts.net:7777", "private-tailnet"},
@@ -630,7 +630,7 @@ func TestPrivacyScannerDetectors(t *testing.T) {
 		name string
 		line string
 	}{
-		{"generic home user", "files live in /Users/you/.config/sheepdog and /home/alice/repo"},
+		{"generic home user", "files live in /Users/you/.config/ava-voice and /home/alice/repo"},
 		{"security contact", "Email kccarlos.opensource@gmail.com with steps"},
 		{"example email", "user@example.com and bot@my-proj.iam.gserviceaccount.com"},
 		{"ssh remote user", "git@github.com:acme/demo.git and git@gitlab.example:x/y"},

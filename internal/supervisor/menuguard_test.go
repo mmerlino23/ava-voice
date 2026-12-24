@@ -200,7 +200,7 @@ func TestWindowPromptNotTypedIntoAMenu(t *testing.T) {
 		{"claude permission while working", "claude", "claude-permission-prompt.screen.txt", herdr.StateWorking},
 		{"unnumbered dialog", "claude", "claude-trust-dialog.screen.txt", herdr.StateIdle},
 		{"agy approval", "agy", "agy-approval-prompt.screen.txt", herdr.StateWorking},
-		{"an agent Sheepdog does not know", "newcomer", "codex-approval-prompt.screen.txt", herdr.StateIdle},
+		{"an agent Ava Voice does not know", "newcomer", "codex-approval-prompt.screen.txt", herdr.StateIdle},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			h := newHarness(t)
@@ -234,7 +234,7 @@ func TestWindowPromptTypedWithoutAMenu(t *testing.T) {
 		{"codex after a decline", "codex", fixture(t, "codex-declined-esc.screen.txt")},
 		{"agy idle", "agy", "Done.\n\n────────\n>\n────────\n? for shortcuts"},
 		{"a list the user sent", "codex", "› 1. Fix the test\n  2. Update the docs\n\n• Done.\n\n› Ask Codex to do anything\n"},
-		{"an agent Sheepdog does not know", "newcomer", "1. Built\n2. Tested\n\nnewcomer> "},
+		{"an agent Ava Voice does not know", "newcomer", "1. Built\n2. Tested\n\nnewcomer> "},
 		{"a screen that cannot be read", "claude", unreadable},
 	} {
 		t.Run(c.name, func(t *testing.T) {
@@ -380,7 +380,7 @@ func TestOpenCodeBoxIsSaidAndItsEndIsNot(t *testing.T) {
 	if got := h.pushTexts(); !slices.Equal(got, said) {
 		t.Errorf("at the box: said %q, want %q", got, said)
 	}
-	if got := h.roster(); got != "One agent: auth is asking a question Sheepdog cannot answer." {
+	if got := h.roster(); got != "One agent: auth is asking a question Ava Voice cannot answer." {
 		t.Errorf("at the box: roster = %q", got)
 	}
 	if _, err := h.sup.WindowPrompt(context.Background(), "w5:p1", "yes"); err == nil || !strings.Contains(err.Error(), "answer it in its terminal first") {

@@ -49,7 +49,7 @@ func TestFindAliasDoesNotResolveLongerUnknownName(t *testing.T) {
 func (h *harness) claudeIn(pane, session string, to herdr.State) {
 	h.t.Helper()
 	row, _ := h.store.Get(pane)
-	h.sup.HandleTransition(context.Background(), herdr.Transition{PaneID: pane, From: row.State, To: to, At: h.clock.Now(), Agent: "claude", WorkspaceID: "w9", WorkspaceLabel: "sheepdog",
+	h.sup.HandleTransition(context.Background(), herdr.Transition{PaneID: pane, From: row.State, To: to, At: h.clock.Now(), Agent: "claude", WorkspaceID: "w9", WorkspaceLabel: "ava-voice",
 		Session: &herdr.AgentSession{Source: "herdr:claude", Kind: "id", Value: session}, Cwd: "/tmp/work/titles"})
 }
 
@@ -83,10 +83,10 @@ func TestSpokenNamesFromTitlesReachRosterAndVoice(t *testing.T) {
 	// agent the user knew), and the newcomer takes the next free form.
 	h.claudeIn("w2:p1", docsSession, herdr.StateWorking)
 	lines := h.namesLines()
-	if len(lines) != 2 || !strings.Contains(lines[1], "Claude, sheepdog Claude") {
+	if len(lines) != 2 || !strings.Contains(lines[1], "Claude, ava-voice Claude") {
 		t.Fatalf("names lines after a second Claude = %q", lines)
 	}
-	if got := h.sup.SpokenNames(); strings.Join(got, "|") != "Claude|sheepdog Claude" {
+	if got := h.sup.SpokenNames(); strings.Join(got, "|") != "Claude|ava-voice Claude" {
 		t.Errorf("SpokenNames = %v", got)
 	}
 	var first brain.AgentInfo
@@ -95,13 +95,13 @@ func TestSpokenNamesFromTitlesReachRosterAndVoice(t *testing.T) {
 			first = a
 		}
 	}
-	if first.Spoken != "Claude" || first.SpokenWas != "" || first.Title != "README" || first.Alias != "sheepdog-claude" {
+	if first.Spoken != "Claude" || first.SpokenWas != "" || first.Title != "README" || first.Alias != "ava-voice-claude" {
 		t.Errorf("roster row = %+v", first)
 	}
 	if h.log.count("supervisor.name_pinned") != 1 {
 		t.Errorf("supervisor.name_pinned not logged once")
 	}
-	if b, _ := h.sup.briefingText(); !strings.Contains(b, "Claude is working") || !strings.Contains(b, "sheepdog Claude is working") {
+	if b, _ := h.sup.briefingText(); !strings.Contains(b, "Claude is working") || !strings.Contains(b, "ava-voice Claude is working") {
 		t.Errorf("briefing = %q", b)
 	}
 
@@ -133,7 +133,7 @@ func TestSpokenNamesFromTitlesReachRosterAndVoice(t *testing.T) {
 // name.
 func TestRenameThroughNoteTool(t *testing.T) {
 	m := braintest.NewModel(
-		braintest.Step{Calls: []*genai.FunctionCall{braintest.FC(brain.ToolNote, map[string]any{"agent": "sheepdog-claude-2", "name": "docs"})}},
+		braintest.Step{Calls: []*genai.FunctionCall{braintest.FC(brain.ToolNote, map[string]any{"agent": "ava-voice-claude-2", "name": "docs"})}},
 		braintest.Step{Text: braintest.Reply("Docs pass Claude is called docs now.", "")},
 	)
 	h := newBrainHarness(t, m, withTitleFixtures(t))
@@ -228,7 +228,7 @@ func TestRenameSendsHerdrSafeNameAndKeepsSpokenForm(t *testing.T) {
 	}
 	// herdr's snapshot reports its spelling back: the spoken form stays.
 	h.sup.HandleTransition(context.Background(), herdr.Transition{PaneID: "w1:p1", From: herdr.StateIdle, To: herdr.StateIdle, At: h.clock.Now(), Agent: "claude",
-		Name: "kvoice-explainer", WorkspaceID: "w9", WorkspaceLabel: "sheepdog", Renamed: true, Source: "snapshot"})
+		Name: "kvoice-explainer", WorkspaceID: "w9", WorkspaceLabel: "ava-voice", Renamed: true, Source: "snapshot"})
 	if row, _ := h.store.Get("w1:p1"); row.Name != "kvoice explainer" || state.Say(row) != "kvoice explainer" {
 		t.Errorf("row after herdr's echo = %+v", row)
 	}
@@ -237,7 +237,7 @@ func TestRenameSendsHerdrSafeNameAndKeepsSpokenForm(t *testing.T) {
 	}
 	// A later rename in herdr's own UI still wins.
 	h.sup.HandleTransition(context.Background(), herdr.Transition{PaneID: "w1:p1", From: herdr.StateIdle, To: herdr.StateIdle, At: h.clock.Now(), Agent: "claude",
-		Name: "docs", WorkspaceID: "w9", WorkspaceLabel: "sheepdog", Renamed: true, Source: "snapshot"})
+		Name: "docs", WorkspaceID: "w9", WorkspaceLabel: "ava-voice", Renamed: true, Source: "snapshot"})
 	if row, _ := h.store.Get("w1:p1"); state.Say(row) != "docs" {
 		t.Errorf("row after a herdr UI rename = %+v", row)
 	}
@@ -292,7 +292,7 @@ func TestDaemonSentencesUseSpokenNames(t *testing.T) {
 	if err != nil || echo != "Interrupted README Claude; it stopped." {
 		t.Errorf("interrupt echo = %q, %v", echo, err)
 	}
-	trailer := promiseTrailer(h.sup.spokenPromises([]state.Promise{{PaneID: "w2:p1", Alias: "sheepdog-claude-2", Event: brain.PromiseEventDone, Status: state.PromiseOpen}}))
+	trailer := promiseTrailer(h.sup.spokenPromises([]state.Promise{{PaneID: "w2:p1", Alias: "ava-voice-claude-2", Event: brain.PromiseEventDone, Status: state.PromiseOpen}}))
 	if !strings.Contains(trailer, "docs pass Claude finishes") {
 		t.Errorf("promise trailer = %q", trailer)
 	}
@@ -314,7 +314,7 @@ func TestHerdrRenameIsNameOnly(t *testing.T) {
 	before := len(h.pusher.all())
 	pendingBefore, hadPending := h.store.Pending()
 	h.sup.HandleTransition(context.Background(), herdr.Transition{PaneID: "w1:p1", From: herdr.StateBlocked, To: herdr.StateBlocked, At: h.clock.Now(), Agent: "claude",
-		Name: "docs", WorkspaceID: "w9", WorkspaceLabel: "sheepdog", Renamed: true, Source: "snapshot"})
+		Name: "docs", WorkspaceID: "w9", WorkspaceLabel: "ava-voice", Renamed: true, Source: "snapshot"})
 	row, _ := h.store.Get("w1:p1")
 	if row.Name != "docs" || state.Say(row) != "docs" || row.State != herdr.StateBlocked {
 		t.Fatalf("row after rename = %+v", row)
@@ -332,7 +332,7 @@ func TestHerdrRenameIsNameOnly(t *testing.T) {
 	// The same name seen again (a voice rename echoed back by herdr's
 	// snapshot) changes nothing and logs nothing.
 	h.sup.HandleTransition(context.Background(), herdr.Transition{PaneID: "w1:p1", From: herdr.StateBlocked, To: herdr.StateBlocked, At: h.clock.Now(), Agent: "claude",
-		Name: "docs", WorkspaceID: "w9", WorkspaceLabel: "sheepdog", Renamed: true, Source: "snapshot"})
+		Name: "docs", WorkspaceID: "w9", WorkspaceLabel: "ava-voice", Renamed: true, Source: "snapshot"})
 	if h.log.count("supervisor.renamed") != 1 || len(h.pusher.all()) != before+1 {
 		t.Errorf("an unchanged name was reported as a rename")
 	}

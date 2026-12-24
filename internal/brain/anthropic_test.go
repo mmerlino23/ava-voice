@@ -33,7 +33,7 @@ func TestMain(m *testing.M) {
 		k, _, _ := strings.Cut(kv, "=")
 		u := strings.ToUpper(k)
 		secret := strings.Contains(u, "KEY") || strings.Contains(u, "TOKEN") || strings.Contains(u, "SECRET")
-		for _, p := range []string{"GEMINI_", "VERTEX_", "OPENAI_", "DEEPSEEK_", "OPENROUTER_", "ANTHROPIC_", "SHEEPDOG_"} {
+		for _, p := range []string{"GEMINI_", "VERTEX_", "OPENAI_", "DEEPSEEK_", "OPENROUTER_", "ANTHROPIC_", "AVA_VOICE_"} {
 			secret = secret || strings.HasPrefix(u, p)
 		}
 		if secret {

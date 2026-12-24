@@ -975,9 +975,9 @@ func TestPR5b9R2_OutOfPassStoreENOSPCDoesNotLoseOrDropDiskAlert(t *testing.T) {
 					w.mu.Lock()
 					if len(w.runs) == 0 {
 						w.mu.Unlock()
-						t.Fatal("expected coordinator run with SHEEPDOG_RUN_TOKEN")
+						t.Fatal("expected coordinator run with AVA_VOICE_RUN_TOKEN")
 					}
-					tok = w.runs[0].Env["SHEEPDOG_RUN_TOKEN"]
+					tok = w.runs[0].Env["AVA_VOICE_RUN_TOKEN"]
 					w.mu.Unlock()
 				}
 
@@ -1025,9 +1025,9 @@ func TestPR5b9R2_OutOfPassStoreENOSPCDoesNotLoseOrDropDiskAlert(t *testing.T) {
 					w.mu.Lock()
 					if len(w.runs) == 0 {
 						w.mu.Unlock()
-						t.Fatal("expected coordinator run with SHEEPDOG_RUN_TOKEN")
+						t.Fatal("expected coordinator run with AVA_VOICE_RUN_TOKEN")
 					}
-					tok = w.runs[0].Env["SHEEPDOG_RUN_TOKEN"]
+					tok = w.runs[0].Env["AVA_VOICE_RUN_TOKEN"]
 					w.mu.Unlock()
 					w.advanceMinute()
 				}

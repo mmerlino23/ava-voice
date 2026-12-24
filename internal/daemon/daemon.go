@@ -31,7 +31,7 @@ import (
 func LogDir(dataDir string) string { return filepath.Join(dataDir, "logs") }
 
 // LogFile is the runtime log (`sheepdog logs`).
-func LogFile(dataDir string) string { return filepath.Join(LogDir(dataDir), "sheepdog.log") }
+func LogFile(dataDir string) string { return filepath.Join(LogDir(dataDir), "ava-voice.log") }
 
 // StdioFile receives a background daemon's stdout and stderr: lines
 // printed before the runtime log is open (a config error) and a Go
@@ -39,7 +39,7 @@ func LogFile(dataDir string) string { return filepath.Join(LogDir(dataDir), "she
 func StdioFile(dataDir string) string { return filepath.Join(LogDir(dataDir), "stdio.log") }
 
 // PidFile is the running daemon's pid file.
-func PidFile(dataDir string) string { return filepath.Join(dataDir, "sheepdog.pid") }
+func PidFile(dataDir string) string { return filepath.Join(dataDir, "ava-voice.pid") }
 
 // Info is the pid file's content.
 type Info struct {
@@ -65,12 +65,12 @@ type ErrRunning struct {
 
 func (e *ErrRunning) Error() string {
 	if e.Info.PID == 0 {
-		return "sheepdog is already running"
+		return "ava-voice is already running"
 	}
 	if e.Info.URL == "" {
-		return fmt.Sprintf("sheepdog is already running (pid %d)", e.Info.PID)
+		return fmt.Sprintf("ava-voice is already running (pid %d)", e.Info.PID)
 	}
-	return fmt.Sprintf("sheepdog is already running (pid %d, %s)", e.Info.PID, e.Info.URL)
+	return fmt.Sprintf("ava-voice is already running (pid %d, %s)", e.Info.PID, e.Info.URL)
 }
 
 // Acquire takes the single-instance lock of dataDir. Another live daemon
@@ -195,7 +195,7 @@ func ProbePort(ctx context.Context, host string, port int) (PortState, Hello) {
 	}
 	_ = conn.Close()
 	h, err := GetHello(ctx, "http://"+addr)
-	if err != nil || h.Name != "sheepdog" {
+	if err != nil || h.Name != "ava-voice" {
 		return PortOther, Hello{}
 	}
 	return PortSheepdog, h

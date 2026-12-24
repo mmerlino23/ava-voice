@@ -80,7 +80,7 @@ var largeSources = map[string]int{
 	"internal/factory/engine.go":                  159_000,
 	"internal/factory/report.go":                  88_000,
 	"internal/supervisor/displaced.go":            82_000,
-	"ios/Sources/Sheepdog/SessionViewModel.swift": 141_000,
+	"ios/Sources/Ava Voice/SessionViewModel.swift": 141_000,
 }
 
 // TestSourceFilesStopGrowing: agents add to the file they are in, so the

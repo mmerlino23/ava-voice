@@ -293,7 +293,7 @@ func (w *alertWorld) roleRunCount(role string) int {
 	defer w.mu.Unlock()
 	n := 0
 	for _, r := range w.runs {
-		if r.Labels["sheepdog.role"] == role {
+		if r.Labels["ava-voice.role"] == role {
 			n++
 		}
 	}
@@ -692,7 +692,7 @@ func TestPR5b8_StoppingAlertHoldsNewStartsAndManagesLiveCoordinator(t *testing.T
 			w.mu.Lock()
 			var roles []string
 			for _, r := range w.runs[runsBefore:] {
-				roles = append(roles, r.Labels["sheepdog.role"]+":"+r.Labels["sheepdog.task"])
+				roles = append(roles, r.Labels["ava-voice.role"]+":"+r.Labels["ava-voice.task"])
 			}
 			w.mu.Unlock()
 			t.Fatalf("stopping alert failed to hold new starts/restarts: %d run(s) launched (%v)", got-runsBefore, roles)

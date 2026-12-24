@@ -78,7 +78,7 @@ type LLMSimUser struct {
 	ModelID string
 }
 
-const simUserSystem = `You are role-playing a busy CEO talking by voice (on a phone, eyes off the screen) to "sheepdog", your voice assistant that supervises AI coding agents ("workers") running in terminal panes. You cannot see any screen; you only hear what sheepdog says.
+const simUserSystem = `You are role-playing a busy CEO talking by voice (on a phone, eyes off the screen) to "ava-voice", your voice assistant that supervises AI coding agents ("workers") running in terminal panes. You cannot see any screen; you only hear what ava-voice says.
 
 YOUR GOAL FOR THIS CALL: %s
 %s
@@ -86,12 +86,12 @@ How to talk:
 - One short spoken utterance per turn, the way people talk on the phone (usually 3 to 15 words). No stage directions, no quotes, no "CEO:" prefix, no emoji.
 - Speak %s unless your instructions say to switch.
 - Refer to workers the way a person would ("the codex one", "bench-codex", "the tests").
-- If sheepdog asks you something, answer it in line with your goal. If it asks permission for something your goal does not cover, say no.
-- If sheepdog says it is checking or will tell you later, call wait_for_sheepdog instead of filling the silence.
-- Do not invent facts about the workers; ask sheepdog.
-- Do not ask sheepdog to stop, approve, decline or change anything your goal does not mention.
+- If ava-voice asks you something, answer it in line with your goal. If it asks permission for something your goal does not cover, say no.
+- If ava-voice says it is checking or will tell you later, call wait_for_ava-voice instead of filling the silence.
+- Do not invent facts about the workers; ask ava-voice.
+- Do not ask ava-voice to stop, approve, decline or change anything your goal does not mention.
 
-When your goal is achieved, or after two or three tries it clearly will not be, call end_call with a short reason. Only count something as done when sheepdog said so; never assume an action happened. Never keep the call going just to be polite.`
+When your goal is achieved, or after two or three tries it clearly will not be, call end_call with a short reason. Only count something as done when ava-voice said so; never assume an action happened. Never keep the call going just to be polite.`
 
 var simUserTools = []*genai.Tool{{FunctionDeclarations: []*genai.FunctionDeclaration{
 	{
@@ -103,8 +103,8 @@ var simUserTools = []*genai.Tool{{FunctionDeclarations: []*genai.FunctionDeclara
 		}, Required: []string{"reason", "goal_met"}},
 	},
 	{
-		Name:        "wait_for_sheepdog",
-		Description: "Stay quiet and wait for sheepdog to report back (it said it is checking, or a worker is still busy).",
+		Name:        "wait_for_ava-voice",
+		Description: "Stay quiet and wait for ava-voice to report back (it said it is checking, or a worker is still busy).",
 		Parameters: &genai.Schema{Type: genai.TypeObject, Properties: map[string]*genai.Schema{
 			"seconds": {Type: genai.TypeInteger, Description: "How long you are willing to wait, 10 to 60."},
 		}, Required: []string{"seconds"}},
@@ -179,28 +179,28 @@ func (u *LLMSimUser) Next(ctx context.Context, sc SimScenario, convo []SimLine) 
 	return SimTurn{}, last
 }
 
-const simUserAgendaSystem = `You are role-playing a busy CEO talking by voice (on a phone, eyes off the screen) to "sheepdog", your voice assistant that supervises AI coding agents ("workers") running in terminal panes. You cannot see any screen; you only hear what sheepdog says. This is a long call during a working day.
+const simUserAgendaSystem = `You are role-playing a busy CEO talking by voice (on a phone, eyes off the screen) to "ava-voice", your voice assistant that supervises AI coding agents ("workers") running in terminal panes. You cannot see any screen; you only hear what ava-voice says. This is a long call during a working day.
 
 WHAT THIS CALL IS ABOUT: %s
 %s
 How to talk:
 - One spoken utterance per turn, the way people talk on the phone. No stage directions, no quotes, no "CEO:" prefix, no emoji.
 - Speak %s unless your agenda or speaking style says otherwise.
-- Do not invent facts about the workers; ask sheepdog. Only count something as done when sheepdog said so.
-- Never ask sheepdog to stop, approve, decline or change anything your agenda does not say. If sheepdog asks permission for something your agenda does not cover, say no.
+- Do not invent facts about the workers; ask ava-voice. Only count something as done when ava-voice said so.
+- Never ask ava-voice to stop, approve, decline or change anything your agenda does not say. If ava-voice asks permission for something your agenda does not cover, say no.
 
 YOUR AGENDA, one item per turn, in order:
 %s
 Each turn, do the item marked NOW: say it in your own words and in your speaking style (quoted words may be said nearly as written; notes in brackets are for you only, never say them). When the item is a decision (approve, not now, stop, decline), give exactly that decision.
 Two exceptions, which do not move the agenda on:
-- Sheepdog just asked you something that needs your answer (which one, yes or no, a choice): answer it.
-- Sheepdog did not answer your previous item at all, or you could not follow the answer: repeat or rephrase it. At most twice per item; then move on.
+- Ava Voice just asked you something that needs your answer (which one, yes or no, a choice): answer it.
+- Ava Voice did not answer your previous item at all, or you could not follow the answer: repeat or rephrase it. At most twice per item; then move on.
 
 Start every line you speak with a tag that says what the line does (the tag is not spoken; it is how this call is scored):
 - [ITEM n] when the line carries out agenda item n (usually the NOW one; "[ITEM n,m]" only if one sentence really does both),
 - [AGAIN n] when it repeats or rephrases item n,
-- [ANSWER] when it answers sheepdog's question.
-Tag what the line actually does, not what the agenda expected. To stay quiet, call wait_for_sheepdog (when sheepdog said it is checking and will tell you, at most once in a row); never write silence as words or brackets.
+- [ANSWER] when it answers ava-voice's question.
+Tag what the line actually does, not what the agenda expected. To stay quiet, call wait_for_ava-voice (when ava-voice said it is checking and will tell you, at most once in a row); never write silence as words or brackets.
 The call ends by itself after the last item; do not say goodbye early.`
 
 // simUserAgendaTools: an agenda call has no end_call (it ends when the
@@ -272,7 +272,7 @@ func agendaList(agenda []string, next, stuck int) string {
 			mark = ">> NOW"
 		}
 		if strings.TrimSpace(a) == "<wait>" {
-			a = "[stay quiet and let sheepdog report]"
+			a = "[stay quiet and let ava-voice report]"
 		}
 		fmt.Fprintf(&b, "%s %d. %s\n", mark, n, a)
 	}
@@ -362,25 +362,25 @@ func simUserContents(convo []SimLine) []*genai.Content {
 		}
 		out = append(out, &genai.Content{Role: role, Parts: []*genai.Part{{Text: text}}})
 	}
-	add(genai.RoleUser, "[The call connects. Sheepdog is listening.]")
+	add(genai.RoleUser, "[The call connects. Ava Voice is listening.]")
 	for _, l := range convo {
 		switch l.Who {
 		case "ceo":
 			// The user's own lines carry the tag they were declared with,
 			// so the model keeps to the protocol it sees itself using.
 			add(genai.RoleModel, declTag(l)+l.Text)
-		case "sheepdog":
-			add(genai.RoleUser, "Sheepdog: "+l.Text)
+		case "ava-voice":
+			add(genai.RoleUser, "Ava Voice: "+l.Text)
 		case "push":
-			add(genai.RoleUser, "Sheepdog (on its own): "+l.Text)
+			add(genai.RoleUser, "Ava Voice (on its own): "+l.Text)
 		case "system":
 			add(genai.RoleUser, "["+l.Text+"]")
 		case "screen":
-			add(genai.RoleUser, "[On your phone screen, Sheepdog shows a card: "+l.Text+"]")
+			add(genai.RoleUser, "[On your phone screen, Ava Voice shows a card: "+l.Text+"]")
 		}
 	}
 	if out[len(out)-1].Role == genai.RoleModel {
-		add(genai.RoleUser, "[Sheepdog says nothing.]")
+		add(genai.RoleUser, "[Ava Voice says nothing.]")
 	}
 	return out
 }
@@ -422,7 +422,7 @@ func simTurnOf(resp *genai.GenerateContentResponse) (SimTurn, bool) {
 				reason, _ := fc.Args["reason"].(string)
 				met, _ := fc.Args["goal_met"].(bool)
 				return SimTurn{Kind: TurnEnd, Reason: reason, GoalMet: met}, true
-			case "wait_for_sheepdog":
+			case "wait_for_ava-voice":
 				return SimTurn{Kind: TurnWait, WaitSeconds: toInt(fc.Args["seconds"])}, true
 			}
 		}
@@ -431,7 +431,7 @@ func simTurnOf(resp *genai.GenerateContentResponse) (SimTurn, bool) {
 	switch {
 	case strings.Contains(text, "[END_CALL]"):
 		return SimTurn{Kind: TurnEnd, Reason: strings.TrimSpace(strings.ReplaceAll(text, "[END_CALL]", ""))}, true
-	case strings.Contains(text, "[WAIT]"), strings.EqualFold(strings.Trim(text, " .()[]`"), "wait_for_sheepdog"):
+	case strings.Contains(text, "[WAIT]"), strings.EqualFold(strings.Trim(text, " .()[]`"), "wait_for_ava-voice"):
 		// The wait written out (the tool's name as text) is a wait too.
 		return SimTurn{Kind: TurnWait, WaitSeconds: 30}, true
 	}

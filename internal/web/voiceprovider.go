@@ -96,7 +96,7 @@ func (s *Server) handleSetVoiceProvider(w http.ResponseWriter, r *http.Request) 
 	if s.deps.VoiceSwitch == nil {
 		msg := "the voice is off (--voice=off)"
 		if s.deps.NoVoice {
-			msg = "no voice is set up; run sheepdog setup on the computer to add one"
+			msg = "no voice is set up; run ava-voice setup on the computer to add one"
 		}
 		writeError(w, http.StatusServiceUnavailable, msg)
 		return

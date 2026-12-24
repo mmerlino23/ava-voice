@@ -97,7 +97,7 @@ func TestSpacesListsTheRepositoryOfAnAgentInNoSpace(t *testing.T) {
 	w.srv.SetPane(herdr.PaneInfo{PaneID: "hc:a3", Cwd: filepath.Join(blog, "src"), Agent: "codex"})
 	// The factory's own: a labelled agent, and a worktree in the data folder.
 	w.srv.SetPane(herdr.PaneInfo{PaneID: "hc:f1", Cwd: labelled, Agent: "codex"})
-	w.srv.SetAgent(herdr.AgentInfo{PaneID: "hc:f1", Agent: "codex", Cwd: labelled, Labels: map[string]string{"sheepdog.project": "p"}})
+	w.srv.SetAgent(herdr.AgentInfo{PaneID: "hc:f1", Agent: "codex", Cwd: labelled, Labels: map[string]string{"ava-voice.project": "p"}})
 	w.sup.cfg.DataDir = data
 	w.srv.SetPane(herdr.PaneInfo{PaneID: "hc:f2", Cwd: filepath.Join(data, "wt"), Agent: "codex"})
 	v, err := w.sup.Spaces(context.Background())
@@ -318,7 +318,7 @@ func TestRenameAndCloseSpace(t *testing.T) {
 	w.sup.HandleTransition(context.Background(), herdr.Transition{PaneID: "w3:p1", To: herdr.StateDone, At: w.clock.Now(), Agent: "claude", WorkspaceID: "w3", WorkspaceLabel: "bench"})
 	w.sup.cfg.OwnPane = "w3:p2"
 	if _, err := w.sup.CloseSpace(context.Background(), "w3"); !errors.Is(err, brain.ErrNotPermitted) {
-		t.Errorf("close of sheepdog's own space = %v", err)
+		t.Errorf("close of ava-voice's own space = %v", err)
 	}
 	w.sup.cfg.OwnPane = ""
 	if len(w.params("workspace.close")) != 0 {

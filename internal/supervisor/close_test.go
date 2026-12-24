@@ -17,7 +17,7 @@ import (
 // in the daemon's own directory (w1:p1), and a herdr that closes panes.
 func closeWorld(t *testing.T, m *braintest.Model) *harness {
 	t.Helper()
-	h := newBrainHarness(t, m, func(c *Config) { c.ProtectedDirs = []string{"/Users/you/Documents/herdr-sheepdog"} })
+	h := newBrainHarness(t, m, func(c *Config) { c.ProtectedDirs = []string{"/Users/you/Documents/herdr-ava-voice"} })
 	h.srv.Handle("pane.close", func(p json.RawMessage) (any, error) {
 		var params struct {
 			PaneID string `json:"pane_id"`
@@ -27,7 +27,7 @@ func closeWorld(t *testing.T, m *braintest.Model) *harness {
 		return map[string]any{"type": "ok"}, nil
 	})
 	for _, a := range []struct{ pane, ws, cwd string }{
-		{"w1:p1", "herdr-sheepdog", "/Users/you/Documents/herdr-sheepdog"},
+		{"w1:p1", "herdr-ava-voice", "/Users/you/Documents/herdr-ava-voice"},
 		{"w2:p1", "kvoice", "/Users/you/Documents/kvoice"},
 	} {
 		h.srv.SetWorkspace(herdr.WorkspaceInfo{WorkspaceID: strings.Split(a.pane, ":")[0], Label: a.ws})
@@ -100,16 +100,16 @@ func TestCloseNeedsTheCEOsWords(t *testing.T) {
 // closes.
 func TestCloseProtectsTheOrchestratorsPane(t *testing.T) {
 	h := closeWorld(t, braintest.NewModel())
-	h.hear("帮把这个 sheepdog Claude 的 session 给关掉吧")
+	h.hear("帮把这个 ava-voice Claude 的 session 给关掉吧")
 	_, err := h.sup.closeAgent(context.Background(), brain.CloseRequest{PaneID: "w1:p1"})
-	if err == nil || !strings.Contains(err.Error(), "sheepdog's own directory") || !strings.Contains(err.Error(), "protected_ok") {
+	if err == nil || !strings.Contains(err.Error(), "ava-voice's own directory") || !strings.Contains(err.Error(), "protected_ok") {
 		t.Fatalf("close of the protected agent = %v", err)
 	}
 	if ev := h.log.ofType("supervisor.close_refused"); len(ev) != 1 || ev[0].Payload.(map[string]any)["reason"] != "protected" {
 		t.Fatalf("close_refused = %+v", ev)
 	}
 	// The refusal did not spend the words: the user's confirmation does.
-	h.hear("对，就是 sheepdog Claude，关掉")
+	h.hear("对，就是 ava-voice Claude，关掉")
 	if _, err := h.sup.closeAgent(context.Background(), brain.CloseRequest{PaneID: "w1:p1", ProtectedOK: true}); err != nil {
 		t.Fatal(err)
 	}
@@ -123,7 +123,7 @@ func TestCloseProtectsTheDaemonsOwnPane(t *testing.T) {
 	h := closeWorld(t, braintest.NewModel())
 	h.sup.cfg.OwnPane = "w2:p1"
 	h.hear("关掉 kvoice Claude")
-	if _, err := h.sup.closeAgent(context.Background(), brain.CloseRequest{PaneID: "w2:p1"}); err == nil || !strings.Contains(err.Error(), "pane sheepdog itself runs in") {
+	if _, err := h.sup.closeAgent(context.Background(), brain.CloseRequest{PaneID: "w2:p1"}); err == nil || !strings.Contains(err.Error(), "pane ava-voice itself runs in") {
 		t.Fatalf("close of the daemon's own pane = %v", err)
 	}
 }

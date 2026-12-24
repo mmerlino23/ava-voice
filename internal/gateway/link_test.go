@@ -202,7 +202,7 @@ func (w *world) proven(r *http.Request, c *websocket.Conn, links chan *peer) {
 	key, _ := base64.RawURLEncoding.DecodeString(f.Key)
 	sig, _ := base64.RawURLEncoding.DecodeString(f.Sig)
 	id := strings.TrimPrefix(r.URL.Path, "/v1/link/")
-	sum, text := sha256.Sum256(key), sha256.Sum256([]byte("sheepdog-link-1\n"+host+"\n"+id+"\nn-1"))
+	sum, text := sha256.Sum256(key), sha256.Sum256([]byte("ava-voice-link-1\n"+host+"\n"+id+"\nn-1"))
 	pub, err := ecdsa.ParseUncompressedPublicKey(elliptic.P256(), key)
 	if err != nil || len(sig) != 64 || f.Type != "hello" || r.Host != host || hex.EncodeToString(sum[:16]) != id ||
 		!ecdsa.Verify(pub, text[:], new(big.Int).SetBytes(sig[:32]), new(big.Int).SetBytes(sig[32:])) {
@@ -318,7 +318,7 @@ func TestLinkEnds(t *testing.T) {
 	in(t, connected(one), func(w *world) {
 		_ = (<-w.links).Close(4401, "")
 		w.quiet(24 * time.Hour)
-		if s := w.l.State(); !strings.Contains(s.Problem, "did not accept Sheepdog's key") {
+		if s := w.l.State(); !strings.Contains(s.Problem, "did not accept Ava Voice's key") {
 			t.Errorf("%+v", s)
 		}
 	})

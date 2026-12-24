@@ -41,14 +41,14 @@ func setupTwoTaskOverrideWorld(t *testing.T) (w *restartWorld, tokByTask map[str
 	w = newRestartWorld(t, "Ship two stacked PRs")
 	tokByTask = map[string]string{}
 	w.srv.OnRun = func(term hc.Terminal, p hc.RunParams) {
-		switch p.Labels["sheepdog.role"] {
+		switch p.Labels["ava-voice.role"] {
 		case flow.RoleCoordinator:
-			w.coordTok = p.Env["SHEEPDOG_RUN_TOKEN"]
+			w.coordTok = p.Env["AVA_VOICE_RUN_TOKEN"]
 		case flow.RoleWorker:
-			w.workTok = p.Env["SHEEPDOG_RUN_TOKEN"]
+			w.workTok = p.Env["AVA_VOICE_RUN_TOKEN"]
 			w.workerID = term.Address
-			if tid := p.Labels["sheepdog.task"]; tid != "" {
-				tokByTask[tid] = p.Env["SHEEPDOG_RUN_TOKEN"]
+			if tid := p.Labels["ava-voice.task"]; tid != "" {
+				tokByTask[tid] = p.Env["AVA_VOICE_RUN_TOKEN"]
 			}
 		}
 	}

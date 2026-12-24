@@ -28,7 +28,7 @@ import (
 const (
 	// sessionCookie carries a browser's ticket: HttpOnly, Secure,
 	// SameSite=Strict.
-	sessionCookie = "sheepdog_session"
+	sessionCookie = "ava-voice_session"
 	// ticketPrefix marks a ticket in the Authorization header.
 	ticketPrefix = "sds_"
 	// TicketLifetime is how long a session ticket lasts.
@@ -238,7 +238,7 @@ type SessionDevice struct {
 // it one-time. A browser, which cannot know the pin for sure, signs an
 // empty pin line.
 func SignedText(daemonID, pin, deviceID, nonce string, unix int64) string {
-	return strings.Join([]string{"sheepdog-auth-v1", daemonID, pin, deviceID, nonce, strconv.FormatInt(unix, 10), "session"}, "\n")
+	return strings.Join([]string{"ava-voice-auth-v1", daemonID, pin, deviceID, nonce, strconv.FormatInt(unix, 10), "session"}, "\n")
 }
 
 // handleSession checks a signed challenge and issues a ticket.
@@ -532,7 +532,7 @@ type HelloAudio struct {
 
 func (s *Server) handleHello(w http.ResponseWriter, _ *http.Request) {
 	writeJSON(w, http.StatusOK, HelloResponse{
-		Name: "sheepdog", Version: s.deps.Version, VoiceName: s.deps.VoiceName, Auth: "device", WS: "/ws",
+		Name: "ava-voice", Version: s.deps.Version, VoiceName: s.deps.VoiceName, Auth: "device", WS: "/ws",
 		Audio:         HelloAudio{InHz: 16000, OutHz: 24000, Format: "pcm16le mono"},
 		VoiceProvider: s.voiceProvider(), VoiceModel: s.voiceModel(),
 		Features: s.features(),

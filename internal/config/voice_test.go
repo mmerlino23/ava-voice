@@ -22,7 +22,7 @@ func TestVoiceProviderConfig(t *testing.T) {
 	if err := os.WriteFile(path, []byte("[voice]\nprovider = \"openai\"\n[voice.openai]\nvoice = \"cedar\"\nidle_close_s = 20\n[gemini]\nend_sensitivity = \"high\"\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	cfg, err = load(path, envFrom(map[string]string{"OPENAI_API_KEY": "sk-secret-1234", "SHEEPDOG_VOICE_OPENAI_IDLE_CLOSE_S": "30", "SHEEPDOG_GEMINI_START_SENSITIVITY": "HIGH"}))
+	cfg, err = load(path, envFrom(map[string]string{"OPENAI_API_KEY": "sk-secret-1234", "AVA_VOICE_VOICE_OPENAI_IDLE_CLOSE_S": "30", "AVA_VOICE_GEMINI_START_SENSITIVITY": "HIGH"}))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -34,9 +34,9 @@ func TestVoiceProviderConfig(t *testing.T) {
 		t.Errorf("String() = %s", s)
 	}
 	for env, want := range map[string]string{
-		"SHEEPDOG_VOICE_PROVIDER":            "voice.provider",
-		"SHEEPDOG_VOICE_OPENAI_IDLE_CLOSE_S": "SHEEPDOG_VOICE_OPENAI_IDLE_CLOSE_S",
-		"SHEEPDOG_GEMINI_END_SENSITIVITY":    "gemini.end_sensitivity",
+		"AVA_VOICE_VOICE_PROVIDER":            "voice.provider",
+		"AVA_VOICE_VOICE_OPENAI_IDLE_CLOSE_S": "AVA_VOICE_VOICE_OPENAI_IDLE_CLOSE_S",
+		"AVA_VOICE_GEMINI_END_SENSITIVITY":    "gemini.end_sensitivity",
 	} {
 		if _, err := load(filepath.Join(t.TempDir(), "missing.toml"), envFrom(map[string]string{env: "bogus"})); err == nil || !strings.Contains(err.Error(), want) {
 			t.Errorf("%s=bogus: %v", env, err)
@@ -73,11 +73,11 @@ func TestGeminiVertexConfig(t *testing.T) {
 	if strings.Contains(s, "vertex-secret") || !strings.Contains(s, "gemini.vertex.api_key=set") || !strings.Contains(s, "gemini.backend=vertex") || !strings.Contains(s, "gemini.vertex.project=env-proj") {
 		t.Errorf("String() leaks or misreports the Vertex key: %s", s)
 	}
-	cfg, err = load(filepath.Join(t.TempDir(), "missing.toml"), envFrom(map[string]string{"SHEEPDOG_GEMINI_BACKEND": " Vertex "}))
+	cfg, err = load(filepath.Join(t.TempDir(), "missing.toml"), envFrom(map[string]string{"AVA_VOICE_GEMINI_BACKEND": " Vertex "}))
 	if err != nil || cfg.Gemini.Backend != "vertex" {
-		t.Errorf("SHEEPDOG_GEMINI_BACKEND: %v %q", err, cfg.Gemini.Backend)
+		t.Errorf("AVA_VOICE_GEMINI_BACKEND: %v %q", err, cfg.Gemini.Backend)
 	}
-	if _, err := load(filepath.Join(t.TempDir(), "missing.toml"), envFrom(map[string]string{"SHEEPDOG_GEMINI_BACKEND": "bogus"})); err == nil || !strings.Contains(err.Error(), "gemini.backend") {
-		t.Errorf("SHEEPDOG_GEMINI_BACKEND=bogus: %v", err)
+	if _, err := load(filepath.Join(t.TempDir(), "missing.toml"), envFrom(map[string]string{"AVA_VOICE_GEMINI_BACKEND": "bogus"})); err == nil || !strings.Contains(err.Error(), "gemini.backend") {
+		t.Errorf("AVA_VOICE_GEMINI_BACKEND=bogus: %v", err)
 	}
 }

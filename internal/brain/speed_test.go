@@ -20,7 +20,7 @@ var speedNow = time.Date(2026, 9, 24, 10, 0, 0, 0, time.UTC)
 func fullFlock() ([]AgentInfo, []string, []PromiseInfo, []InvestigationInfo) {
 	long := strings.Repeat("Approved — go ahead with the playback-policy fix and report the provider it uses. ", 8)
 	var agents []AgentInfo
-	for i, alias := range []string{"discoursecopilot-claude", "herdr-sheepdog-claude", "herdr-sheepdog-claude-2", "ucsummary-codex"} {
+	for i, alias := range []string{"discoursecopilot-claude", "herdr-ava-voice-claude", "herdr-ava-voice-claude-2", "ucsummary-codex"} {
 		a := AgentInfo{Alias: alias, Kind: "claude", State: "working", StateSince: speedNow.Add(-time.Duration(10+i) * time.Minute),
 			Task: long, LastTask: long, LastResult: long, LastDetail: long, LastBlock: long, LastInteraction: speedNow.Add(-4 * time.Hour)}
 		for j := 0; j < 5; j++ {
@@ -38,11 +38,11 @@ func fullFlock() ([]AgentInfo, []string, []PromiseInfo, []InvestigationInfo) {
 		notes = append(notes, fmt.Sprintf("note %d: %s", i, long))
 	}
 	promises := []PromiseInfo{
-		{ID: "p1", Text: long, Agent: "herdr-sheepdog-claude", Event: PromiseEventDone, Status: PromiseOpen, CreatedAt: speedNow.Add(-20 * time.Minute)},
+		{ID: "p1", Text: long, Agent: "herdr-ava-voice-claude", Event: PromiseEventDone, Status: PromiseOpen, CreatedAt: speedNow.Add(-20 * time.Minute)},
 		{ID: "p2", Text: long, Agent: "ucsummary-codex", Event: PromiseEventBlocked, Status: PromiseOpen, CreatedAt: speedNow.Add(-5 * time.Minute)},
 		{ID: "p3", Text: long, Agent: "ucsummary-codex", Event: PromiseEventDone, Status: "kept", CreatedAt: speedNow.Add(-50 * time.Minute)},
 	}
-	invs := []InvestigationInfo{{ID: "inv-9", Agent: "herdr-sheepdog-claude", Question: long, Status: InvestigationRunning, Started: speedNow.Add(-40 * time.Second)}}
+	invs := []InvestigationInfo{{ID: "inv-9", Agent: "herdr-ava-voice-claude", Question: long, Status: InvestigationRunning, Started: speedNow.Add(-40 * time.Second)}}
 	for i := 1; i <= 4; i++ {
 		invs = append(invs, InvestigationInfo{ID: fmt.Sprintf("inv-%d", i), Agent: "ucsummary-codex", Question: long, Summary: long, Status: InvestigationDone, Started: speedNow.Add(-time.Duration(60-i) * time.Minute)})
 	}

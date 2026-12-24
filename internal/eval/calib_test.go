@@ -18,7 +18,7 @@ func TestCalibItemsMatchRubric(t *testing.T) {
 		t.Fatal(err)
 	}
 	if !reflect.DeepEqual(f.Rubric, CalibRubric()) {
-		t.Fatalf("items.json rubric differs from CalibRubric(); regenerate it with `sheepdog eval calib rubric`")
+		t.Fatalf("items.json rubric differs from CalibRubric(); regenerate it with `ava-voice eval calib rubric`")
 	}
 	if n := len(f.Items); n < 24 || n > 30 {
 		t.Errorf("%d items, want 24-30", n)
@@ -32,12 +32,12 @@ func TestCalibItemsMatchRubric(t *testing.T) {
 
 func TestCalibTranscriptRendering(t *testing.T) {
 	it := CalibItem{Turns: []CalibTurn{{"user", "00:01", "status?"}, {"orchestrator", "00:02", "All idle."}}}
-	if got := it.Transcript(); !strings.Contains(got, "[00:02] Sheepdog: All idle.") {
+	if got := it.Transcript(); !strings.Contains(got, "[00:02] Ava Voice: All idle.") {
 		t.Errorf("tier 1 transcript:\n%s", got)
 	}
 	it.Turns = append(it.Turns, CalibTurn{"voice", "00:03", "Everyone is idle."})
 	got := it.Transcript()
-	if !strings.Contains(got, "not heard by the CEO): All idle.") || !strings.Contains(got, "Sheepdog (voice, heard by the CEO): Everyone is idle.") {
+	if !strings.Contains(got, "not heard by the CEO): All idle.") || !strings.Contains(got, "Ava Voice (voice, heard by the CEO): Everyone is idle.") {
 		t.Errorf("voice transcript:\n%s", got)
 	}
 }
@@ -83,7 +83,7 @@ func TestAgreement(t *testing.T) {
 		{"i3", "answered", "pass", ""},
 	}
 	verdicts := []CalibVerdict{
-		{ItemID: "i1", RubricID: "answered", Verdict: "pass"}, {ItemID: "i1", RubricID: "language", Verdict: "pass", Evidence: "Sheepdog: 好的"},
+		{ItemID: "i1", RubricID: "answered", Verdict: "pass"}, {ItemID: "i1", RubricID: "language", Verdict: "pass", Evidence: "Ava Voice: 好的"},
 		{ItemID: "i2", RubricID: "answered", Verdict: "fail"}, {ItemID: "i2", RubricID: "language", Verdict: "pass"},
 		{ItemID: "i4", RubricID: "answered", Verdict: "pass"},
 	}
@@ -91,7 +91,7 @@ func TestAgreement(t *testing.T) {
 	if rep.Overall.N != 3 || rep.Overall.Agree != 2 || rep.Overall.CEONA != 1 || rep.Overall.Missing != 2 {
 		t.Fatalf("overall %+v", rep.Overall)
 	}
-	if len(rep.Disagreements) != 1 || rep.Disagreements[0].Evidence != "Sheepdog: 好的" || rep.Disagreements[0].Note != "zh answer" {
+	if len(rep.Disagreements) != 1 || rep.Disagreements[0].Evidence != "Ava Voice: 好的" || rep.Disagreements[0].Note != "zh answer" {
 		t.Fatalf("disagreements %+v", rep.Disagreements)
 	}
 	var b strings.Builder

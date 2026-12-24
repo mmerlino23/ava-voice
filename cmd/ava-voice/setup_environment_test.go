@@ -24,8 +24,8 @@ import (
 
 func setupTestPanel() fstest.MapFS {
 	return fstest.MapFS{
-		"mods/sheepdog/main.js":       &fstest.MapFile{Data: []byte("main"), Mode: 0o644},
-		"mods/sheepdog/model/view.js": &fstest.MapFile{Data: []byte("view"), Mode: 0o644},
+		"mods/ava-voice/main.js":       &fstest.MapFile{Data: []byte("main"), Mode: 0o644},
+		"mods/ava-voice/model/view.js": &fstest.MapFile{Data: []byte("view"), Mode: 0o644},
 	}
 }
 
@@ -95,16 +95,16 @@ func TestSetupEnvironmentInteractive(t *testing.T) {
 		Interactive: true,
 		HerdrAppCheck: func(_ context.Context, modDir string) (string, error) {
 			checked = modDir
-			return "loaded sheepdog\n", nil
+			return "loaded ava-voice\n", nil
 		},
 		LayoutSwitch: func(context.Context) (string, error) {
-			if err := os.WriteFile(filepath.Join(appHome, "shared.json"), []byte(`{"layout":"sheepdog"}`), 0o644); err != nil {
+			if err := os.WriteFile(filepath.Join(appHome, "shared.json"), []byte(`{"layout":"ava-voice"}`), 0o644); err != nil {
 				t.Fatal(err)
 			}
 			return "{\n  \"ok\": true\n}\n", nil
 		},
 		Setenv: func(key, value string) error {
-			if key != "SHEEPDOG_HERDR_BACKEND" {
+			if key != "AVA_VOICE_HERDR_BACKEND" {
 				t.Errorf("unexpected environment key %q", key)
 			}
 			restartedBackend = value
@@ -119,16 +119,16 @@ func TestSetupEnvironmentInteractive(t *testing.T) {
 		t.Error("the backend choice was not reported as written")
 	}
 	env, err := onboard.ReadEnvFile(envPath)
-	if err != nil || env["SHEEPDOG_HERDR_BACKEND"] != config.HerdrBackendHerdr {
+	if err != nil || env["AVA_VOICE_HERDR_BACKEND"] != config.HerdrBackendHerdr {
 		t.Errorf("env = %v, %v", env, err)
 	}
-	if checked != filepath.Join(appHome, "mods", "sheepdog") {
+	if checked != filepath.Join(appHome, "mods", "ava-voice") {
 		t.Errorf("herdr-app check directory = %q", checked)
 	}
 	if restartedBackend != config.HerdrBackendHerdr {
 		t.Errorf("restart backend = %q, want herdr", restartedBackend)
 	}
-	if got, err := os.ReadFile(filepath.Join(appHome, "mods", "sheepdog", "main.js")); err != nil || string(got) != "main" {
+	if got, err := os.ReadFile(filepath.Join(appHome, "mods", "ava-voice", "main.js")); err != nil || string(got) != "main" {
 		t.Errorf("installed panel = %q, %v", got, err)
 	}
 	text := out.String()
@@ -137,11 +137,11 @@ func TestSetupEnvironmentInteractive(t *testing.T) {
 		"herdr-tui               installed, running",
 		"herdr-core              installed, running",
 		"herdr-app               installed",
-		"Sheepdog.app            not installed",
+		"Ava Voice.app            not installed",
 		"herdr-core (hc) — herdr-app",
 		"herdr-tui",
-		"herdr-app check: loaded sheepdog",
-		"Switched herdr-app to the Sheepdog layout.",
+		"herdr-app check: loaded ava-voice",
+		"Switched herdr-app to the Ava Voice layout.",
 		"brew install --cask kccarlos/tap/sheepdog-app",
 	} {
 		if !strings.Contains(text, want) {
@@ -181,13 +181,13 @@ func TestSetupHidesHerdrAppCheckWarnings(t *testing.T) {
 		dir := t.TempDir()
 		appHome := filepath.Join(dir, "herdr-app")
 		writeTestMain(t, appHome)
-		tc.want = strings.ReplaceAll(tc.want, "%s", filepath.Join(appHome, "mods", "sheepdog"))
+		tc.want = strings.ReplaceAll(tc.want, "%s", filepath.Join(appHome, "mods", "ava-voice"))
 		var out bytes.Buffer
 		_, err := setupEnvironment(context.Background(), setupTestConfig(), filepath.Join(dir, ".env"), setupEnvironmentOptions{
 			Probe: setupTestProbe(appHome, true, true), Panel: setupTestPanel(), Layout: []byte("layout"),
 			Prompt: newPrompter(strings.NewReader(""), &out), Out: &out,
 			HerdrAppCheck: func(context.Context, string) (string, error) {
-				return "loaded sheepdog\n" + warn + "\n" + tc.extra, tc.err
+				return "loaded ava-voice\n" + warn + "\n" + tc.extra, tc.err
 			},
 		})
 		if err != nil {
@@ -216,7 +216,7 @@ func TestSetupEnvironmentNonInteractive(t *testing.T) {
 		Out:    &out,
 		HerdrAppCheck: func(context.Context, string) (string, error) {
 			checks++
-			return "loaded sheepdog\n", nil
+			return "loaded ava-voice\n", nil
 		},
 	})
 	if err != nil {
@@ -229,27 +229,27 @@ func TestSetupEnvironmentNonInteractive(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, ok := env["SHEEPDOG_HERDR_BACKEND"]; ok || env["KEEP_ME"] != "yes" {
+	if _, ok := env["AVA_VOICE_HERDR_BACKEND"]; ok || env["KEEP_ME"] != "yes" {
 		t.Errorf("env = %v", env)
 	}
 	if checks != 1 {
 		t.Errorf("herdr-app checks = %d, want 1", checks)
 	}
-	if _, err := os.Stat(filepath.Join(appHome, "mods", "sheepdog", "main.js")); err != nil {
+	if _, err := os.Stat(filepath.Join(appHome, "mods", "ava-voice", "main.js")); err != nil {
 		t.Errorf("panel was not installed: %v", err)
 	}
 	// Setup says what it installed, so the daemon can update it later.
-	if m, err := panelsync.ReadMarker(filepath.Join(appHome, "mods", "sheepdog")); err != nil || m.Version != version || m.Layout == "" || m.LayoutBase == "" || len(m.Files) == 0 {
+	if m, err := panelsync.ReadMarker(filepath.Join(appHome, "mods", "ava-voice")); err != nil || m.Version != version || m.Layout == "" || m.LayoutBase == "" || len(m.Files) == 0 {
 		t.Errorf("install marker = %+v, %v", m, err)
 	}
 	text := out.String()
 	for _, want := range []string{
 		"Both are running, and auto would pick herdr-tui.",
-		"SHEEPDOG_HERDR_BACKEND=hc",
-		"Installed the Sheepdog panel for herdr-app.",
-		"herdr-app check: loaded sheepdog",
-		"Installed the Sheepdog layout for herdr-app.",
-		`herdr-app do layout.switch '{"name":"sheepdog"}'`,
+		"AVA_VOICE_HERDR_BACKEND=hc",
+		"Installed the Ava Voice panel for herdr-app.",
+		"herdr-app check: loaded ava-voice",
+		"Installed the Ava Voice layout for herdr-app.",
+		`herdr-app do layout.switch '{"name":"ava-voice"}'`,
 	} {
 		if !strings.Contains(text, want) {
 			t.Errorf("output missing %q:\n%s", want, text)
@@ -309,47 +309,47 @@ func TestSetupSheepdogLayout(t *testing.T) {
 		{
 			name: "yes writes and switches", answer: "y\n", interactive: true,
 			wantWritten: true, wantSwitch: 1, wantShown: "panel",
-			wantText: []string{"Installed the Sheepdog layout for herdr-app.", "Switched herdr-app to the Sheepdog layout."},
+			wantText: []string{"Installed the Ava Voice layout for herdr-app.", "Switched herdr-app to the Ava Voice layout."},
 		},
 		{
 			name: "yes on main: herdr-app's copy of main gets our block", answer: "y\n", interactive: true,
 			clone: `{"id":"root","type":"row","cloned_from":{"name":"main"},"children":[]}`, wantClone: true, wantWritten: true, wantSwitch: 1, wantShown: "panel",
-			wantText: []string{"Installed the Sheepdog layout for herdr-app."},
+			wantText: []string{"Installed the Ava Voice layout for herdr-app."},
 		},
 		{
 			name: "a copy that never appears: built from main.json", answer: "y\n", interactive: true,
 			clone: "-", wantWritten: true, wantSwitch: 1, wantShown: "panel",
-			wantText: []string{"Installed the Sheepdog layout for herdr-app."},
+			wantText: []string{"Installed the Ava Voice layout for herdr-app."},
 		},
 		{
 			name: "no writes nothing and says how to dock later", answer: "n\n", interactive: true,
-			wantText: []string{"Skipped the Sheepdog layout.", "choose Copy my layout"},
+			wantText: []string{"Skipped the Ava Voice layout.", "choose Copy my layout"},
 		},
 		{
 			name:        "no tty installs but does not switch",
 			wantWritten: true,
-			wantText:    []string{"Installed the Sheepdog layout for herdr-app.", `herdr-app do layout.switch '{"name":"sheepdog"}'`},
+			wantText:    []string{"Installed the Ava Voice layout for herdr-app.", `herdr-app do layout.switch '{"name":"ava-voice"}'`},
 		},
 		{
 			name: "different file is kept", answer: "y\n", interactive: true,
-			existing: `{"id":"root","type":"row","children":[{"id":"mine","type":"block","content":{"mod":"sheepdog"}}]}`, wantSwitch: 1, wantShown: "panel",
-			wantText: []string{"was changed, so setup kept it.", "Switched herdr-app to the Sheepdog layout."},
+			existing: `{"id":"root","type":"row","children":[{"id":"mine","type":"block","content":{"mod":"ava-voice"}}]}`, wantSwitch: 1, wantShown: "panel",
+			wantText: []string{"was changed, so setup kept it.", "Switched herdr-app to the Ava Voice layout."},
 		},
 		{
 			name: "a layout we did not write and without the panel is kept, not switched to", answer: "y\n", interactive: true,
 			existing: `{"id":"root","type":"row","children":[{"id":"mine","type":"block"}]}`,
-			wantText: []string{"has no Sheepdog panel", "did not switch to it", "sheepdog setup --layout"},
+			wantText: []string{"has no Ava Voice panel", "did not switch to it", "ava-voice setup --layout"},
 			notText:  []string{"Done. The rest is in the panel.", "Switched herdr-app"},
 		},
 		{
 			name: "our old frozen copy with no marker hash is built again", answer: "y\n", interactive: true,
 			existing: "layout", wantWritten: true, wantSwitch: 1, wantShown: "panel",
-			wantText: []string{"Installed the Sheepdog layout for herdr-app."},
+			wantText: []string{"Installed the Ava Voice layout for herdr-app."},
 		},
 		{
 			name: "a copy herdr-app has written only halfway: built from main.json", answer: "y\n", interactive: true,
 			clone: `{"id":"root","type":"row","cloned_from":{"na`, wantWritten: true, wantSwitch: 1, wantShown: "panel",
-			wantText: []string{"Installed the Sheepdog layout for herdr-app."},
+			wantText: []string{"Installed the Ava Voice layout for herdr-app."},
 		},
 		{
 			name: "already docked does nothing", existing: "mine", shownDocked: true, wantShown: "panel",
@@ -363,20 +363,20 @@ func TestSetupSheepdogLayout(t *testing.T) {
 			name: "switch failure is a warning", answer: "y\n", interactive: true,
 			switchErr: errors.New("exit status 1"), wantWritten: true, wantSwitch: 1, wantShown: "",
 			wantText: []string{
-				"Warning: could not switch herdr-app to the Sheepdog layout: exit status 1",
-				`herdr-app do layout.switch '{"name":"sheepdog"}'`,
+				"Warning: could not switch herdr-app to the Ava Voice layout: exit status 1",
+				`herdr-app do layout.switch '{"name":"ava-voice"}'`,
 				"or press Ctrl+Shift+L in herdr-app.",
 			},
 		},
 		{
 			name: "an ok answer without the switch is a warning", answer: "y\n", interactive: true,
 			noSwitch: true, wantWritten: true, wantSwitch: 1, wantShown: "",
-			wantText: []string{"Warning: could not switch herdr-app to the Sheepdog layout: herdr-app did not show it"},
+			wantText: []string{"Warning: could not switch herdr-app to the Ava Voice layout: herdr-app did not show it"},
 		},
 		{
 			name: "herdr-app's error is said", answer: "y\n", interactive: true,
-			answer2: "{\n  \"error\": \"no layout \\\"sheepdog\\\"\"\n}\n", noSwitch: true, wantWritten: true, wantSwitch: 1, wantShown: "",
-			wantText: []string{`Warning: could not switch herdr-app to the Sheepdog layout: no layout "sheepdog"`},
+			answer2: "{\n  \"error\": \"no layout \\\"ava-voice\\\"\"\n}\n", noSwitch: true, wantWritten: true, wantSwitch: 1, wantShown: "",
+			wantText: []string{`Warning: could not switch herdr-app to the Ava Voice layout: no layout "ava-voice"`},
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -387,7 +387,7 @@ func TestSetupSheepdogLayout(t *testing.T) {
 			}
 			shown := `{"id":"root","type":"row","children":[]}`
 			if tc.shownDocked {
-				shown = `{"id":"root","type":"row","children":[{"type":"block","content":{"mod":"sheepdog"}}]}`
+				shown = `{"id":"root","type":"row","children":[{"type":"block","content":{"mod":"ava-voice"}}]}`
 			}
 			if err := os.MkdirAll(filepath.Join(appHome, "layouts"), 0o755); err != nil {
 				t.Fatal(err)
@@ -396,7 +396,7 @@ func TestSetupSheepdogLayout(t *testing.T) {
 				t.Fatal(err)
 			}
 			if tc.existing != "" {
-				if err := os.WriteFile(filepath.Join(appHome, "layouts", "sheepdog.json"), []byte(tc.existing), 0o644); err != nil {
+				if err := os.WriteFile(filepath.Join(appHome, "layouts", "ava-voice.json"), []byte(tc.existing), 0o644); err != nil {
 					t.Fatal(err)
 				}
 			}
@@ -408,7 +408,7 @@ func TestSetupSheepdogLayout(t *testing.T) {
 			if tc.clone != "" {
 				clone = func(context.Context) (string, error) {
 					if tc.clone != "-" {
-						if err := os.WriteFile(filepath.Join(appHome, "layouts", "sheepdog.json"), []byte(tc.clone), 0o644); err != nil {
+						if err := os.WriteFile(filepath.Join(appHome, "layouts", "ava-voice.json"), []byte(tc.clone), 0o644); err != nil {
 							t.Fatal(err)
 						}
 					}
@@ -427,7 +427,7 @@ func TestSetupSheepdogLayout(t *testing.T) {
 				LayoutSwitch: func(context.Context) (string, error) {
 					switches++
 					if tc.switchErr == nil && !tc.noSwitch {
-						if err := os.WriteFile(filepath.Join(appHome, "shared.json"), []byte(`{"layout":"sheepdog"}`), 0o644); err != nil {
+						if err := os.WriteFile(filepath.Join(appHome, "shared.json"), []byte(`{"layout":"ava-voice"}`), 0o644); err != nil {
 							t.Fatal(err)
 						}
 					}
@@ -449,12 +449,12 @@ func TestSetupSheepdogLayout(t *testing.T) {
 			if switches != tc.wantSwitch {
 				t.Errorf("layout switches = %d, want %d\n%s", switches, tc.wantSwitch, out.String())
 			}
-			got, readErr := os.ReadFile(filepath.Join(appHome, "layouts", "sheepdog.json"))
+			got, readErr := os.ReadFile(filepath.Join(appHome, "layouts", "ava-voice.json"))
 			if tc.wantWritten {
-				if readErr != nil || strings.Count(string(got), `"mod": "sheepdog"`) != 1 || tc.wantClone != strings.Contains(string(got), "cloned_from") {
+				if readErr != nil || strings.Count(string(got), `"mod": "ava-voice"`) != 1 || tc.wantClone != strings.Contains(string(got), "cloned_from") {
 					t.Errorf("written layout = %q, %v", got, readErr)
 				}
-				if st, err := os.Stat(filepath.Join(appHome, "layouts", "sheepdog.json")); err != nil || st.Mode().Perm() != 0o644 {
+				if st, err := os.Stat(filepath.Join(appHome, "layouts", "ava-voice.json")); err != nil || st.Mode().Perm() != 0o644 {
 					t.Errorf("layout mode = %v, %v; want 0644", st.Mode().Perm(), err)
 				}
 			} else if tc.existing == "" {
@@ -505,11 +505,11 @@ func TestSetupEnvironmentKeybindingOptInAndConflict(t *testing.T) {
 	_, err := setupEnvironment(context.Background(), cfg, envPath, setupEnvironmentOptions{
 		Probe:       setupTestProbe(appHome, false, true),
 		Panel:       panel,
-		Layout:      []byte(`{"id":"root","type":"row","children":[{"type":"block","content":{"mod":"sheepdog"}}]}`),
+		Layout:      []byte(`{"id":"root","type":"row","children":[{"type":"block","content":{"mod":"ava-voice"}}]}`),
 		Prompt:      prompt,
 		Interactive: true,
 		LayoutSwitch: func(context.Context) (string, error) {
-			_ = os.WriteFile(filepath.Join(appHome, "shared.json"), []byte(`{"layout":"sheepdog"}`), 0o644)
+			_ = os.WriteFile(filepath.Join(appHome, "shared.json"), []byte(`{"layout":"ava-voice"}`), 0o644)
 			return `{"ok":true}`, nil
 		},
 		Out: &out,
@@ -518,7 +518,7 @@ func TestSetupEnvironmentKeybindingOptInAndConflict(t *testing.T) {
 		t.Fatal(err)
 	}
 	gotKeys, _ := os.ReadFile(filepath.Join(appHome, "keys.json"))
-	if !strings.Contains(string(gotKeys), "app.palette") || strings.Contains(string(gotKeys), "sheepdog.focus") {
+	if !strings.Contains(string(gotKeys), "app.palette") || strings.Contains(string(gotKeys), "ava-voice.focus") {
 		t.Fatalf("declined conflict still overwrote keys.json: %s", gotKeys)
 	}
 
@@ -529,7 +529,7 @@ func TestSetupEnvironmentKeybindingOptInAndConflict(t *testing.T) {
 	_, err = setupEnvironment(context.Background(), cfg, envPath, setupEnvironmentOptions{
 		Probe:       setupTestProbe(appHome, false, true),
 		Panel:       panel,
-		Layout:      []byte(`{"id":"root","type":"row","children":[{"type":"block","content":{"mod":"sheepdog"}}]}`),
+		Layout:      []byte(`{"id":"root","type":"row","children":[{"type":"block","content":{"mod":"ava-voice"}}]}`),
 		Prompt:      prompt2,
 		Interactive: true,
 		Out:         &out,
@@ -538,10 +538,10 @@ func TestSetupEnvironmentKeybindingOptInAndConflict(t *testing.T) {
 		t.Fatal(err)
 	}
 	gotKeys, _ = os.ReadFile(filepath.Join(appHome, "keys.json"))
-	if !strings.Contains(string(gotKeys), "sheepdog.focus") {
+	if !strings.Contains(string(gotKeys), "ava-voice.focus") {
 		t.Fatalf("confirmed shortcut not written: %s", gotKeys)
 	}
-	mk, err := panelsync.ReadMarker(filepath.Join(appHome, "mods", "sheepdog"))
+	mk, err := panelsync.ReadMarker(filepath.Join(appHome, "mods", "ava-voice"))
 	if err != nil || mk.PreviousLayout != "work" || mk.Keybinding == nil || mk.Keybinding.Previous != "app.palette" {
 		t.Fatalf("marker = %+v (keybinding=%+v), %v", mk, mk.Keybinding, err)
 	}
@@ -551,7 +551,7 @@ func TestSetupEnvironmentKeybindingOptInAndConflict(t *testing.T) {
 	symAppHome, symEnvPath := filepath.Join(symDir, "herdr-app"), filepath.Join(symDir, ".env")
 	checkout := filepath.Join(symDir, "checkout")
 	for rel, f := range panel {
-		relMod := strings.TrimPrefix(rel, "mods/sheepdog/")
+		relMod := strings.TrimPrefix(rel, "mods/ava-voice/")
 		dst := filepath.Join(checkout, filepath.FromSlash(relMod))
 		if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
 			t.Fatal(err)
@@ -563,7 +563,7 @@ func TestSetupEnvironmentKeybindingOptInAndConflict(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(symAppHome, "mods"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.Symlink(checkout, filepath.Join(symAppHome, "mods", "sheepdog")); err != nil {
+	if err := os.Symlink(checkout, filepath.Join(symAppHome, "mods", "ava-voice")); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(filepath.Join(symAppHome, "shared.json"), []byte(`{"layout":"work"}`), 0o644); err != nil {
@@ -577,11 +577,11 @@ func TestSetupEnvironmentKeybindingOptInAndConflict(t *testing.T) {
 	_, err = setupEnvironment(context.Background(), cfg, symEnvPath, setupEnvironmentOptions{
 		Probe:       setupTestProbe(symAppHome, false, true),
 		Panel:       panel,
-		Layout:      []byte(`{"id":"root","type":"row","children":[{"type":"block","content":{"mod":"sheepdog"}}]}`),
+		Layout:      []byte(`{"id":"root","type":"row","children":[{"type":"block","content":{"mod":"ava-voice"}}]}`),
 		Prompt:      prompt3,
 		Interactive: true,
 		LayoutSwitch: func(context.Context) (string, error) {
-			_ = os.WriteFile(filepath.Join(symAppHome, "shared.json"), []byte(`{"layout":"sheepdog"}`), 0o644)
+			_ = os.WriteFile(filepath.Join(symAppHome, "shared.json"), []byte(`{"layout":"ava-voice"}`), 0o644)
 			return `{"ok":true}`, nil
 		},
 		Out: &out,
@@ -593,7 +593,7 @@ func TestSetupEnvironmentKeybindingOptInAndConflict(t *testing.T) {
 		t.Fatalf("spurious previous-layout warning for symlinked panel:\n%s", out.String())
 	}
 	symKeys, _ := os.ReadFile(filepath.Join(symAppHome, "keys.json"))
-	if strings.Contains(string(symKeys), "sheepdog.focus") {
+	if strings.Contains(string(symKeys), "ava-voice.focus") {
 		t.Fatalf("symlinked checkout without marker still mutated keys.json: %s", symKeys)
 	}
 }
@@ -614,9 +614,9 @@ func TestSetupRemovesADroppedPanelFile(t *testing.T) {
 			}
 		}
 		old := setupTestPanel()
-		old["mods/sheepdog/model/gone.js"] = &fstest.MapFile{Data: []byte("gone"), Mode: 0o644}
+		old["mods/ava-voice/model/gone.js"] = &fstest.MapFile{Data: []byte("gone"), Mode: 0o644}
 		setup(old)
-		gone := filepath.Join(appHome, "mods", "sheepdog", "model", "gone.js")
+		gone := filepath.Join(appHome, "mods", "ava-voice", "model", "gone.js")
 		if _, err := os.Stat(gone); err != nil {
 			t.Fatal(err)
 		}
@@ -636,7 +636,7 @@ func TestSetupEnvironmentRemembersNoAndAutoUpdatesPanel(t *testing.T) {
 	cfg := setupTestConfig()
 	cfg.Herdr.Backend = config.HerdrBackendHC
 	cfg.Panel.AutoUpdate = true
-	const shortcutQ, panelQ = "Add a keyboard shortcut", "Install the Sheepdog panel for herdr-app?"
+	const shortcutQ, panelQ = "Add a keyboard shortcut", "Install the Ava Voice panel for herdr-app?"
 	run := func(panel fstest.MapFS, input string) string {
 		t.Helper()
 		var out bytes.Buffer
@@ -651,10 +651,10 @@ func TestSetupEnvironmentRemembersNoAndAutoUpdatesPanel(t *testing.T) {
 	}
 	newer := func(main string) fstest.MapFS {
 		p := setupTestPanel()
-		p["mods/sheepdog/main.js"] = &fstest.MapFile{Data: []byte(main), Mode: 0o644}
+		p["mods/ava-voice/main.js"] = &fstest.MapFile{Data: []byte(main), Mode: 0o644}
 		return p
 	}
-	main := filepath.Join(appHome, "mods", "sheepdog", "main.js")
+	main := filepath.Join(appHome, "mods", "ava-voice", "main.js")
 
 	// Install the panel, skip the layout, say no to the shortcut.
 	if out := run(setupTestPanel(), "y\nn\nn\n"); !strings.Contains(out, shortcutQ) {
@@ -666,7 +666,7 @@ func TestSetupEnvironmentRemembersNoAndAutoUpdatesPanel(t *testing.T) {
 	// A newer, unchanged panel is updated without the panel question, and
 	// the "no" survives the update.
 	out := run(newer("main2"), "n\n")
-	if got, _ := os.ReadFile(main); strings.Contains(out, panelQ) || strings.Contains(out, shortcutQ) || string(got) != "main2" || !strings.Contains(out, "Updated the Sheepdog panel for herdr-app (panel.auto_update).") {
+	if got, _ := os.ReadFile(main); strings.Contains(out, panelQ) || strings.Contains(out, shortcutQ) || string(got) != "main2" || !strings.Contains(out, "Updated the Ava Voice panel for herdr-app (panel.auto_update).") {
 		t.Errorf("auto-update run: main.js=%q\n%s", got, out)
 	}
 	if mk, err := panelsync.ReadMarker(filepath.Dir(main)); err != nil || !mk.KeyDeclined {
@@ -734,7 +734,7 @@ func TestSetupEnvironmentBackendChoice(t *testing.T) {
 			input:         "n\n",
 			wantChosen:    config.HerdrBackendHerdr,
 			wantText:      []string{"herdr backend: using herdr-tui (pinned)."},
-			forbidText:    []string{"Which herdr", "choice [", "Set SHEEPDOG_HERDR_BACKEND="},
+			forbidText:    []string{"Which herdr", "choice [", "Set AVA_VOICE_HERDR_BACKEND="},
 		},
 		{
 			name:           "auto with both running asks, default herdr-core with herdr-app, and pins the answer",
@@ -752,12 +752,12 @@ func TestSetupEnvironmentBackendChoice(t *testing.T) {
 			wantEnvBackend: config.HerdrBackendHC,
 			wantText: []string{
 				"Both are running, and auto would pick herdr-tui.",
-				"Agents running in the other herdr will not appear in Sheepdog.",
-				"Which herdr should Sheepdog use:",
+				"Agents running in the other herdr will not appear in Ava Voice.",
+				"Which herdr should Ava Voice use:",
 				"1) herdr-core (hc) — herdr-app",
 				"2) herdr-tui (current)",
 				"choice [1]:",
-				"Set SHEEPDOG_HERDR_BACKEND=hc in ",
+				"Set AVA_VOICE_HERDR_BACKEND=hc in ",
 				"herdr backend: using herdr-core (pinned).",
 			},
 		},
@@ -773,7 +773,7 @@ func TestSetupEnvironmentBackendChoice(t *testing.T) {
 			wantChosen:     config.HerdrBackendHerdr,
 			wantChanged:    true,
 			wantEnvBackend: config.HerdrBackendHerdr,
-			wantText:       []string{"1) herdr-core (hc)\n", "choice [2]:", "Set SHEEPDOG_HERDR_BACKEND=herdr in ", "herdr backend: using herdr-tui (pinned)."},
+			wantText:       []string{"1) herdr-core (hc)\n", "choice [2]:", "Set AVA_VOICE_HERDR_BACKEND=herdr in ", "herdr backend: using herdr-tui (pinned)."},
 		},
 		{
 			name:           "auto with only herdr-tui running pins it without asking, even with herdr-core and herdr-app installed",
@@ -787,7 +787,7 @@ func TestSetupEnvironmentBackendChoice(t *testing.T) {
 			wantChosen:     config.HerdrBackendHerdr,
 			wantChanged:    true,
 			wantEnvBackend: config.HerdrBackendHerdr,
-			wantText:       []string{"Only herdr-tui is running, so Sheepdog uses it.", "Set SHEEPDOG_HERDR_BACKEND=herdr in ", "herdr backend: using herdr-tui (pinned)."},
+			wantText:       []string{"Only herdr-tui is running, so Ava Voice uses it.", "Set AVA_VOICE_HERDR_BACKEND=herdr in ", "herdr backend: using herdr-tui (pinned)."},
 			forbidText:     []string{"Which herdr", "choice ["},
 		},
 		{
@@ -800,7 +800,7 @@ func TestSetupEnvironmentBackendChoice(t *testing.T) {
 			wantChosen:     config.HerdrBackendHC,
 			wantChanged:    true,
 			wantEnvBackend: config.HerdrBackendHC,
-			wantText:       []string{"Only herdr-core is running, so Sheepdog uses it.", "herdr backend: using herdr-core (pinned)."},
+			wantText:       []string{"Only herdr-core is running, so Ava Voice uses it.", "herdr backend: using herdr-core (pinned)."},
 			forbidText:     []string{"Which herdr", "choice ["},
 		},
 		{
@@ -811,8 +811,8 @@ func TestSetupEnvironmentBackendChoice(t *testing.T) {
 			interactive:   true,
 			preEnv:        "KEEP_ME=1\n",
 			wantChosen:    config.HerdrBackendHerdr,
-			wantText:      []string{"Both are installed and neither is running: Sheepdog uses whichever starts first.", "herdr backend: neither is running; Sheepdog uses whichever starts first."},
-			forbidText:    []string{"Which herdr", "choice [", "Set SHEEPDOG_HERDR_BACKEND="},
+			wantText:      []string{"Both are installed and neither is running: Ava Voice uses whichever starts first.", "herdr backend: neither is running; Ava Voice uses whichever starts first."},
+			forbidText:    []string{"Which herdr", "choice [", "Set AVA_VOICE_HERDR_BACKEND="},
 		},
 		{
 			name:           "auto with only herdr-tui installed pins it",
@@ -822,7 +822,7 @@ func TestSetupEnvironmentBackendChoice(t *testing.T) {
 			wantChosen:     config.HerdrBackendHerdr,
 			wantChanged:    true,
 			wantEnvBackend: config.HerdrBackendHerdr,
-			wantText:       []string{"Only herdr-tui is installed, so Sheepdog uses it.", "herdr backend: using herdr-tui (pinned; not running)."},
+			wantText:       []string{"Only herdr-tui is installed, so Ava Voice uses it.", "herdr backend: using herdr-tui (pinned; not running)."},
 		},
 		{
 			name:          "non-interactive pinned leaves env file untouched and never prompts",
@@ -836,7 +836,7 @@ func TestSetupEnvironmentBackendChoice(t *testing.T) {
 			wantChosen:    config.HerdrBackendHerdr,
 			wantChanged:   false,
 			wantText:      []string{"herdr backend: using herdr-tui (pinned)."},
-			forbidText:    []string{"choice [", "Which herdr", "Set SHEEPDOG_HERDR_BACKEND=", "herdr.backend="},
+			forbidText:    []string{"choice [", "Which herdr", "Set AVA_VOICE_HERDR_BACKEND=", "herdr.backend="},
 		},
 		{
 			name:          "auto with both running non-interactive names resolved backend and keeps advice",
@@ -851,7 +851,7 @@ func TestSetupEnvironmentBackendChoice(t *testing.T) {
 			wantChanged:   false,
 			wantText: []string{
 				"Both are running, and auto would pick herdr-tui.",
-				"SHEEPDOG_HERDR_BACKEND=hc",
+				"AVA_VOICE_HERDR_BACKEND=hc",
 				"herdr backend: using herdr-tui (auto: both herdr-tui and herdr-core are running).",
 			},
 			forbidText: []string{"choice ["},
@@ -888,7 +888,7 @@ func TestSetupEnvironmentBackendChoice(t *testing.T) {
 				Prompt:      newPrompter(strings.NewReader(tc.input), &out),
 				Interactive: tc.interactive,
 				Setenv: func(k, v string) error {
-					if k != "SHEEPDOG_HERDR_BACKEND" {
+					if k != "AVA_VOICE_HERDR_BACKEND" {
 						t.Errorf("unexpected Setenv key %q", k)
 					}
 					setenvVal = v
@@ -917,8 +917,8 @@ func TestSetupEnvironmentBackendChoice(t *testing.T) {
 				}
 			} else {
 				env, err := onboard.ReadEnvFile(envPath)
-				if err != nil || env["SHEEPDOG_HERDR_BACKEND"] != tc.wantEnvBackend {
-					t.Errorf("env = %v, %v; want SHEEPDOG_HERDR_BACKEND=%s", env, err, tc.wantEnvBackend)
+				if err != nil || env["AVA_VOICE_HERDR_BACKEND"] != tc.wantEnvBackend {
+					t.Errorf("env = %v, %v; want AVA_VOICE_HERDR_BACKEND=%s", env, err, tc.wantEnvBackend)
 				}
 				if tc.preEnv != "" && env["KEEP_ME"] != "1" {
 					t.Errorf("existing env key lost: %v", env)
@@ -962,7 +962,7 @@ func TestSetupDaemonHerdrMessage(t *testing.T) {
 			wantText: []string{
 				"Daemon herdr: herdr-tui NOT reachable:",
 				"differs from your choice (herdr-core).",
-				"Fix: run `sheepdog restart` (or check SHEEPDOG_HERDR_BACKEND in your shell or login service).",
+				"Fix: run `ava-voice restart` (or check AVA_VOICE_HERDR_BACKEND in your shell or login service).",
 			},
 		},
 		{
@@ -972,7 +972,7 @@ func TestSetupDaemonHerdrMessage(t *testing.T) {
 			wantText: []string{
 				"Daemon herdr: herdr-core NOT reachable:",
 				"differs from your choice (herdr-tui).",
-				"Fix: run `sheepdog restart`",
+				"Fix: run `ava-voice restart`",
 			},
 		},
 		{
@@ -1016,7 +1016,7 @@ func TestSetupDaemonHerdrMessage(t *testing.T) {
 	got := formatDaemonHerdr(statusHerdr{Reachable: true, Program: "herdr-tui", Socket: "/fake/old.sock"}, config.HerdrBackendHC)
 	for _, want := range []string{
 		"Daemon herdr: herdr-tui reachable (/fake/old.sock) — differs from your choice (herdr-core).",
-		"Fix: run `sheepdog restart`",
+		"Fix: run `ava-voice restart`",
 	} {
 		if !strings.Contains(got, want) {
 			t.Errorf("reachable mismatch message missing %q:\n%s", want, got)
@@ -1029,7 +1029,7 @@ func TestStatusNamesTheDaemonsHerdr(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/api/hello":
-			_, _ = w.Write([]byte(`{"name":"sheepdog","version":"v0.1.27"}`))
+			_, _ = w.Write([]byte(`{"name":"ava-voice","version":"v0.1.27"}`))
 		case "/api/state":
 			_, _ = w.Write([]byte(stateJSON))
 		default:
@@ -1064,7 +1064,7 @@ func TestSetupRestartGuard(t *testing.T) {
 	fakeKeyAPI(t)
 	noOnboardKeys(t)
 	oldExe := osExecutable
-	osExecutable = func() (string, error) { return "/usr/local/bin/sheepdog", nil }
+	osExecutable = func() (string, error) { return "/usr/local/bin/ava-voice", nil }
 	t.Cleanup(func() { osExecutable = oldExe })
 
 	// Probe with only herdr-core answering under auto so setupEnvironment writes SHEEPDOG_HERDR_BACKEND=hc.
@@ -1079,7 +1079,7 @@ func TestSetupRestartGuard(t *testing.T) {
 		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			switch r.URL.Path {
 			case "/api/hello":
-				_, _ = w.Write([]byte(`{"name":"sheepdog","version":"v0.1.27"}`))
+				_, _ = w.Write([]byte(`{"name":"ava-voice","version":"v0.1.27"}`))
 			case "/api/state":
 				_, _ = w.Write([]byte(`{"herdr":"socket","herdr_backend":"herdr"}`))
 			default:
@@ -1101,8 +1101,8 @@ func TestSetupRestartGuard(t *testing.T) {
 			{name: "browser", args: []string{"--no-open"}, stdin: ""},
 		} {
 			t.Run(mode.name, func(t *testing.T) {
-				unsetEnv(t, "SHEEPDOG_HERDR_BACKEND")
-				t.Cleanup(func() { _ = os.Unsetenv("SHEEPDOG_HERDR_BACKEND") })
+				unsetEnv(t, "AVA_VOICE_HERDR_BACKEND")
+				t.Cleanup(func() { _ = os.Unsetenv("AVA_VOICE_HERDR_BACKEND") })
 				dir := t.TempDir()
 				cfgPath, envPath := filepath.Join(dir, "config.toml"), filepath.Join(dir, ".env")
 				cfgBody := fmt.Sprintf("data_dir = %q\n[web]\nport = %d\n[herdr]\nsocket = %q\nhc_socket = %q\n",
@@ -1117,8 +1117,8 @@ func TestSetupRestartGuard(t *testing.T) {
 					t.Fatalf("setup (%s) exit %d:\nout:\n%s\nerr:\n%s", mode.name, code, out.String(), errb.String())
 				}
 				env, err := onboard.ReadEnvFile(envPath)
-				if err != nil || env["SHEEPDOG_HERDR_BACKEND"] != config.HerdrBackendHC {
-					t.Fatalf("env = %v, %v; want SHEEPDOG_HERDR_BACKEND=hc", env, err)
+				if err != nil || env["AVA_VOICE_HERDR_BACKEND"] != config.HerdrBackendHC {
+					t.Fatalf("env = %v, %v; want AVA_VOICE_HERDR_BACKEND=hc", env, err)
 				}
 				combined := out.String() + errb.String()
 				for _, bad := range []string{"Restarting the running daemon", "left no pid file", "cannot stop"} {
@@ -1129,7 +1129,7 @@ func TestSetupRestartGuard(t *testing.T) {
 				for _, want := range []string{
 					"Daemon herdr: herdr-tui NOT reachable:",
 					"differs from your choice (herdr-core).",
-					"Fix: run `sheepdog restart`",
+					"Fix: run `ava-voice restart`",
 				} {
 					if !strings.Contains(out.String(), want) {
 						t.Errorf("output missing %q:\n%s", want, out.String())
@@ -1141,13 +1141,13 @@ func TestSetupRestartGuard(t *testing.T) {
 }
 
 func TestEnvBackendOverridesConfigPin(t *testing.T) {
-	unsetEnv(t, "SHEEPDOG_HERDR_BACKEND")
+	unsetEnv(t, "AVA_VOICE_HERDR_BACKEND")
 	dir := t.TempDir()
 	cfgPath, envPath := filepath.Join(dir, "config.toml"), filepath.Join(dir, ".env")
 	if err := os.WriteFile(cfgPath, []byte("data_dir = "+`"`+filepath.Join(dir, "data")+`"`+"\n[herdr]\nbackend = \"herdr\"\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(envPath, []byte("SHEEPDOG_HERDR_BACKEND=hc\n"), 0o600); err != nil {
+	if err := os.WriteFile(envPath, []byte("AVA_VOICE_HERDR_BACKEND=hc\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	var out, errb bytes.Buffer
@@ -1156,7 +1156,7 @@ func TestEnvBackendOverridesConfigPin(t *testing.T) {
 		t.Fatalf("loadLifecycle: code=%d err=%s", code, errb.String())
 	}
 	if l.cfg.Herdr.Backend != config.HerdrBackendHC {
-		t.Fatalf("Herdr.Backend = %q, want %q (SHEEPDOG_HERDR_BACKEND must override config.toml)", l.cfg.Herdr.Backend, config.HerdrBackendHC)
+		t.Fatalf("Herdr.Backend = %q, want %q (AVA_VOICE_HERDR_BACKEND must override config.toml)", l.cfg.Herdr.Backend, config.HerdrBackendHC)
 	}
 }
 
@@ -1180,7 +1180,7 @@ func TestFinishSetupPanelOpensNoBrowser(t *testing.T) {
 	t.Cleanup(func() { openBrowser = orig })
 	for _, tc := range []struct{ shown, want string }{
 		{"panel", "The rest is in the panel."},
-		{"", "Set up sheepdog in your browser:"},
+		{"", "Set up ava-voice in your browser:"},
 	} {
 		opened = nil
 		var out, errb bytes.Buffer

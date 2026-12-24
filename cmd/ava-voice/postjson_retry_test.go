@@ -58,8 +58,8 @@ func TestPostJSONWaitsForARestartingDaemon(t *testing.T) {
 			return nil, &net.OpError{Op: "dial", Net: "tcp", Err: os.NewSyscallError("connect", syscall.ECONNREFUSED)}
 		}
 		err := postJSON(context.Background(), "http://127.0.0.1:1", "/api/test", map[string]string{"verb": "ready"})
-		if err == nil || !strings.Contains(err.Error(), "start it with: sheepdog start") || !strings.Contains(err.Error(), "127.0.0.1:1") {
-			t.Fatalf("postJSON = %v, want sheepdog is not running at the URL, with the start command", err)
+		if err == nil || !strings.Contains(err.Error(), "start it with: ava-voice start") || !strings.Contains(err.Error(), "127.0.0.1:1") {
+			t.Fatalf("postJSON = %v, want ava-voice is not running at the URL, with the start command", err)
 		}
 	})
 

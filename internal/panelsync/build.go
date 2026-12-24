@@ -17,10 +17,10 @@ import (
 )
 
 // ErrNoPlace: herdr-app's window has neither the row work-body nor a top row.
-var ErrNoPlace = errors.New("herdr-app's window has no row for the Sheepdog panel")
+var ErrNoPlace = errors.New("herdr-app's window has no row for the Ava Voice panel")
 
 // ourBlock is the panel's block, written into a layout's text as it is.
-const ourBlock = `{"id": "sheepdog", "type": "block", "size": {"px": 340}, "min": 44, "max": 720, "content": {"mod": "sheepdog"}}`
+const ourBlock = `{"id": "ava-voice", "type": "block", "size": {"px": 340}, "min": 44, "max": 720, "content": {"mod": "ava-voice"}}`
 
 // node is one node of a layout and where it is in the file's text, so a change
 // edits that text and keeps the rest of the file as the person wrote it.
@@ -84,7 +84,7 @@ func parseNode(dec *json.Decoder, raw []byte) (*node, error) {
 				n.typ, _ = v.(string)
 			case "content":
 				c, _ := v.(map[string]any)
-				n.ours = c != nil && c["mod"] == "sheepdog"
+				n.ours = c != nil && c["mod"] == "ava-voice"
 			}
 			continue
 		}

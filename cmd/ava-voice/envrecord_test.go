@@ -44,11 +44,11 @@ func TestAutoRestartPassesTheEnvFile(t *testing.T) {
 	wd := t.TempDir()
 	t.Chdir(wd)
 	envPath := filepath.Join(wd, ".env")
-	const secret = "SHEEPDOG_TEST_ENVREC=sk-EnvRecordSecret000000000"
+	const secret = "AVA_VOICE_TEST_ENVREC=sk-EnvRecordSecret000000000"
 	if err := os.WriteFile(envPath, []byte(secret+"\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { _ = os.Unsetenv("SHEEPDOG_TEST_ENVREC") })
+	t.Cleanup(func() { _ = os.Unsetenv("AVA_VOICE_TEST_ENVREC") })
 	calls := make(chan []string, 4)
 	oldExec, oldSvc := execSelf, underService
 	t.Cleanup(func() { execSelf, underService = oldExec, oldSvc })
@@ -151,7 +151,7 @@ func TestSetupAfterStopKeepsTheVoiceEndToEnd(t *testing.T) {
 		t.Skip("builds the binary")
 	}
 	dir := t.TempDir()
-	bin := filepath.Join(dir, "sheepdog")
+	bin := filepath.Join(dir, "ava-voice")
 	if out, err := exec.Command("go", "build", "-o", bin, ".").CombinedOutput(); err != nil {
 		t.Fatalf("build: %v\n%s", err, out)
 	}
@@ -176,8 +176,8 @@ func TestSetupAfterStopKeepsTheVoiceEndToEnd(t *testing.T) {
 			port := freePort(t)
 			sd := func(cwd string, env []string, args ...string) *exec.Cmd {
 				cmd := exec.Command(bin, args...)
-				cmd.Env = append([]string{"HOME=" + home, "PATH=/usr/bin:/bin", fmt.Sprintf("SHEEPDOG_WEB_PORT=%d", port),
-					"SHEEPDOG_HERDR_SOCKET=" + filepath.Join(home, "no-herdr.sock"), "GOOGLE_GEMINI_BASE_URL=http://127.0.0.1:9", "SHEEPDOG_ASSISTANTS_GATEWAY_URL="}, env...)
+				cmd.Env = append([]string{"HOME=" + home, "PATH=/usr/bin:/bin", fmt.Sprintf("AVA_VOICE_WEB_PORT=%d", port),
+					"AVA_VOICE_HERDR_SOCKET=" + filepath.Join(home, "no-herdr.sock"), "GOOGLE_GEMINI_BASE_URL=http://127.0.0.1:9", "AVA_VOICE_ASSISTANTS_GATEWAY_URL="}, env...)
 				cmd.Dir = cwd
 				return cmd
 			}
@@ -200,8 +200,8 @@ func TestSetupAfterStopKeepsTheVoiceEndToEnd(t *testing.T) {
 			}
 			setup := sd(other, nil, "setup", "--non-interactive", "--start=false")
 			out, _ := setup.CombinedOutput()
-			saved, _ := os.ReadFile(filepath.Join(home, ".config", "sheepdog", ".env"))
-			if off := strings.Contains(string(saved), "SHEEPDOG_VOICE_ENABLED=false"); setup.ProcessState.ExitCode() != tc.code || off != (tc.code == 0) {
+			saved, _ := os.ReadFile(filepath.Join(home, ".config", "ava-voice", ".env"))
+			if off := strings.Contains(string(saved), "AVA_VOICE_VOICE_ENABLED=false"); setup.ProcessState.ExitCode() != tc.code || off != (tc.code == 0) {
 				t.Errorf("exit %d, no voice saved %v\n%s", setup.ProcessState.ExitCode(), off, out)
 			}
 		})
@@ -221,12 +221,12 @@ func TestKeysFromTheEnvironmentHaveNoPath(t *testing.T) {
 
 	home := t.TempDir()
 	t.Setenv("HOME", home)
-	t.Setenv("SHEEPDOG_DATA_DIR", dir)
+	t.Setenv("AVA_VOICE_DATA_DIR", dir)
 	old := serviceRunner
 	serviceRunner = func(context.Context, string, ...string) (string, error) { return "", errors.New("test: no service") } // after the warnings
 	t.Cleanup(func() { serviceRunner = old })
 	var out, errb strings.Builder
-	run(context.Background(), []string{"service", "install", "--binary", "/usr/local/bin/sheepdog", "--config", filepath.Join(dir, "config.toml")}, &out, &errb)
+	run(context.Background(), []string{"service", "install", "--binary", "/usr/local/bin/ava-voice", "--config", filepath.Join(dir, "config.toml")}, &out, &errb)
 	if !strings.Contains(errb.String(), "does not exist yet") || strings.Contains(errb.String(), "the last daemon had its keys from") {
 		t.Errorf("service install: %s", errb.String())
 	}
@@ -241,16 +241,16 @@ func TestRestartKeepsTheEnvFileEndToEnd(t *testing.T) {
 		t.Skip("builds the binary")
 	}
 	dir := t.TempDir()
-	bin := filepath.Join(dir, "sheepdog")
+	bin := filepath.Join(dir, "ava-voice")
 	if out, err := exec.Command("go", "build", "-o", bin, ".").CombinedOutput(); err != nil {
 		t.Fatalf("build: %v\n%s", err, out)
 	}
 	home := filepath.Join(dir, "home") // no ~/.config/sheepdog/.env
-	cfgDir := filepath.Join(home, ".config", "sheepdog")
+	cfgDir := filepath.Join(home, ".config", "ava-voice")
 	_ = os.MkdirAll(cfgDir, 0o700)
 	port := freePort(t)
 	_ = os.WriteFile(filepath.Join(cfgDir, "config.toml"), []byte(fmt.Sprintf("[web]\nport = %d\n[brain]\nenabled = false\n[voice]\nprovider = \"openai\"\n", port)), 0o600)
-	sock := "SHEEPDOG_HERDR_SOCKET=" + filepath.Join(dir, "no-herdr.sock") + "\n"
+	sock := "AVA_VOICE_HERDR_SOCKET=" + filepath.Join(dir, "no-herdr.sock") + "\n"
 	const keyA, keyB = "sk-KeyAaaaaaaaaaaaaaaaaaaaaaaaaaa", "sk-KeyBbbbbbbbbbbbbbbbbbbbbbbbbbb"
 	dirA, dirB := filepath.Join(dir, "a"), filepath.Join(dir, "b")
 	_ = os.MkdirAll(dirA, 0o700)
@@ -282,14 +282,14 @@ func TestRestartKeepsTheEnvFileEndToEnd(t *testing.T) {
 	if code, out := sd(dirA, "start", "--env-file", envA); code != 0 {
 		t.Fatalf("start: %d %s", code, out)
 	}
-	if rec := daemon.ReadEnvRecord(filepath.Join(home, ".local", "share", "sheepdog")); filepath.Base(rec.Path) != ".env" || !rec.HadKeys {
+	if rec := daemon.ReadEnvRecord(filepath.Join(home, ".local", "share", "ava-voice")); filepath.Base(rec.Path) != ".env" || !rec.HadKeys {
 		t.Fatalf("record after start: %+v", rec)
 	}
 
 	// 2. restart from dirB, no flags, no ./.env there: the key survives.
 	code, out := sd(dirB, "restart")
 	noSecrets("restart", out)
-	if code != 0 || !strings.Contains(out, "using the env file the last run loaded") || !strings.Contains(out, "sheepdog started") || strings.Contains(out, "no voice key") {
+	if code != 0 || !strings.Contains(out, "using the env file the last run loaded") || !strings.Contains(out, "ava-voice started") || strings.Contains(out, "no voice key") {
 		t.Fatalf("restart from another directory: %d\n%s", code, out)
 	}
 	code, out = sd(dirB, "status")
@@ -302,7 +302,7 @@ func TestRestartKeepsTheEnvFileEndToEnd(t *testing.T) {
 	if code, out = sd(dirB, "restart", "--env-file", envB); code != 0 || strings.Contains(out, "using the env file the last run loaded") {
 		t.Fatalf("restart --env-file: %d\n%s", code, out)
 	}
-	if rec := daemon.ReadEnvRecord(filepath.Join(home, ".local", "share", "sheepdog")); filepath.Base(rec.Path) != "other.env" {
+	if rec := daemon.ReadEnvRecord(filepath.Join(home, ".local", "share", "ava-voice")); filepath.Base(rec.Path) != "other.env" {
 		t.Errorf("explicit --env-file not recorded: %+v", rec)
 	}
 

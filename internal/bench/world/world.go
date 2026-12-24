@@ -231,7 +231,7 @@ func (w *World) onSend(pane string, payload map[string]any) {
 	case "prompt":
 		text := fmt.Sprint(payload["text"])
 		w.mu.Lock()
-		w.acts = append(w.acts, eval.SimLine{AtMS: at, Who: "action", Agent: alias, Kind: eval.ActionPrompt, Detail: text, Text: fmt.Sprintf("sheepdog sent %s the prompt %q", alias, text)})
+		w.acts = append(w.acts, eval.SimLine{AtMS: at, Who: "action", Agent: alias, Kind: eval.ActionPrompt, Detail: text, Text: fmt.Sprintf("ava-voice sent %s the prompt %q", alias, text)})
 		// The mock appended the prompt to the screen; keep ours in step.
 		w.screens[alias] += "\n› " + text + "\n"
 		w.mu.Unlock()
@@ -244,7 +244,7 @@ func (w *World) onSend(pane string, payload map[string]any) {
 			kind, verb = eval.ActionInterrupt, "interrupted %s (%s)"
 		}
 		w.mu.Lock()
-		w.acts = append(w.acts, eval.SimLine{AtMS: at, Who: "action", Agent: alias, Kind: kind, Detail: keys, Text: "sheepdog " + fmt.Sprintf(verb, alias, keys)})
+		w.acts = append(w.acts, eval.SimLine{AtMS: at, Who: "action", Agent: alias, Kind: kind, Detail: keys, Text: "ava-voice " + fmt.Sprintf(verb, alias, keys)})
 		w.mu.Unlock()
 		if !w.trigger(kind, alias, keys) {
 			if kind == eval.ActionKeys {

@@ -111,9 +111,9 @@ type VoiceSel struct {
 // msg is a plain reason when either is refused.
 func ChooseVoice(cfg config.Config, p, model, voice string) (VoiceSel, string) {
 	g, o := VoicePicks(cfg)
-	pick, c := g, VoiceSel{ModelEnv: "SHEEPDOG_GEMINI_MODEL", VoiceEnv: "SHEEPDOG_GEMINI_VOICE"}
+	pick, c := g, VoiceSel{ModelEnv: "AVA_VOICE_GEMINI_MODEL", VoiceEnv: "AVA_VOICE_GEMINI_VOICE"}
 	if p == VoiceOpenAI {
-		pick, c = o, VoiceSel{ModelEnv: "SHEEPDOG_VOICE_OPENAI_MODEL", VoiceEnv: "SHEEPDOG_VOICE_OPENAI_VOICE"}
+		pick, c = o, VoiceSel{ModelEnv: "AVA_VOICE_VOICE_OPENAI_MODEL", VoiceEnv: "AVA_VOICE_VOICE_OPENAI_VOICE"}
 	}
 	if m := strings.TrimSpace(model); m != "" {
 		if !ValidModelName(m) {
@@ -596,13 +596,13 @@ func SaveModels(configPath, envPath string, saved map[string]string, c ModelsCho
 	}
 	if c.Voice == VoiceNone {
 		// Nothing else changes: the keys and models saved are there for later.
-		if err := EditEnvFile(envPath, map[string]string{"SHEEPDOG_VOICE_ENABLED": "false"}, nil); err != nil {
+		if err := EditEnvFile(envPath, map[string]string{"AVA_VOICE_VOICE_ENABLED": "false"}, nil); err != nil {
 			return nil, fmt.Errorf("cannot write %s: %w", envPath, err)
 		}
-		return []string{"SHEEPDOG_VOICE_ENABLED"}, nil
+		return []string{"AVA_VOICE_VOICE_ENABLED"}, nil
 	}
 	if c.VoiceOn {
-		set["SHEEPDOG_VOICE_ENABLED"] = "true"
+		set["AVA_VOICE_VOICE_ENABLED"] = "true"
 	}
 	if c.Compat != nil {
 		if err := UpsertCompat(configPath, *c.Compat); err != nil {
@@ -623,11 +623,11 @@ func SaveModels(configPath, envPath string, saved map[string]string, c ModelsCho
 	}
 	switch c.Voice {
 	case VoiceVertex:
-		set["SHEEPDOG_VOICE_PROVIDER"], set["SHEEPDOG_GEMINI_BACKEND"] = "gemini", "vertex"
+		set["AVA_VOICE_VOICE_PROVIDER"], set["AVA_VOICE_GEMINI_BACKEND"] = "gemini", "vertex"
 	case VoiceGemini:
-		set["SHEEPDOG_VOICE_PROVIDER"], set["SHEEPDOG_GEMINI_BACKEND"] = "gemini", "aistudio"
+		set["AVA_VOICE_VOICE_PROVIDER"], set["AVA_VOICE_GEMINI_BACKEND"] = "gemini", "aistudio"
 	default:
-		set["SHEEPDOG_VOICE_PROVIDER"] = c.Voice
+		set["AVA_VOICE_VOICE_PROVIDER"] = c.Voice
 	}
 	if c.VoiceSel.Model != "" {
 		set[c.VoiceSel.ModelEnv] = c.VoiceSel.Model
@@ -635,17 +635,17 @@ func SaveModels(configPath, envPath string, saved map[string]string, c ModelsCho
 	if c.VoiceSel.Voice != "" {
 		set[c.VoiceSel.VoiceEnv] = c.VoiceSel.Voice
 	}
-	set["SHEEPDOG_BRAIN_PROVIDER"] = c.Provider
+	set["AVA_VOICE_BRAIN_PROVIDER"] = c.Provider
 	if c.Model != "" && c.Model == config.DefaultModelFor(c.Provider) && !config.FileSetsBrainModel(configPath) {
 		// The default is not a pick: saved, it would hold this person on
 		// today's default after the next one.
-		del = append(del, "SHEEPDOG_BRAIN_MODEL")
+		del = append(del, "AVA_VOICE_BRAIN_MODEL")
 	} else if c.Model != "" {
-		set["SHEEPDOG_BRAIN_MODEL"] = c.Model
-	} else if p := saved["SHEEPDOG_BRAIN_PROVIDER"]; p != "" && p != c.Provider {
+		set["AVA_VOICE_BRAIN_MODEL"] = c.Model
+	} else if p := saved["AVA_VOICE_BRAIN_PROVIDER"]; p != "" && p != c.Provider {
 		// Back to Gemini from another provider: that provider's model
 		// must not stay behind.
-		del = append(del, "SHEEPDOG_BRAIN_MODEL")
+		del = append(del, "AVA_VOICE_BRAIN_MODEL")
 	}
 	if err := EditEnvFile(envPath, set, del); err != nil {
 		return nil, fmt.Errorf("cannot write %s: %w", envPath, err)

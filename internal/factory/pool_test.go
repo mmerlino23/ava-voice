@@ -142,7 +142,7 @@ func poolPlan(c *codexRoles, tasks ...string) {
 	if len(*c.runs) != 1 {
 		c.t.Fatalf("coordinator not started: %d runs", len(*c.runs))
 	}
-	tok := (*c.runs)[0].Env["SHEEPDOG_RUN_TOKEN"]
+	tok := (*c.runs)[0].Env["AVA_VOICE_RUN_TOKEN"]
 	if err := c.eng.Report(tok, "plan apply", []byte(`{"tasks":[`+strings.Join(tasks, ",")+`]}`)); err != nil {
 		c.t.Fatalf("plan apply: %v", err)
 	}
@@ -167,7 +167,7 @@ func reasonHasTime(why string, reset time.Time) bool {
 func roleRuns(runs []hc.RunParams, role string) int {
 	n := 0
 	for _, p := range runs {
-		if p.Labels["sheepdog.role"] == role {
+		if p.Labels["ava-voice.role"] == role {
 			n++
 		}
 	}
@@ -486,7 +486,7 @@ func TestUnknownPoolNeverBlocks(t *testing.T) {
 			if len(*c.runs) != 1 {
 				t.Fatalf("coordinator did not start on an unreadable pool: %d runs", len(*c.runs))
 			}
-			tok := (*c.runs)[0].Env["SHEEPDOG_RUN_TOKEN"]
+			tok := (*c.runs)[0].Env["AVA_VOICE_RUN_TOKEN"]
 			if err := c.eng.Report(tok, "plan apply", []byte(`{"tasks":[`+poolTask("T1", "")+`]}`)); err != nil {
 				t.Fatal(err)
 			}
@@ -663,7 +663,7 @@ func TestPoolReadingIsSharedAndRefreshed(t *testing.T) {
 		if len(*c.runs) != 1 {
 			t.Fatalf("codex coordinator did not start: %d runs", len(*c.runs))
 		}
-		tok := (*c.runs)[0].Env["SHEEPDOG_RUN_TOKEN"]
+		tok := (*c.runs)[0].Env["AVA_VOICE_RUN_TOKEN"]
 		if err := c.eng.Report(tok, "plan apply", []byte(`{"tasks":[`+poolTask("T1", "")+`]}`)); err != nil {
 			t.Fatal(err)
 		}
@@ -1083,7 +1083,7 @@ func TestCoordinatorPoolFloorWaitsAndStartsAfterReset(t *testing.T) {
 	*c.now = reset.Add(time.Minute)
 	fake.healthy(*c.now)
 	c.pass()
-	if len(*c.runs) != 1 || c.last().Labels["sheepdog.role"] != flow.RoleCoordinator {
+	if len(*c.runs) != 1 || c.last().Labels["ava-voice.role"] != flow.RoleCoordinator {
 		t.Fatalf("coordinator did not start after reset: runs=%d", len(*c.runs))
 	}
 	if c.state().Project.RunID == "" {

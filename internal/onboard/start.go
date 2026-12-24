@@ -54,7 +54,7 @@ func StartCards() []StartCard {
 			Note:  "No key. You answer your agents with a click. Add a voice later.",
 			Short: "You answer your agents with a click. Add a voice later.", Price: "no key"},
 		{ID: CardFree, Label: "Free trial", Voice: VoiceGemini, Orch: brain.ProviderGemini,
-			Note:  "One free Gemini key. To try Sheepdog, not for daily or confidential work.",
+			Note:  "One free Gemini key. To try Ava Voice, not for daily or confidential work.",
 			Short: "To try it. Not for daily or confidential work.", Price: "one free key",
 			Use: useGemini},
 		{ID: CardRecommended, Label: "DeepSeek", Voice: VoiceGemini, Orch: brain.ProviderDeepSeek,
@@ -124,7 +124,7 @@ func InitialChoice(savedVoice, savedOrch, savedModel string) StartChoice {
 	return StartChoice{Card: CardFor(savedVoice, savedOrch, savedModel), Voice: savedVoice, Orch: savedOrch}
 }
 
-var choiceVars = []string{"SHEEPDOG_VOICE_ENABLED", "SHEEPDOG_VOICE_PROVIDER", "SHEEPDOG_GEMINI_BACKEND", "SHEEPDOG_BRAIN_PROVIDER", "SHEEPDOG_BRAIN_MODEL"}
+var choiceVars = []string{"AVA_VOICE_VOICE_ENABLED", "AVA_VOICE_VOICE_PROVIDER", "AVA_VOICE_GEMINI_BACKEND", "AVA_VOICE_BRAIN_PROVIDER", "AVA_VOICE_BRAIN_MODEL"}
 
 // setsModels reports whether an env file has a key or a choice of models.
 func setsModels(envFile map[string]string) bool {

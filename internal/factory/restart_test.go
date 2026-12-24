@@ -61,15 +61,15 @@ func newRestartWorld(t *testing.T, goal string) *restartWorld {
 		revToks: map[string]string{},
 	}
 	srv.OnRun = func(term hc.Terminal, p hc.RunParams) {
-		switch p.Labels["sheepdog.role"] {
+		switch p.Labels["ava-voice.role"] {
 		case flow.RoleCoordinator:
-			w.coordTok = p.Env["SHEEPDOG_RUN_TOKEN"]
+			w.coordTok = p.Env["AVA_VOICE_RUN_TOKEN"]
 		case flow.RoleWorker:
-			w.workTok = p.Env["SHEEPDOG_RUN_TOKEN"]
+			w.workTok = p.Env["AVA_VOICE_RUN_TOKEN"]
 			w.workerID = term.Address
 		case flow.RoleReviewer:
 			w.revMu.Lock()
-			w.revToks[term.Address] = p.Env["SHEEPDOG_RUN_TOKEN"]
+			w.revToks[term.Address] = p.Env["AVA_VOICE_RUN_TOKEN"]
 			w.revMu.Unlock()
 		}
 	}
@@ -315,7 +315,7 @@ func (w *restartWorld) summarize() restartEnd {
 		if tm.State != "live" {
 			continue
 		}
-		if tm.Labels["sheepdog.role"] == flow.RoleCoordinator {
+		if tm.Labels["ava-voice.role"] == flow.RoleCoordinator {
 			liveCoords++
 		} else {
 			liveTask++

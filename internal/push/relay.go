@@ -123,7 +123,7 @@ func (c relayClient) call(ctx context.Context, method, path string, body []byte,
 			return a, status, base, nil
 		}
 		if err == nil {
-			err = fmt.Errorf("%s: HTTP %d, not a sheepdog relay", base, status)
+			err = fmt.Errorf("%s: HTTP %d, not a ava-voice relay", base, status)
 		}
 		if first == nil {
 			first = err
@@ -253,7 +253,7 @@ func Health(ctx context.Context, client *http.Client, base string) (version, add
 	case err != nil:
 		return "", address, err
 	case status != http.StatusOK || !a.fromRelay():
-		return "", address, fmt.Errorf("HTTP %d, not a sheepdog relay", status)
+		return "", address, fmt.Errorf("HTTP %d, not a ava-voice relay", status)
 	case !a.OK:
 		return a.Version, address, errors.New("the relay answers but is missing its Apple key or secret")
 	}

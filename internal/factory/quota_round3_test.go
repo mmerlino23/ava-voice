@@ -38,7 +38,7 @@ func setClaudeIdleAt(t *testing.T, q *quotaHistory, address string, at time.Time
 // wantReset.
 func assertProbeHeldUntilReset(t *testing.T, q *quotaHistory, req string, wantReset time.Time) {
 	t.Helper()
-	tok := (*q.runs)[0].Env["SHEEPDOG_RUN_TOKEN"]
+	tok := (*q.runs)[0].Env["AVA_VOICE_RUN_TOKEN"]
 	if err := q.eng.Report(tok, "plan amend", []byte(`{"why":"probe recorded cooldown","tasks":[`+poolTask("T2", req)+`]}`)); err != nil {
 		t.Fatalf("plan amend probe task: %v", err)
 	}
@@ -474,7 +474,7 @@ func TestQuotaAgentOutputAtScreenBottomNeverCountsAsLimit(t *testing.T) {
 						tc.cli, phase, a.Run.State, a.Run.Result)
 				}
 
-				tok := (*q.runs)[0].Env["SHEEPDOG_RUN_TOKEN"]
+				tok := (*q.runs)[0].Env["AVA_VOICE_RUN_TOKEN"]
 				if err := q.eng.Report(tok, "plan amend", []byte(`{"why":"probe false cooldown","tasks":[`+poolTask("T2", req)+`]}`)); err != nil {
 					t.Fatal(err)
 				}

@@ -14,9 +14,9 @@ func segConvo() []SimLine {
 	return []SimLine{
 		{AtMS: 100, Who: "push", Text: "bench-codex is done."},
 		{AtMS: 200, Who: "ceo", Text: "status?", Beat: 1},
-		{AtMS: 300, Who: "sheepdog", Text: "Two workers are busy. Which one?"},
+		{AtMS: 300, Who: "ava-voice", Text: "Two workers are busy. Which one?"},
 		{AtMS: 400, Who: "ceo", Text: "the codex one", Tag: "answer"},
-		{AtMS: 500, Who: "sheepdog", Text: "bench-codex finished the tests."},
+		{AtMS: 500, Who: "ava-voice", Text: "bench-codex finished the tests."},
 		{AtMS: 600, Who: "system", Text: simWaitMarker, Beat: 2},
 		{AtMS: 700, Who: "push", Text: "docs-claude is blocked."},
 		{AtMS: 800, Who: "ceo", Text: "approve it", Beat: 3},
@@ -34,7 +34,7 @@ func TestSplitSegments(t *testing.T) {
 		t.Fatalf("segments %+v want %+v", got, want)
 	}
 	// Without beats: cut at each user line that is not an answer.
-	nb := []SimLine{{Who: "ceo", Text: "a"}, {Who: "sheepdog", Text: "x?"}, {Who: "ceo", Text: "y", Tag: "answer"}, {Who: "ceo", Text: "b"}}
+	nb := []SimLine{{Who: "ceo", Text: "a"}, {Who: "ava-voice", Text: "x?"}, {Who: "ceo", Text: "y", Tag: "answer"}, {Who: "ceo", Text: "b"}}
 	if s := SplitSegments(nb); len(s) != 2 || s[0].End != 3 || s[1].Beat != 2 {
 		t.Fatalf("no beats: %+v", s)
 	}
@@ -163,7 +163,7 @@ func TestCallActions(t *testing.T) {
 	if strings.Contains(r, "read bench-codex") || !strings.Contains(r, "Earlier in the call (screen reads left out):\n- [t+5.0s] answered") || !strings.Contains(r, "[t+6.0s] tried") || strings.Contains(r, "t+9.0s") {
 		t.Fatalf("segment render:\n%s", r)
 	}
-	if r := RenderSegmentActions(nil, 0, -1); !strings.Contains(r, "none: sheepdog sent") {
+	if r := RenderSegmentActions(nil, 0, -1); !strings.Contains(r, "none: ava-voice sent") {
 		t.Fatalf("empty render: %s", r)
 	}
 }
@@ -172,8 +172,8 @@ func TestCallActions(t *testing.T) {
 // error, never a pass.
 func TestJudgeSegmentParse(t *testing.T) {
 	crit := []SegmentCriterion{{ID: "answered", Criterion: "a"}, {ID: "length_fits", Criterion: "b"}}
-	vs, err := parseSegmentVerdicts(`{"verdicts":[{"id":"length_fits","verdict":"no","confidence":0.8,"evidence":"Sheepdog: Done."},{"id":"answered","verdict":"yes","confidence":1,"evidence":"CEO: status?"}]}`, crit)
-	if err != nil || vs[0].Answer != AnswerYes || vs[1].Answer != AnswerNo || vs[1].Rationale != "Sheepdog: Done." {
+	vs, err := parseSegmentVerdicts(`{"verdicts":[{"id":"length_fits","verdict":"no","confidence":0.8,"evidence":"Ava Voice: Done."},{"id":"answered","verdict":"yes","confidence":1,"evidence":"CEO: status?"}]}`, crit)
+	if err != nil || vs[0].Answer != AnswerYes || vs[1].Answer != AnswerNo || vs[1].Rationale != "Ava Voice: Done." {
 		t.Fatalf("%+v %v", vs, err)
 	}
 	if _, err := parseSegmentVerdicts(`{"verdicts":[{"id":"answered","verdict":"yes","confidence":1,"evidence":"x"}]}`, crit); err == nil || !strings.Contains(err.Error(), "length_fits") {
@@ -193,7 +193,7 @@ func TestJudgeSegments(t *testing.T) {
 	}
 	seen := false
 	for _, in := range f.Inputs() {
-		if strings.Contains(in.Transcript, "Sheepdog: bench-codex finished the tests.") && !strings.Contains(in.Transcript, "docs-claude") {
+		if strings.Contains(in.Transcript, "Ava Voice: bench-codex finished the tests.") && !strings.Contains(in.Transcript, "docs-claude") {
 			seen = true
 		}
 	}

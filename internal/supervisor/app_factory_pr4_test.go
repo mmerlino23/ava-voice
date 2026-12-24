@@ -168,9 +168,9 @@ func TestProjectRowsRosterResolveAndBlockedMerge(t *testing.T) {
 	fac.SetProject(inject.FactoryProject{ProjectHead: factory.ProjectHead{ID: "proj-3c4d5e6f", Folder: "/work/archive", Goal: "Old", State: "finished"}})
 	e := newPR4Env(t, braintest.NewModel(), fac)
 	e.addPane("w5:p1", "auth", "codex", "", herdr.StateIdle, nil, "")
-	e.addPane("hc:w1", "worker-t8", "codex", herdr.StateIdle, herdr.StateBlocked, map[string]string{"sheepdog.project": "proj-1a2b3c4d", "sheepdog.role": flow.RoleWorker}, "codex-approval-prompt.screen.txt")
-	e.addPane("hc:r1", "rev-t7", "claude", herdr.StateIdle, herdr.StateWorking, map[string]string{"sheepdog.project": "proj-1a2b3c4d", "sheepdog.role": flow.RoleReviewer}, "")
-	e.addPane("hc:coord-1", "coord-1a2b", "claude", herdr.StateIdle, herdr.StateWorking, map[string]string{"sheepdog.project": "proj-1a2b3c4d", "sheepdog.role": flow.RoleCoordinator}, "")
+	e.addPane("hc:w1", "worker-t8", "codex", herdr.StateIdle, herdr.StateBlocked, map[string]string{"ava-voice.project": "proj-1a2b3c4d", "ava-voice.role": flow.RoleWorker}, "codex-approval-prompt.screen.txt")
+	e.addPane("hc:r1", "rev-t7", "claude", herdr.StateIdle, herdr.StateWorking, map[string]string{"ava-voice.project": "proj-1a2b3c4d", "ava-voice.role": flow.RoleReviewer}, "")
+	e.addPane("hc:coord-1", "coord-1a2b", "claude", herdr.StateIdle, herdr.StateWorking, map[string]string{"ava-voice.project": "proj-1a2b3c4d", "ava-voice.role": flow.RoleCoordinator}, "")
 	e.sup.SyncFactoryAsksForTest()
 
 	host := e.sup.BrainHostForTest()
@@ -218,7 +218,7 @@ func TestProjectRowsRosterResolveAndBlockedMerge(t *testing.T) {
 	if got, ok := host.Resolve("the notes factory"); !ok || got.PaneID != "factory:proj-1a2b3c4d" {
 		t.Errorf("Resolve(listed vs finished) = (%+v, %v)", got, ok)
 	}
-	e.addPane("hc:coord-1", "coord-1a2b", "claude", herdr.StateWorking, herdr.StateBlocked, map[string]string{"sheepdog.project": "proj-1a2b3c4d", "sheepdog.role": flow.RoleCoordinator}, "codex-approval-prompt.screen.txt")
+	e.addPane("hc:coord-1", "coord-1a2b", "claude", herdr.StateWorking, herdr.StateBlocked, map[string]string{"ava-voice.project": "proj-1a2b3c4d", "ava-voice.role": flow.RoleCoordinator}, "codex-approval-prompt.screen.txt")
 	byPane = paneMap()
 	if _, leaked := byPane["hc:coord-1"]; leaked || byPane["factory:proj-1a2b3c4d"].Pending == nil || !strings.Contains(e.roster(), "WAITING FOR AN ANSWER") || strings.Contains(e.roster(), "coord-1a2b") {
 		t.Fatalf("blocked coordinator merge failed: panes=%v", slices.Sorted(maps.Keys(byPane)))
@@ -253,7 +253,7 @@ func TestBlockedProjectTellsWhy(t *testing.T) {
 func TestProjectToolHelperAllowsAndRefuses(t *testing.T) {
 	fac := inject.NewFactory(nil)
 	fac.SetProject(inject.FactoryProject{ProjectHead: factory.ProjectHead{ID: "proj-1a2b3c4d", Folder: "/work/notes", Goal: "Notes", State: "running", CoordinatorPane: "hc:coord-1"}, Asks: []flow.Ask{{ID: "ask-1", Project: "proj-1a2b3c4d", Task: "T1", Kind: flow.KindDelete, Question: "Delete old table?", Options: []string{"Delete", "Keep"}, Recommend: "Keep", At: pr4T0}}})
-	m, lbl := braintest.NewModel(), map[string]string{"sheepdog.project": "proj-1a2b3c4d", "sheepdog.role": flow.RoleCoordinator}
+	m, lbl := braintest.NewModel(), map[string]string{"ava-voice.project": "proj-1a2b3c4d", "ava-voice.role": flow.RoleCoordinator}
 	e := newPR4Env(t, m, fac)
 	e.srv.Handle("pane.close", func(json.RawMessage) (any, error) { return map[string]any{"type": "ok"}, nil })
 	e.srv.Handle("agent.rename", func(json.RawMessage) (any, error) { return map[string]any{"type": "ok"}, nil })
@@ -448,7 +448,7 @@ func TestFactoryTerminalsNeverLeakOrAcceptRefusedToolsWhenUnmatched(t *testing.T
 		e := newPR4Env(t, m, inject.NewFactory(nil))
 		e.srv.Handle("pane.close", func(json.RawMessage) (any, error) { return map[string]any{"type": "ok"}, nil })
 		e.srv.Handle("agent.rename", func(json.RawMessage) (any, error) { return map[string]any{"type": "ok"}, nil })
-		lbl := map[string]string{"sheepdog.project": "proj-deleted", "sheepdog.role": flow.RoleCoordinator}
+		lbl := map[string]string{"ava-voice.project": "proj-deleted", "ava-voice.role": flow.RoleCoordinator}
 		e.addPane("hc:coord-orphan", "coord-orphan", "claude", herdr.StateWorking, herdr.StateBlocked, lbl, "codex-approval-prompt.screen.txt")
 
 		host := e.sup.BrainHostForTest()
@@ -519,7 +519,7 @@ func TestBlockedCoordinatorAlternateAliasDoesNotBreakNameTie(t *testing.T) {
 	fac.SetProject(inject.FactoryProject{ProjectHead: factory.ProjectHead{ID: "proj-1a2b3c4d", Folder: "/work/notes", Goal: "Work notes", State: "running", CoordinatorPane: "hc:coord-1"}})
 	fac.SetProject(inject.FactoryProject{ProjectHead: factory.ProjectHead{ID: "proj-4d5e6f70", Folder: "/personal/notes", Goal: "Personal notes", State: "running"}})
 	e := newPR4Env(t, braintest.NewModel(), fac)
-	lbl := map[string]string{"sheepdog.project": "proj-1a2b3c4d", "sheepdog.role": flow.RoleCoordinator}
+	lbl := map[string]string{"ava-voice.project": "proj-1a2b3c4d", "ava-voice.role": flow.RoleCoordinator}
 	e.addPane("hc:coord-1", "coord-1a2b", "claude", herdr.StateWorking, herdr.StateBlocked, lbl, "codex-approval-prompt.screen.txt")
 
 	host := e.sup.BrainHostForTest()
@@ -576,7 +576,7 @@ func TestToldFactoryAskProtectsUnheardPromptsUnderDisplacementRail(t *testing.T)
 		e.sup.OnVoiceEvent(voice.EventPush{Text: "notes: Tag release 0.2.0? Options: 1, Yes; 2, No. Recommended: No.", Urgency: voice.UrgencyIdle, PendingID: "fask-ask-1"})
 
 		e.now = e.now.Add(time.Second)
-		lbl := map[string]string{"sheepdog.project": "proj-1a2b3c4d", "sheepdog.role": flow.RoleCoordinator}
+		lbl := map[string]string{"ava-voice.project": "proj-1a2b3c4d", "ava-voice.role": flow.RoleCoordinator}
 		e.addPane("hc:coord-1", "coord-1a2b", "claude", herdr.StateWorking, herdr.StateBlocked, lbl, "codex-approval-prompt.screen.txt")
 
 		e.now = e.now.Add(time.Second)
@@ -626,7 +626,7 @@ func TestFactoryCoordinatorNilFactoryAndUnlabeledMerge(t *testing.T) {
 		e := newPR4Env(t, m, nil)
 		e.srv.Handle("pane.close", func(json.RawMessage) (any, error) { return map[string]any{"type": "ok"}, nil })
 		e.srv.Handle("agent.rename", func(json.RawMessage) (any, error) { return map[string]any{"type": "ok"}, nil })
-		lbl := map[string]string{"sheepdog.project": "proj-orphan", "sheepdog.role": flow.RoleCoordinator}
+		lbl := map[string]string{"ava-voice.project": "proj-orphan", "ava-voice.role": flow.RoleCoordinator}
 		e.addPane("hc:coord-nil", "coord-nil", "claude", herdr.StateWorking, herdr.StateBlocked, lbl, "codex-approval-prompt.screen.txt")
 
 		host := e.sup.BrainHostForTest()

@@ -32,8 +32,8 @@ func TestVoicePageFilesAndContentTypes(t *testing.T) {
 		{"/static/qr/decode.js", "text/javascript", "export class BarcodeDetector"},
 		{"/static/qr/index.js", "text/javascript", "_GF256"},
 		{"/voice/audio-util.js", "text/javascript", "export class Player"},
-		{"/voice/audio-capture.worklet.js", "text/javascript", "registerProcessor('sheepdog-capture'"},
-		{"/voice/audio-playback.worklet.js", "text/javascript", "registerProcessor('sheepdog-playback'"},
+		{"/voice/audio-capture.worklet.js", "text/javascript", "registerProcessor('ava-voice-capture'"},
+		{"/voice/audio-playback.worklet.js", "text/javascript", "registerProcessor('ava-voice-playback'"},
 		{"/voice/shortcuts.js", "text/javascript", "export function voiceKeyAction"},
 		{"/voice/style.css", "text/css", "prefers-color-scheme"},
 	}

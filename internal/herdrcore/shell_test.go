@@ -42,7 +42,7 @@ func TestPhoneShellOpensInTheFoldersExistingSpace(t *testing.T) {
 	run := runs[0]
 	if run.Cwd != dir || len(run.Argv) != 0 || run.Line != "" || !run.NoParent || !run.Keep ||
 		!maps.Equal(run.Env, map[string]string{"DISABLE_AUTO_UPDATE": "true"}) ||
-		run.Labels["sheepdog"] != "shell" || run.Labels["herdr.space"] != space || run.Labels["herdr.tab"] != pane.TabID ||
+		run.Labels["ava-voice"] != "shell" || run.Labels["herdr.space"] != space || run.Labels["herdr.tab"] != pane.TabID ||
 		run.Labels["herdr.seen"] != "0" || len(run.Labels) != 4 {
 		t.Fatalf("terminal.run params = %+v", run)
 	}
@@ -68,7 +68,7 @@ func TestPhoneShellOpensANewSpaceForAFolder(t *testing.T) {
 		t.Fatalf("phone shell pane = %+v", pane)
 	}
 	run := requestParams[hc.RunParams](t, srv, "terminal.run")[0]
-	if run.Labels["sheepdog"] != "shell" || run.Labels["herdr.space"] != pane.WorkspaceID || run.Labels["herdr.tab"] != pane.TabID {
+	if run.Labels["ava-voice"] != "shell" || run.Labels["herdr.space"] != pane.WorkspaceID || run.Labels["herdr.tab"] != pane.TabID {
 		t.Fatalf("terminal.run params = %+v", run)
 	}
 }
@@ -150,7 +150,7 @@ func TestPhoneShellBecomesAnAgentAfterReportingStatus(t *testing.T) {
 func TestCloseShellRefusesANonShellTerminal(t *testing.T) {
 	b, srv := newBackend(t)
 	agent := liveTerminal("t1", "codex")
-	agent.Labels = map[string]string{"sheepdog": "spawn"}
+	agent.Labels = map[string]string{"ava-voice": "spawn"}
 	srv.Add(agent)
 
 	if err := b.CloseShell(testContext(t), "t1"); err == nil {

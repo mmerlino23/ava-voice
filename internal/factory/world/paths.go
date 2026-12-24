@@ -10,7 +10,7 @@ import (
 )
 
 func (g *Git) pathCommand(ctx context.Context, cwd, script string, paths ...string) (hc.ExecResult, error) {
-	return g.run(ctx, cwd, "/bin/sh", append([]string{"-c", script, "sheepdog-project-path"}, paths...), nil)
+	return g.run(ctx, cwd, "/bin/sh", append([]string{"-c", script, "ava-voice-project-path"}, paths...), nil)
 }
 
 // stat's C-locale diagnostic distinguishes absence from failed lookups on

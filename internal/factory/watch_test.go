@@ -41,9 +41,9 @@ func newWatchRig(t *testing.T, hh, mm int, engineWorker bool) *watchRig {
 	prev := l.srv.OnRun
 	l.srv.OnRun = func(term hc.Terminal, p hc.RunParams) {
 		prev(term, p)
-		if p.Labels["sheepdog.role"] == flow.RoleWorker {
+		if p.Labels["ava-voice.role"] == flow.RoleWorker {
 			r.mu.Lock()
-			r.toks[term.Address] = p.Env["SHEEPDOG_RUN_TOKEN"]
+			r.toks[term.Address] = p.Env["AVA_VOICE_RUN_TOKEN"]
 			r.mu.Unlock()
 		}
 	}

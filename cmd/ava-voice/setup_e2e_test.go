@@ -32,7 +32,7 @@ func TestSetupPageFlowEndToEnd(t *testing.T) {
 	ln, _ := net.Listen("tcp", "127.0.0.1:0")
 	t.Setenv("GOOGLE_GEMINI_BASE_URL", "http://"+ln.Addr().String())
 	_ = ln.Close()
-	unsetEnv(t, "GEMINI_API_KEY", "SHEEPDOG_WEB_BIND")
+	unsetEnv(t, "GEMINI_API_KEY", "AVA_VOICE_WEB_BIND")
 
 	dir := t.TempDir()
 	port := freePort(t)
@@ -94,7 +94,7 @@ func TestSetupPageFlowEndToEnd(t *testing.T) {
 	}
 
 	// 0. Setup mode: the page is there, the voice needs a key.
-	if code, body := get("/setup"); code != 200 || !strings.Contains(body, "Set up sheepdog") {
+	if code, body := get("/setup"); code != 200 || !strings.Contains(body, "Set up ava-voice") {
 		t.Fatalf("/setup: %d", code)
 	}
 	waitFor(t, func() bool { return state().Voice.SetupNeeded })
@@ -198,15 +198,15 @@ func TestSetupNoDisplayUsesTheTerminal(t *testing.T) {
 	orig := hasDisplay
 	hasDisplay = func() bool { return false }
 	defer func() { hasDisplay = orig }()
-	t.Setenv("SHEEPDOG_WEB_PORT", strconv.Itoa(freePort(t))) // the new config's port: no daemon on this machine is asked
+	t.Setenv("AVA_VOICE_WEB_PORT", strconv.Itoa(freePort(t))) // the new config's port: no daemon on this machine is asked
 	dir := t.TempDir()
 	cfgPath := filepath.Join(dir, "config.toml")
 	fakeService(t)
-	t.Setenv("SHEEPDOG_DATA_DIR", dir)
+	t.Setenv("AVA_VOICE_DATA_DIR", dir)
 	hello := helloServer(t)
 	origSpawn, origExe := spawnDetached, osExecutable
 	defer func() { spawnDetached, osExecutable = origSpawn, origExe }()
-	osExecutable = func() (string, error) { return "/usr/local/bin/sheepdog", nil }
+	osExecutable = func() (string, error) { return "/usr/local/bin/ava-voice", nil }
 	spawnDetached = func(_, _ []string, _, _ string) (<-chan error, error) {
 		heldBy(t, dir, daemon.Info{Background: true, URL: hello})
 		return nil, nil
@@ -219,7 +219,7 @@ func TestSetupNoDisplayUsesTheTerminal(t *testing.T) {
 	if strings.Contains(out.String(), initGeminiKey) {
 		t.Error("the key was echoed")
 	}
-	if want := "http://127.0.0.1:" + os.Getenv("SHEEPDOG_WEB_PORT") + "/setup"; !strings.Contains(out.String(), want) {
+	if want := "http://127.0.0.1:" + os.Getenv("AVA_VOICE_WEB_PORT") + "/setup"; !strings.Contains(out.String(), want) {
 		t.Errorf("want the page's real address %s:\n%s", want, out.String())
 	}
 }
@@ -230,7 +230,7 @@ func TestSetupNoDisplayUsesTheTerminal(t *testing.T) {
 // it takes the lock back and carries on serving.
 func TestSetupServiceHandOver(t *testing.T) {
 	origExe := osExecutable
-	osExecutable = func() (string, error) { return "/usr/local/bin/sheepdog", nil }
+	osExecutable = func() (string, error) { return "/usr/local/bin/ava-voice", nil }
 	defer func() { osExecutable = origExe }()
 	for _, fail := range []bool{false, true} {
 		dir := t.TempDir()

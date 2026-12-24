@@ -20,7 +20,7 @@ func TestHandleUpdate(t *testing.T) {
 		body    string
 	}{
 		{func() error { return nil }, http.StatusAccepted, `"installing"`},
-		{func() error { return errors.New("sheepdog v1.0.0 is up to date") }, http.StatusConflict, "up to date"},
+		{func() error { return errors.New("ava-voice v1.0.0 is up to date") }, http.StatusConflict, "up to date"},
 		{nil, http.StatusNotFound, "cannot update itself"},
 	} {
 		s := &Server{deps: Deps{InstallUpdate: c.install, Update: func() update.Status { return update.Status{State: "installing"} }}}

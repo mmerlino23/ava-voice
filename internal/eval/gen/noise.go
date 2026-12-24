@@ -48,7 +48,7 @@ var homophones = map[string][]string{
 	"stop":      {"stuff", "stop."},
 	"mind":      {"mine"},
 	"never":     {"ever"},
-	"sheepdog":  {"sheep dog"},
+	"ava-voice":  {"sheep dog"},
 	"claude":    {"cloud", "clod"},
 	"codex":     {"code x"},
 	"status":    {"state us"},

@@ -100,8 +100,8 @@ func Detect(cfg config.Config, p Probe, panel fs.FS) Environment {
 		env.HerdrApp = env.HerdrApp ||
 			probeIsDir(p, "/Applications/Herdr.app") ||
 			probeIsDir(p, filepath.Join(p.Home, "Applications", "Herdr.app"))
-		env.SheepdogApp = probeIsDir(p, "/Applications/Sheepdog.app") ||
-			probeIsDir(p, filepath.Join(p.Home, "Applications", "Sheepdog.app"))
+		env.SheepdogApp = probeIsDir(p, "/Applications/Ava Voice.app") ||
+			probeIsDir(p, filepath.Join(p.Home, "Applications", "Ava Voice.app"))
 	}
 	env.Panel = detectPanel(env.HerdrApp, env.HerdrAppHome, p, panel)
 	env.ShownLayout = detectShownLayout(env.HerdrAppHome, p)
@@ -140,14 +140,14 @@ func detectPanel(applicable bool, home string, p Probe, panel fs.FS) PanelState 
 	if !applicable {
 		return PanelNotApplicable
 	}
-	root := filepath.Join(home, "mods", "sheepdog")
+	root := filepath.Join(home, "mods", "ava-voice")
 	if !probeIsDir(p, root) {
 		return PanelMissing
 	}
 	if panel == nil || p.ReadFile == nil {
 		return PanelOutdated
 	}
-	err := fs.WalkDir(panel, "mods/sheepdog", func(name string, d fs.DirEntry, err error) error {
+	err := fs.WalkDir(panel, "mods/ava-voice", func(name string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
@@ -175,7 +175,7 @@ func detectPanel(applicable bool, home string, p Probe, panel fs.FS) PanelState 
 	var mk panelsync.Marker
 	if raw, err := p.ReadFile(filepath.Join(root, panelsync.MarkerName)); err == nil && json.Unmarshal(raw, &mk) == nil {
 		for rel := range mk.Files {
-			if _, err := fs.Stat(panel, "mods/sheepdog/"+rel); err == nil {
+			if _, err := fs.Stat(panel, "mods/ava-voice/"+rel); err == nil {
 				continue
 			}
 			if _, err := p.ReadFile(filepath.Join(root, filepath.FromSlash(rel))); err == nil {
@@ -225,7 +225,7 @@ func detectPanelDocked(home, name string, p Probe) bool {
 	if json.Unmarshal(data, &layout) != nil {
 		return false
 	}
-	return jsonReferencesMod(layout, "sheepdog")
+	return jsonReferencesMod(layout, "ava-voice")
 }
 
 func jsonReferencesMod(value any, mod string) bool {
@@ -284,15 +284,15 @@ func AdviseBackend(cfg config.Config, env Environment) BackendAdvice {
 		}
 		return BackendAdvice{Ask: true, Default: def, Why: "Both are running, and auto would pick herdr-tui."}
 	case core.Answers:
-		return BackendAdvice{Set: config.HerdrBackendHC, Why: "Only herdr-core is running, so Sheepdog uses it."}
+		return BackendAdvice{Set: config.HerdrBackendHC, Why: "Only herdr-core is running, so Ava Voice uses it."}
 	case old.Answers:
-		return BackendAdvice{Set: config.HerdrBackendHerdr, Why: "Only herdr-tui is running, so Sheepdog uses it."}
+		return BackendAdvice{Set: config.HerdrBackendHerdr, Why: "Only herdr-tui is running, so Ava Voice uses it."}
 	case core.Installed && old.Installed:
-		return BackendAdvice{Why: "Both are installed and neither is running: Sheepdog uses whichever starts first."}
+		return BackendAdvice{Why: "Both are installed and neither is running: Ava Voice uses whichever starts first."}
 	case core.Installed:
-		return BackendAdvice{Set: config.HerdrBackendHC, Why: "Only herdr-core is installed, so Sheepdog uses it."}
+		return BackendAdvice{Set: config.HerdrBackendHC, Why: "Only herdr-core is installed, so Ava Voice uses it."}
 	case old.Installed:
-		return BackendAdvice{Set: config.HerdrBackendHerdr, Why: "Only herdr-tui is installed, so Sheepdog uses it."}
+		return BackendAdvice{Set: config.HerdrBackendHerdr, Why: "Only herdr-tui is installed, so Ava Voice uses it."}
 	}
 	return BackendAdvice{}
 }

@@ -16,7 +16,7 @@ import (
 )
 
 func printEvalExtractUsage(w io.Writer) {
-	fprintln(w, "usage: sheepdog eval extract [--day YYYY-MM-DD] [--from T] [--to T] [flags]")
+	fprintln(w, "usage: ava-voice eval extract [--day YYYY-MM-DD] [--from T] [--to T] [flags]")
 	fprintln(w, "")
 	fprintln(w, "Turns a window of the event log into orchestrator eval cases (JSONL): one utterance case")
 	fprintln(w, "per to_supervisor relay and one announce case per worker block or finish, each")
@@ -59,19 +59,19 @@ func runEvalExtract(args []string, stdout, stderr io.Writer) int {
 	if eventsDir == "" {
 		cfg, err := config.Load(configPath)
 		if err != nil {
-			fprintf(stderr, "sheepdog: %v\n", err)
+			fprintf(stderr, "ava-voice: %v\n", err)
 			return 1
 		}
 		eventsDir = filepath.Join(cfg.DataDir, "events")
 	}
 	fromT, err := parseWindowTime(from, day)
 	if err != nil {
-		fprintf(stderr, "sheepdog eval extract: --from: %v\n", err)
+		fprintf(stderr, "ava-voice eval extract: --from: %v\n", err)
 		return 2
 	}
 	toT, err := parseWindowTime(to, day)
 	if err != nil {
-		fprintf(stderr, "sheepdog eval extract: --to: %v\n", err)
+		fprintf(stderr, "ava-voice eval extract: --to: %v\n", err)
 		return 2
 	}
 	var files []string
@@ -81,11 +81,11 @@ func runEvalExtract(args []string, stdout, stderr io.Writer) int {
 	case !fromT.IsZero():
 		files, err = eval.DayFiles(eventsDir, fromT, toT)
 		if err != nil {
-			fprintf(stderr, "sheepdog eval extract: %v\n", err)
+			fprintf(stderr, "ava-voice eval extract: %v\n", err)
 			return 1
 		}
 	default:
-		fprintln(stderr, "sheepdog eval extract: give --day, or --from as RFC3339")
+		fprintln(stderr, "ava-voice eval extract: give --day, or --from as RFC3339")
 		return 2
 	}
 	var cases []eval.SVPCase
@@ -93,16 +93,16 @@ func runEvalExtract(args []string, stdout, stderr io.Writer) int {
 		redact := append(eval.DefaultRedactions(), splitList(redactList)...)
 		cs, err := eval.ExtractDayFile(f, eval.ExtractOptions{From: fromT, To: toT, Context: context, Redact: redact})
 		if err != nil {
-			fprintf(stderr, "sheepdog eval extract: %v\n", err)
+			fprintf(stderr, "ava-voice eval extract: %v\n", err)
 			return 1
 		}
 		cases = append(cases, cs...)
 	}
 	if err := writeCases(out, stdout, cases); err != nil {
-		fprintf(stderr, "sheepdog eval extract: %v\n", err)
+		fprintf(stderr, "ava-voice eval extract: %v\n", err)
 		return 1
 	}
-	fprintf(stderr, "sheepdog eval extract: %d cases from %d day file(s)\n", len(cases), len(files))
+	fprintf(stderr, "ava-voice eval extract: %d cases from %d day file(s)\n", len(cases), len(files))
 	return 0
 }
 
@@ -125,7 +125,7 @@ func parseWindowTime(s, day string) (time.Time, error) {
 }
 
 func printEvalExpandUsage(w io.Writer) {
-	fprintln(w, "usage: sheepdog eval expand --in cases.jsonl[,more.jsonl] --out expanded.jsonl [flags]")
+	fprintln(w, "usage: ava-voice eval expand --in cases.jsonl[,more.jsonl] --out expanded.jsonl [flags]")
 	fprintln(w, "")
 	fprintln(w, "Writes generated variants of orchestrator (and, with --assistant-in, assistant) cases:")
 	fprintln(w, "paraphrases of the utterance from the checked-in table for the case's job, and")
@@ -178,44 +178,44 @@ func runEvalExpand(args []string, stderr io.Writer) int {
 		return 2
 	}
 	if f.in == "" && f.pick == "" && f.assistantIn == "" {
-		fprintln(stderr, "sheepdog eval expand: give --in, --pick or --assistant-in")
+		fprintln(stderr, "ava-voice eval expand: give --in, --pick or --assistant-in")
 		return 2
 	}
 	seeds, err := loadSVPFiles(f.in)
 	if err != nil {
-		fprintf(stderr, "sheepdog eval expand: %v\n", err)
+		fprintf(stderr, "ava-voice eval expand: %v\n", err)
 		return 1
 	}
 	picked, err := loadSVPFiles(f.pick)
 	if err != nil {
-		fprintf(stderr, "sheepdog eval expand: %v\n", err)
+		fprintf(stderr, "ava-voice eval expand: %v\n", err)
 		return 1
 	}
 	seeds = append(seeds, gen.PickSeeds(picked, f.perJob)...)
 	if len(seeds) > 0 {
 		cases := gen.Expand(seeds, f.opt)
 		if err := writeCases(f.out, os.Stdout, cases); err != nil {
-			fprintf(stderr, "sheepdog eval expand: %v\n", err)
+			fprintf(stderr, "ava-voice eval expand: %v\n", err)
 			return 1
 		}
-		fprintf(stderr, "sheepdog eval expand: %d orchestrator cases from %d seeds\n", len(cases), len(seeds))
+		fprintf(stderr, "ava-voice eval expand: %d orchestrator cases from %d seeds\n", len(cases), len(seeds))
 	}
 	if f.assistantIn != "" {
 		var aseeds []eval.AssistantCase
 		for _, p := range splitList(f.assistantIn) {
 			cs, err := eval.LoadAssistantCases(p)
 			if err != nil {
-				fprintf(stderr, "sheepdog eval expand: %v\n", err)
+				fprintf(stderr, "ava-voice eval expand: %v\n", err)
 				return 1
 			}
 			aseeds = append(aseeds, cs...)
 		}
 		cases := gen.ExpandAssistant(aseeds, f.opt)
 		if err := writeCases(f.assistantOut, os.Stdout, cases); err != nil {
-			fprintf(stderr, "sheepdog eval expand: %v\n", err)
+			fprintf(stderr, "ava-voice eval expand: %v\n", err)
 			return 1
 		}
-		fprintf(stderr, "sheepdog eval expand: %d assistant cases from %d seeds\n", len(cases), len(aseeds))
+		fprintf(stderr, "ava-voice eval expand: %d assistant cases from %d seeds\n", len(cases), len(aseeds))
 	}
 	return 0
 }

@@ -49,7 +49,7 @@ func OrchestratorTranscript(r Run, events []voiceclient.Event) []eval.SimLine {
 			}
 			text := strings.TrimSpace(eval.JoinOrchestrator(spoken, detail, opts))
 			if text != "" {
-				lines = append(lines, eval.SimLine{AtMS: ev.AtMS, Who: "sheepdog", Text: text})
+				lines = append(lines, eval.SimLine{AtMS: ev.AtMS, Who: "ava-voice", Text: text})
 			}
 		case "voice.push":
 			if s, _ := ev.Payload["scheduling_sent"].(string); s == "silent" {

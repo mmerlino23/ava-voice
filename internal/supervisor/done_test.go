@@ -302,7 +302,7 @@ func TestFinishAfterApproval(t *testing.T) {
 		}
 	})
 
-	t.Run("answered_outside_sheepdog", func(t *testing.T) {
+	t.Run("answered_outside_ava-voice", func(t *testing.T) {
 		h := newHarness(t, func(c *Config) { c.Chattiness = string(Chatty) })
 		h.addAgent("w5:p1", "auth", "codex", herdr.StateWorking)
 		h.block("w5:p1", "codex-approval-prompt.screen.txt")

@@ -109,9 +109,9 @@ func newAgyRig(t *testing.T, models map[string][]flow.Candidate) *agyRig {
 		term.CreatedMS = uint64(r.now.UnixMilli())
 		r.srv.Add(term)
 		*r.runs = append(*r.runs, p)
-		if p.Labels["sheepdog.role"] == flow.RoleReviewer {
+		if p.Labels["ava-voice.role"] == flow.RoleReviewer {
 			r.revMu.Lock()
-			r.revToks[term.Address] = p.Env["SHEEPDOG_RUN_TOKEN"]
+			r.revToks[term.Address] = p.Env["AVA_VOICE_RUN_TOKEN"]
 			r.revMu.Unlock()
 		}
 	}
@@ -310,7 +310,7 @@ func TestAgyLaunchCapabilityAndRoleArgv(t *testing.T) {
 	assertAgyFreshArgv(t, "coordinator", agyCoordModel, coordParams, "Ship agy support", "plan apply")
 
 	// 2. Worker launch (N11 -> N23).
-	coordTok := coordParams.Env["SHEEPDOG_RUN_TOKEN"]
+	coordTok := coordParams.Env["AVA_VOICE_RUN_TOKEN"]
 	plan := `{"tasks":[{"id":"T1","estimate_lines":50,"title":"feat: agy hello","brief":"Add hello.go.",` + testScopeJSON + `,"outcomes":[{"text":"hello exists","proved_by":"manual: hello.go"}]}]}`
 	if err := r.eng.Report(coordTok, "plan apply", []byte(plan)); err != nil {
 		t.Fatalf("plan apply with agy roles: %v", err)
@@ -332,7 +332,7 @@ func TestAgyLaunchCapabilityAndRoleArgv(t *testing.T) {
 	gitIn(t, wt, "commit", "-m", "feat: add hello")
 	c1 := gitIn(t, wt, "rev-parse", "HEAD")
 	writePRJSON(t, r.gh, "pr.json", c1, greenRollup)
-	workerTok := workerParams.Env["SHEEPDOG_RUN_TOKEN"]
+	workerTok := workerParams.Env["AVA_VOICE_RUN_TOKEN"]
 	if err := r.eng.Report(workerTok, "ready", []byte(`{"head":"`+c1+`","proofs":[{"outcome":"hello exists","artifact":"hello.go"}],"touched":"hello.go","skipped":""}`)); err != nil {
 		t.Fatalf("ready: %v", err)
 	}
@@ -376,7 +376,7 @@ func TestAgyObserveRunStatusesAndEarlyAuth(t *testing.T) {
 		term.StatusMS = &statusMS
 		term.Status = st
 		term.Reported = st != nil
-		term.Labels = map[string]string{"sheepdog.run": runID, "sheepdog.model": agyWorkerModel}
+		term.Labels = map[string]string{"ava-voice.run": runID, "ava-voice.model": agyWorkerModel}
 		srv.Add(term)
 		srv.SetScreen(addr, screen)
 	}
@@ -552,7 +552,7 @@ func TestAgyResolveAndAntigravityPool(t *testing.T) {
 	fake.set("antigravity", antigravityPoolOut(*r.now, 80, 3*time.Hour, 70))
 
 	r.pass() // J7 coordinator
-	coordTok := (*r.runs)[0].Env["SHEEPDOG_RUN_TOKEN"]
+	coordTok := (*r.runs)[0].Env["AVA_VOICE_RUN_TOKEN"]
 	if err := r.eng.Report(coordTok, "plan apply", []byte(`{"tasks":[`+poolTask("T1", "")+`]}`)); err != nil {
 		t.Fatalf("plan apply: %v", err)
 	}
@@ -578,7 +578,7 @@ func TestAgyResolveAndAntigravityPool(t *testing.T) {
 	fakeFloor.healthy(*rFloor.now)
 	fakeFloor.set("antigravity", antigravityPoolOut(*rFloor.now, 80, 3*time.Hour, 70))
 	rFloor.pass() // J7
-	tokFloor := (*rFloor.runs)[0].Env["SHEEPDOG_RUN_TOKEN"]
+	tokFloor := (*rFloor.runs)[0].Env["AVA_VOICE_RUN_TOKEN"]
 	planBoth := `{"tasks":[` +
 		poolTask("T1", "") + `,` +
 		poolTask("T2", `,"request":{"worker":[{"cli":"agy","model":"`+agyNonGemini+`","effort":"medium"}]}`) +
@@ -637,7 +637,7 @@ func TestAgyWorkerSessionFromHistoryAndResume(t *testing.T) {
 			flow.RoleWorker: {{CLI: "agy", Model: agyWorkerModel, Effort: "medium"}},
 		})
 		r.pass() // J7 coordinator (claude)
-		tok := (*r.runs)[0].Env["SHEEPDOG_RUN_TOKEN"]
+		tok := (*r.runs)[0].Env["AVA_VOICE_RUN_TOKEN"]
 		plan := `{"tasks":[{"id":"T1","estimate_lines":50,"title":"feat: agy session","brief":"Add session.go.",` + testScopeJSON + `,"outcomes":[{"text":"session exists","proved_by":"manual: session.go"}]}]}`
 		if err := r.eng.Report(tok, "plan apply", []byte(plan)); err != nil {
 			t.Fatalf("plan apply: %v", err)
@@ -916,7 +916,7 @@ func TestAgyWorkerReadyAndMergeHistory(t *testing.T) {
 	})
 
 	r.pass() // J7 coordinator
-	coordTok := (*r.runs)[0].Env["SHEEPDOG_RUN_TOKEN"]
+	coordTok := (*r.runs)[0].Env["AVA_VOICE_RUN_TOKEN"]
 	plan := `{"tasks":[{"id":"T1","estimate_lines":50,"title":"feat: agy greeting","brief":"Add hello.go with Greet.",` + testScopeJSON + `,"outcomes":[{"text":"hello exists","proved_by":"manual: hello.go"}]}]}`
 	if err := r.eng.Report(coordTok, "plan apply", []byte(plan)); err != nil {
 		t.Fatalf("plan apply: %v", err)
@@ -929,7 +929,7 @@ func TestAgyWorkerReadyAndMergeHistory(t *testing.T) {
 	}
 	w := st.Tasks[0].Attempts[0].RunID
 	wt := st.Tasks[0].Attempts[0].Worktree
-	workerTok := r.last().Env["SHEEPDOG_RUN_TOKEN"]
+	workerTok := r.last().Env["AVA_VOICE_RUN_TOKEN"]
 
 	// Worker reports working through herdr-core.
 	r.srv.SetScreen(w, string(rawScreen))
@@ -1011,7 +1011,7 @@ func TestAgyReviewerFirstPromptReadOnlyInstruction(t *testing.T) {
 	})
 
 	r.pass() // J7 coordinator
-	coordTok := (*r.runs)[0].Env["SHEEPDOG_RUN_TOKEN"]
+	coordTok := (*r.runs)[0].Env["AVA_VOICE_RUN_TOKEN"]
 	plan := `{"tasks":[{"id":"T1","estimate_lines":50,"title":"feat: agy readonly review","brief":"Add item.go.",` + testScopeJSON + `,"outcomes":[{"text":"item exists","proved_by":"manual: item.go"}]}]}`
 	if err := r.eng.Report(coordTok, "plan apply", []byte(plan)); err != nil {
 		t.Fatalf("plan apply with agy reviewer: %v", err)
@@ -1019,7 +1019,7 @@ func TestAgyReviewerFirstPromptReadOnlyInstruction(t *testing.T) {
 	r.pass() // N11 worktree
 	r.pass() // N23 claude worker
 	wt := r.state().Tasks[0].Attempts[0].Worktree
-	workerTok := r.last().Env["SHEEPDOG_RUN_TOKEN"]
+	workerTok := r.last().Env["AVA_VOICE_RUN_TOKEN"]
 	if err := os.WriteFile(filepath.Join(wt, "item.go"), []byte("package demo\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}

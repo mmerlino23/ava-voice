@@ -151,7 +151,7 @@ func (r *dialogRig) newEngine() *Engine {
 }
 
 func (r *dialogRig) putTerminal(runID string, createdMS uint64, screen string, status *hc.Status) {
-	r.srv.Add(hc.Terminal{Address: "t1", State: "live", CreatedMS: createdMS, Status: status, Reported: status != nil, Labels: map[string]string{"sheepdog.run": runID}})
+	r.srv.Add(hc.Terminal{Address: "t1", State: "live", CreatedMS: createdMS, Status: status, Reported: status != nil, Labels: map[string]string{"ava-voice.run": runID}})
 	r.srv.SetScreen("t1", screen)
 }
 

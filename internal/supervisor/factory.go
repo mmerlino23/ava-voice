@@ -56,7 +56,7 @@ func (s *Supervisor) factoryProjectName(id string) string {
 }
 
 func (s *Supervisor) coordinatorName(labels map[string]string) string {
-	if id := labels["sheepdog.project"]; s.cfg.Factory != nil && id != "" && labels["sheepdog.role"] == flow.RoleCoordinator {
+	if id := labels["ava-voice.project"]; s.cfg.Factory != nil && id != "" && labels["ava-voice.role"] == flow.RoleCoordinator {
 		return s.factoryProjectName(id)
 	}
 	return ""
@@ -78,11 +78,11 @@ func (s *Supervisor) refuseFactoryPane(ctx context.Context, paneID string) error
 		return denied
 	}
 	row, _ := s.store.Get(paneID)
-	if row.Labels["sheepdog.project"] != "" {
+	if row.Labels["ava-voice.project"] != "" {
 		return denied
 	}
 	labels, err := herdr.PaneLabels(ctx, s.herdr, paneID)
-	if labels["sheepdog.project"] != "" {
+	if labels["ava-voice.project"] != "" {
 		return denied
 	}
 	return err

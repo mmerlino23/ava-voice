@@ -93,10 +93,10 @@ func TestShowNotVisible(t *testing.T) {
 	if len(dh.shown) != 0 || len(rep.Shown) != 0 {
 		t.Fatalf("shown = %v, reply.Shown = %v", dh.shown, rep.Shown)
 	}
-	if second := h.model.Calls()[1].Text(); !strings.Contains(second, "Not shown: the user's screen is not visible (the Sheepdog app on the user's phone or iPad is in the background, locked, or not open)") {
+	if second := h.model.Calls()[1].Text(); !strings.Contains(second, "Not shown: the user's screen is not visible (the Ava Voice app on the user's phone or iPad is in the background, locked, or not open)") {
 		t.Errorf("result:\n%s", second)
 	}
-	if !strings.Contains(h.model.Calls()[0].Text(), "Screen: not visible (the Sheepdog app is in the background") {
+	if !strings.Contains(h.model.Calls()[0].Text(), "Screen: not visible (the Ava Voice app is in the background") {
 		t.Error("state block lacks the not-visible line")
 	}
 }

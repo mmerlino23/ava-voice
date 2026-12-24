@@ -64,7 +64,7 @@ func TestProjectRunsShareOneHerdrSpace(t *testing.T) {
 	byRole := map[string]hc.RunParams{}
 	seenTabs := map[string]string{}
 	for _, p := range runs {
-		role := p.Labels["sheepdog.role"]
+		role := p.Labels["ava-voice.role"]
 		if _, dup := byRole[role]; dup {
 			t.Fatalf("duplicate terminal.run for role %q", role)
 		}
@@ -139,7 +139,7 @@ func TestTwoProjectsUseTwoHerdrSpaces(t *testing.T) {
 	}
 	spaceByProject := map[string]string{}
 	for _, p := range runs {
-		pid := p.Labels["sheepdog.project"]
+		pid := p.Labels["ava-voice.project"]
 		space := p.Labels["herdr.space"]
 		if space != pid {
 			t.Errorf("project %s: herdr.space = %q, want %q", pid, space, pid)
@@ -208,8 +208,8 @@ func TestHerdrSpaceIsTheSameAfterRestart(t *testing.T) {
 		t.Fatalf("replacement sent %d terminal.label request(s), want 0", got-labelsBefore)
 	}
 	rep := runsAfter[len(runsAfter)-1]
-	if rep.Labels["sheepdog.role"] != flow.RoleWorker {
-		t.Fatalf("replacement role = %q, want %q", rep.Labels["sheepdog.role"], flow.RoleWorker)
+	if rep.Labels["ava-voice.role"] != flow.RoleWorker {
+		t.Fatalf("replacement role = %q, want %q", rep.Labels["ava-voice.role"], flow.RoleWorker)
 	}
 	if got := rep.Labels["herdr.space"]; got != w.id {
 		t.Errorf("replacement herdr.space = %q, want project id %q", got, w.id)

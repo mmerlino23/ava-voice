@@ -213,7 +213,7 @@ func TestPushAndOpenPROnceThenAdopts(t *testing.T) {
 		t.Fatalf("missing recorded PR = %+v, %v", p, err)
 	}
 	for i := range 2 {
-		n, err := fixtureGit(t).PushAndOpenPR(ctx, repo, "task/t1-x", c1, "feat: x", "Brief.\n\nOpened by the sheepdog factory.")
+		n, err := fixtureGit(t).PushAndOpenPR(ctx, repo, "task/t1-x", c1, "feat: x", "Brief.\n\nOpened by the ava-voice factory.")
 		if err != nil || n != 7 {
 			t.Fatalf("call %d: PushAndOpenPR = %d, %v", i+1, n, err)
 		}

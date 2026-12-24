@@ -211,7 +211,7 @@ func (s *Supervisor) UserClose(ctx context.Context, paneID string) (string, erro
 	name := state.Say(row)
 	if s.cfg.OwnPane != "" && paneID == s.cfg.OwnPane {
 		s.log.Log(logSource, "supervisor.close_refused", paneID, map[string]any{"agent": aliasOr(row.Alias), "reason": "own pane", "via": "user"})
-		return "", fmt.Errorf("%w: %s runs in the pane sheepdog itself runs in; close it on your computer", brain.ErrNotPermitted, aliasOr(name))
+		return "", fmt.Errorf("%w: %s runs in the pane ava-voice itself runs in; close it on your computer", brain.ErrNotPermitted, aliasOr(name))
 	}
 	c, ok := s.herdr.(Closer)
 	if !ok {

@@ -45,7 +45,7 @@ func TestPlanReviewLaunchChoiceQuotaAndWorkingCoord(t *testing.T) {
 		w.edit(func(s *flow.State) {
 			s.Tasks = append([]flow.Task{{ID: "T0", Title: "feat: accepted base", EstimateLines: 20}}, s.Tasks...)
 		})
-		w.eng.Bin = "/opt/bin/sheepdog"
+		w.eng.Bin = "/opt/bin/ava-voice"
 		w.pass()
 		st := w.state()
 		if len(*runs) != 1 || len(st.Project.PlanReviews) != 1 {
@@ -55,16 +55,16 @@ func TestPlanReviewLaunchChoiceQuotaAndWorkingCoord(t *testing.T) {
 		if pr.Reviewer.CLI != "claude" || pr.Reviewer.Model != "sonnet" || pr.Verdict != "" || !pr.Accepted.IsZero() || pr.Run == nil || pr.Run.Kind != flow.RoundPlan || pr.Run.RunID == "" || len(st.Tasks[1].Attempts) != 0 || !st.Tasks[1].Unreviewed {
 			t.Fatalf("PlanReviews[0]=%+v attempts=%d unreviewed=%v", pr, len(st.Tasks[1].Attempts), st.Tasks[1].Unreviewed)
 		}
-		if p.Cwd != st.Project.Folder || p.Labels["sheepdog.project"] != w.id || p.Labels["sheepdog.role"] != flow.RolePlanReviewer || p.Labels["sheepdog.model"] != "sonnet" || p.Labels["sheepdog.effort"] != "medium" || p.Labels["sheepdog.run"] == "" {
+		if p.Cwd != st.Project.Folder || p.Labels["ava-voice.project"] != w.id || p.Labels["ava-voice.role"] != flow.RolePlanReviewer || p.Labels["ava-voice.model"] != "sonnet" || p.Labels["ava-voice.effort"] != "medium" || p.Labels["ava-voice.run"] == "" {
 			t.Errorf("launch cwd/labels = (%q, %v)", p.Cwd, p.Labels)
 		}
-		if tok := p.Env["SHEEPDOG_RUN_TOKEN"]; tok == "" || tokenHash(tok) != pr.Run.RunTokenHash {
+		if tok := p.Env["AVA_VOICE_RUN_TOKEN"]; tok == "" || tokenHash(tok) != pr.Run.RunTokenHash {
 			t.Errorf("token hash mismatch (empty=%v)", tok == "")
 		}
-		if joined := strings.Join(p.Argv, " "); !strings.Contains(joined, "--permission-mode dontAsk") || !strings.Contains(joined, "Bash(/opt/bin/sheepdog factory report plan-review:*)") {
+		if joined := strings.Join(p.Argv, " "); !strings.Contains(joined, "--permission-mode dontAsk") || !strings.Contains(joined, "Bash(/opt/bin/ava-voice factory report plan-review:*)") {
 			t.Errorf("argv not read-only plan reviewer: %q", p.Argv)
 		}
-		for _, want := range []string{"Build greeting helper", "T1", "feat: accepted base", pr.Run.Code, "/opt/bin/sheepdog factory report plan-review"} {
+		for _, want := range []string{"Build greeting helper", "T1", "feat: accepted base", pr.Run.Code, "/opt/bin/ava-voice factory report plan-review"} {
 			if !strings.Contains(p.Argv[len(p.Argv)-1], want) {
 				t.Errorf("prompt missing %q", want)
 			}
@@ -211,7 +211,7 @@ func TestPlanReviewStartFailedSaveTokenRestartSweepAndStop(t *testing.T) {
 		if len(*runs) != 1 || len(st.Project.PlanReviews) != 1 || st.Project.PlanReviews[0].Run == nil {
 			t.Fatalf("expected launch: runs=%d reviews=%+v", len(*runs), st.Project.PlanReviews)
 		}
-		prTok, runID, seq := (*runs)[0].Env["SHEEPDOG_RUN_TOKEN"], st.Project.PlanReviews[0].Run.RunID, st.Seq
+		prTok, runID, seq := (*runs)[0].Env["AVA_VOICE_RUN_TOKEN"], st.Project.PlanReviews[0].Run.RunID, st.Seq
 		w.srv.SetStatus(runID, &hc.Status{App: "claude-code", State: "working"})
 		for _, tc := range []struct{ verb, body string }{
 			{"review", `{"verdict":"pass","code":"c","head":"h","self_check_misses":0,"deletable":"none"}`},

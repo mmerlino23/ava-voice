@@ -177,7 +177,7 @@ func SweepTerminals(ctx context.Context, client *hc.Client, s flow.State) flow.S
 		if hc.IsRemote(t.Address) {
 			continue
 		}
-		if t.Labels["sheepdog.project"] == s.Project.ID && !owned(t) {
+		if t.Labels["ava-voice.project"] == s.Project.ID && !owned(t) {
 			p.Items = append(p.Items, flow.SweepItem{Kind: "stray_terminal", Key: fmt.Sprintf("%s@%d", t.Address, t.CreatedMS), Summary: fmt.Sprintf("a stray agent terminal %s with factory labels", t.Address)})
 		}
 	}

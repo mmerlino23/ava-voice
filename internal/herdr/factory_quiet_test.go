@@ -19,7 +19,7 @@ func TestFactoryQuietRule(t *testing.T) {
 
 	// Factory workers, reviewers, checks and helpers are fully quiet for every state.
 	for _, role := range []string{"worker", "reviewer", "checks", "helper"} {
-		labels := map[string]string{"sheepdog.project": "demo", "sheepdog.role": role}
+		labels := map[string]string{"ava-voice.project": "demo", "ava-voice.role": role}
 		for _, st := range allStates {
 			if !herdr.IsFactoryQuiet(labels, st) {
 				t.Errorf("IsFactoryQuiet(role=%s, state=%s) = false, want true", role, st)
@@ -28,7 +28,7 @@ func TestFactoryQuietRule(t *testing.T) {
 	}
 
 	// Factory coordinator speaks only when blocked; every other state is quiet.
-	coordLabels := map[string]string{"sheepdog.project": "demo", "sheepdog.role": "coordinator"}
+	coordLabels := map[string]string{"ava-voice.project": "demo", "ava-voice.role": "coordinator"}
 	for _, st := range allStates {
 		wantQuiet := st != herdr.StateBlocked
 		if got := herdr.IsFactoryQuiet(coordLabels, st); got != wantQuiet {
@@ -50,20 +50,20 @@ func TestFactoryWatcherPropagatesLabels(t *testing.T) {
 	srv := herdrtest.New(t)
 	srv.SetWorkspace(herdr.WorkspaceInfo{WorkspaceID: "w5", Label: "demo"})
 	a := codexAgent()
-	a.Labels = map[string]string{"sheepdog.project": "demo", "sheepdog.role": "worker"}
+	a.Labels = map[string]string{"ava-voice.project": "demo", "ava-voice.role": "worker"}
 	srv.SetAgent(a)
 
 	w, _, _ := startWatcher(t, srv, time.Hour, 1)
 	ch := w.Transitions()
 
 	tr := expectTransition(t, ch, "", herdr.StateIdle)
-	if tr.Labels["sheepdog.project"] != "demo" || tr.Labels["sheepdog.role"] != "worker" {
-		t.Fatalf("bootstrap transition labels = %v, want sheepdog.project=demo sheepdog.role=worker", tr.Labels)
+	if tr.Labels["ava-voice.project"] != "demo" || tr.Labels["ava-voice.role"] != "worker" {
+		t.Fatalf("bootstrap transition labels = %v, want ava-voice.project=demo ava-voice.role=worker", tr.Labels)
 	}
 
 	srv.EmitStatus(a.PaneID, herdr.StateWorking)
 	tr = expectTransition(t, ch, herdr.StateIdle, herdr.StateWorking)
-	if tr.Labels["sheepdog.project"] != "demo" || tr.Labels["sheepdog.role"] != "worker" {
-		t.Fatalf("working transition labels = %v, want sheepdog.project=demo sheepdog.role=worker", tr.Labels)
+	if tr.Labels["ava-voice.project"] != "demo" || tr.Labels["ava-voice.role"] != "worker" {
+		t.Fatalf("working transition labels = %v, want ava-voice.project=demo ava-voice.role=worker", tr.Labels)
 	}
 }

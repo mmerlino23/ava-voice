@@ -24,8 +24,8 @@ func launchPlanReview(t *testing.T, tasksJSON string) (w *storeWorld, coordTok, 
 		flow.RolePlanReviewer: {{CLI: "claude", Model: "sonnet", Effort: "medium"}},
 	})
 	w.srv.OnRun = func(_ hc.Terminal, p hc.RunParams) {
-		if p.Labels["sheepdog.role"] == flow.RolePlanReviewer {
-			prTok = p.Env["SHEEPDOG_RUN_TOKEN"]
+		if p.Labels["ava-voice.role"] == flow.RolePlanReviewer {
+			prTok = p.Env["AVA_VOICE_RUN_TOKEN"]
 		}
 	}
 	if err := w.eng.Report(coordTok, "plan apply", json.RawMessage(tasksJSON)); err != nil {
@@ -175,7 +175,7 @@ func TestPlanReviewChangesWakeClosingAndAccept(t *testing.T) {
 		t.Errorf("ProjectsView Status = %q, want %q", got, "5 plan findings open, waiting on the coordinator")
 	}
 	for _, hb := range []bool{true, false} {
-		if sum := coordSummary(st, "sheepdog", hb); !strings.Contains(sum, "5") || !strings.Contains(strings.ToLower(sum), "plan finding") {
+		if sum := coordSummary(st, "ava-voice", hb); !strings.Contains(sum, "5") || !strings.Contains(strings.ToLower(sum), "plan finding") {
 			t.Errorf("coordSummary(hb=%v) missing open findings line:\n%s", hb, sum)
 		}
 	}

@@ -18,7 +18,7 @@ import (
 )
 
 func printBenchNorthStarUsage(w io.Writer) {
-	fprintln(w, "usage: sheepdog bench northstar --from DIR [--events DIR] [--vs DIR [--vs-events DIR]] [flags]")
+	fprintln(w, "usage: ava-voice bench northstar --from DIR [--events DIR] [--vs DIR [--vs-events DIR]] [flags]")
 	fprintln(w, "")
 	fprintln(w, "The north-star block (Understood, Done, Low effort, Safe with 95 % CIs) and the")
 	fprintln(w, "programmatic checks (said vs done, missed news, user effort) of a recorded result")
@@ -67,14 +67,14 @@ func runBenchNorthStar(_ context.Context, args []string, stdout, stderr io.Write
 	}
 	a, tierA, err := loadNorthStarRuns(*from, *events, src, stderr)
 	if err != nil {
-		fprintf(stderr, "sheepdog bench northstar: %v\n", err)
+		fprintf(stderr, "ava-voice bench northstar: %v\n", err)
 		return 1
 	}
 	w := stdout
 	if *out != "" {
 		f, err := os.Create(*out)
 		if err != nil {
-			fprintf(stderr, "sheepdog bench northstar: %v\n", err)
+			fprintf(stderr, "ava-voice bench northstar: %v\n", err)
 			return 1
 		}
 		defer func() { _ = f.Close() }()
@@ -91,7 +91,7 @@ func runBenchNorthStar(_ context.Context, args []string, stdout, stderr io.Write
 	}
 	bb, tierB, err := loadNorthStarRuns(*vs, *vsEvents, src, stderr)
 	if err != nil {
-		fprintf(stderr, "sheepdog bench northstar: %v\n", err)
+		fprintf(stderr, "ava-voice bench northstar: %v\n", err)
 		return 1
 	}
 	c := northstar.Compare(a, bb)
@@ -110,7 +110,7 @@ func writeJSONOut(w io.Writer, v any, stderr io.Writer) int {
 	enc.SetEscapeHTML(false)
 	enc.SetIndent("", "  ")
 	if err := enc.Encode(v); err != nil {
-		fprintf(stderr, "sheepdog bench northstar: %v\n", err)
+		fprintf(stderr, "ava-voice bench northstar: %v\n", err)
 		return 1
 	}
 	return 0
@@ -122,7 +122,7 @@ func writeJSONOut(w io.Writer, v any, stderr io.Writer) int {
 func loadNorthStarRuns(dir, events string, src nsSources, stderr io.Writer) ([]northstar.Run, string, error) {
 	warn := func(n int, err error, glob string) {
 		if n == 0 || err != nil {
-			fprintf(stderr, "sheepdog bench northstar: no scenarios from %s (%v): Done counts only runs with an action or a claim, and agent names come from the records\n", glob, err)
+			fprintf(stderr, "ava-voice bench northstar: no scenarios from %s (%v): Done counts only runs with an action or a claim, and agent names come from the records\n", glob, err)
 		}
 	}
 	if events == "" {

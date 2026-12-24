@@ -315,7 +315,7 @@ func TestSenderModes(t *testing.T) {
 		reason  string
 	}{
 		{Config{Mode: ModeOff}, false, ModeOff, "off"},
-		{Config{Mode: ModeRelay, RelayURL: "https://sheepdog-relay.REPLACE.workers.dev"}, false, ModeRelay, "not deployed"},
+		{Config{Mode: ModeRelay, RelayURL: "https://ava-voice-relay.REPLACE.workers.dev"}, false, ModeRelay, "not deployed"},
 		{Config{Mode: ModeRelay}, false, ModeRelay, "empty"},
 		{Config{Mode: ModeRelay, RelayURL: "https://relay.example"}, true, ModeRelay, ""},
 		{Config{}, false, ModeAPNs, "push.apns not configured"},
@@ -375,7 +375,7 @@ func TestSealedPayloadFits(t *testing.T) {
 		t.Fatal(err)
 	}
 	body := p["aps"].(map[string]any)["alert"].(map[string]any)["body"].(string)
-	if !strings.HasSuffix(body, "…") || p["sheepdog"].(map[string]any)["pending_id"] != "pa-3" {
+	if !strings.HasSuffix(body, "…") || p["ava-voice"].(map[string]any)["pending_id"] != "pa-3" {
 		t.Errorf("payload = %s", b)
 	}
 	// Base64 of the sealed bytes stays under the relay's cap.
@@ -389,7 +389,7 @@ func TestHealth(t *testing.T) {
 	if v, _, err := Health(context.Background(), f.srv.Client(), f.srv.URL+"/"); err != nil || v != "1.0.0" {
 		t.Errorf("health = %q, %v", v, err)
 	}
-	if _, _, err := Health(context.Background(), f.srv.Client(), "https://sheepdog-relay.REPLACE.workers.dev"); err == nil || !strings.Contains(err.Error(), "not deployed") {
+	if _, _, err := Health(context.Background(), f.srv.Client(), "https://ava-voice-relay.REPLACE.workers.dev"); err == nil || !strings.Contains(err.Error(), "not deployed") {
 		t.Errorf("placeholder: %v", err)
 	}
 	bad := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write([]byte(`{"ok":false,"version":"1.0.0"}`)) }))

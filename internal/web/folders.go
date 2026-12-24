@@ -53,7 +53,7 @@ var (
 	errOutside   = &folderError{http.StatusForbidden, "outside_projects", "that folder is outside the project folders"}
 	errNoFolder  = &folderError{http.StatusNotFound, "not_a_folder", "no folder at that path"}
 	errExists    = &folderError{http.StatusConflict, "exists", "a folder or file with that name is already there"}
-	errAccess    = &folderError{http.StatusForbidden, "needs_access", "this computer has not let sheepdog use that folder yet"}
+	errAccess    = &folderError{http.StatusForbidden, "needs_access", "this computer has not let ava-voice use that folder yet"}
 	errNotFolder = errors.New("not a folder")
 )
 

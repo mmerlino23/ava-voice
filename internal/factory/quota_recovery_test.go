@@ -209,7 +209,7 @@ func TestQuotaCooldownUsesOnlyTheRealLimitBanner(t *testing.T) {
 
 			// Schedule a different task on the same pool. This proves the
 			// cooldown gates launches even independently of T1's recovery.
-			token := (*q.runs)[0].Env["SHEEPDOG_RUN_TOKEN"]
+			token := (*q.runs)[0].Env["AVA_VOICE_RUN_TOKEN"]
 			if err := q.eng.Report(token, "plan amend", []byte(`{"why":"Measure the launch gate after a quota end.","tasks":[`+poolTask("T2", "")+`]}`)); err != nil {
 				t.Fatalf("queue probe task: %v", err)
 			}

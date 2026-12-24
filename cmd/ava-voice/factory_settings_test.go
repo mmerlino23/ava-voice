@@ -26,7 +26,7 @@ func settingsStub(t *testing.T, handle func(w http.ResponseWriter, r *http.Reque
 	}))
 	t.Cleanup(srv.Close)
 	_, port, _ := net.SplitHostPort(srv.Listener.Addr().String())
-	t.Setenv("SHEEPDOG_WEB_PORT", port)
+	t.Setenv("AVA_VOICE_WEB_PORT", port)
 }
 
 // TestFactorySettingsListsEverySetting (PR 6): one line per setting with its
@@ -77,7 +77,7 @@ func TestFactorySettingsProposeSendsOnlyAProposal(t *testing.T) {
 		}
 		_, _ = w.Write([]byte(`{"ok":true}`))
 	})
-	t.Setenv("SHEEPDOG_RUN_TOKEN", "tok-coord")
+	t.Setenv("AVA_VOICE_RUN_TOKEN", "tok-coord")
 	var out, errBuf bytes.Buffer
 	if code := run(context.Background(), []string{"factory", "settings", "propose", "max_running", "3", "--why", "small repo"}, &out, &errBuf); code != 0 {
 		t.Fatalf("propose code=%d stderr=%s", code, errBuf.String())
@@ -98,7 +98,7 @@ func TestFactorySettingsProposeSendsOnlyAProposal(t *testing.T) {
 	}
 	errBuf.Reset()
 	n := len(calls)
-	if code := run(context.Background(), []string{"factory", "settings", "propose", "max_running", "3"}, &out, &errBuf); code != 2 || len(calls) != n || !strings.HasPrefix(errBuf.String(), "sheepdog factory settings propose: --why") {
+	if code := run(context.Background(), []string{"factory", "settings", "propose", "max_running", "3"}, &out, &errBuf); code != 2 || len(calls) != n || !strings.HasPrefix(errBuf.String(), "ava-voice factory settings propose: --why") {
 		t.Errorf("propose without --why: code=%d, sent=%d stderr=%q, want 2, nothing sent and that --why is missing", code, len(calls)-n, errBuf.String())
 	}
 }
@@ -114,7 +114,7 @@ func TestFactorySettingsFindsTheFoldersProject(t *testing.T) {
 		paths, last = append(paths, r.URL.Path), body
 		_, _ = w.Write([]byte(`{"protocol":1,"rows":[{"name":"max_running","help":"H.","value":"1","default":"3"}]}`))
 	})
-	t.Setenv("SHEEPDOG_RUN_TOKEN", "")
+	t.Setenv("AVA_VOICE_RUN_TOKEN", "")
 	do := func(args ...string) (int, string) {
 		var out, errBuf bytes.Buffer
 		code := run(context.Background(), append([]string{"factory", "settings"}, args...), &out, &errBuf)
@@ -130,7 +130,7 @@ func TestFactorySettingsFindsTheFoldersProject(t *testing.T) {
 			t.Fatalf("settings %v outside a project: code=%d stderr=%q calls=%v, want 1, the reason and no call", args, code, errOut, paths)
 		}
 	}
-	if b, err := exec.Command("git", "-C", repo, "config", "--local", "sheepdog.projectId", "proj-here").CombinedOutput(); err != nil {
+	if b, err := exec.Command("git", "-C", repo, "config", "--local", "ava-voice.projectId", "proj-here").CombinedOutput(); err != nil {
 		t.Fatalf("git config: %v: %s", err, b)
 	}
 	for _, args := range [][]string{{}, {"."}, {repo}} {
@@ -152,7 +152,7 @@ func TestFactorySettingsErrorsInPlainWords(t *testing.T) {
 		_, _ = w.Write([]byte(`{"error":"project not found"}`))
 	})
 	t.Setenv("HC_SOCKET", filepath.Join(t.TempDir(), "none.sock"))
-	t.Setenv("SHEEPDOG_RUN_TOKEN", "")
+	t.Setenv("AVA_VOICE_RUN_TOKEN", "")
 	t.Chdir(t.TempDir())
 	for _, tc := range []struct {
 		args []string

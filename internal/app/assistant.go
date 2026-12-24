@@ -59,7 +59,7 @@ func (v *assistantView) ProposePlan(ctx context.Context, by mcp.Caller, p mcp.Pr
 	if err != nil {
 		return mcp.Proposed{}, v.refusal(err, folder)
 	}
-	return mcp.Proposed{ID: got.ID, State: "waiting for you in Sheepdog"}, nil
+	return mcp.Proposed{ID: got.ID, State: "waiting for you in Ava Voice"}, nil
 }
 
 // refusal passes on why a plan was refused. The one that names a project names the place
@@ -174,13 +174,13 @@ func (v *assistantView) look(ctx context.Context) (mcp.Status, map[string]string
 		if a.Kind == "" {
 			continue // a terminal with no agent in it
 		}
-		p := place(cmp.Or(projects[a.Labels["sheepdog.project"]], a.Cwd, hc.LocalCwd(a.PaneID, spaces[a.Workspace])))
+		p := place(cmp.Or(projects[a.Labels["ava-voice.project"]], a.Cwd, hc.LocalCwd(a.PaneID, spaces[a.Workspace])))
 		if !a.State.Valid() {
 			a.State = herdr.StateUnknown
 		}
 		out.Agents = append(out.Agents, mcp.Agent{Name: v.agentName(a, p.Name, count), Place: p.ID, State: string(a.State), Since: a.StateSince})
 		if (a.State == herdr.StateBlocked || asked[a.PaneID]) && !herdr.IsFactoryQuiet(a.Labels, herdr.StateBlocked) {
-			out.Waiting = append(out.Waiting, mcp.Waiting{Kind: "an agent's question or approval", Place: p.ID, Answer: "In Sheepdog, by voice or on the phone, or in the agent's own terminal. Sheepdog shows the person the question there."})
+			out.Waiting = append(out.Waiting, mcp.Waiting{Kind: "an agent's question or approval", Place: p.ID, Answer: "In Ava Voice, by voice or on the phone, or in the agent's own terminal. Ava Voice shows the person the question there."})
 		}
 	}
 	for _, k := range v.asks(true) {
@@ -188,7 +188,7 @@ func (v *assistantView) look(ctx context.Context) (mcp.Status, map[string]string
 		if k.Gated {
 			kind = "a factory approval"
 		}
-		out.Waiting = append(out.Waiting, mcp.Waiting{Kind: kind, Place: place(projects[k.Project]).ID, Answer: "In Sheepdog, on the phone or on the factory page of this computer. Sheepdog shows the person the question there."})
+		out.Waiting = append(out.Waiting, mcp.Waiting{Kind: kind, Place: place(projects[k.Project]).ID, Answer: "In Ava Voice, on the phone or on the factory page of this computer. Ava Voice shows the person the question there."})
 	}
 	folders := map[string]string{}
 	for path, i := range at {
@@ -200,7 +200,7 @@ func (v *assistantView) look(ctx context.Context) (mcp.Status, map[string]string
 // agentName is the alias a person pinned, else folder, kind and a number. The spoken name
 // can hold words of the session title, and a herdr name can come from a program.
 func (v *assistantView) agentName(a state.Agent, place string, count map[string]int) string {
-	if alias := v.text(a.Alias); alias != "" && !a.AliasAuto && a.ProjectName == "" && a.Labels["sheepdog.project"] == "" {
+	if alias := v.text(a.Alias); alias != "" && !a.AliasAuto && a.ProjectName == "" && a.Labels["ava-voice.project"] == "" {
 		return alias
 	}
 	name := v.text(state.KindWord(a.Kind))

@@ -303,7 +303,7 @@ func (w *world) ready(ctx context.Context, wk *worker) error {
 		}
 		if trustPrompt.MatchString(screen) && !answered {
 			if wk.Trust == TrustLeave {
-				w.logf("%s: trust prompt left for sheepdog", wk.Alias)
+				w.logf("%s: trust prompt left for ava-voice", wk.Alias)
 				return nil
 			}
 			keys := trustKeys(wk.Kind, screen)
@@ -648,7 +648,7 @@ func (w *world) facts(initial, final map[string]string, roster []AgentRow) strin
 		if _, ours := w.aliasOf[r.PaneID]; ours || r.Alias == "" {
 			continue
 		}
-		fmt.Fprintf(&b, "\nWorker %s (%s) was started by sheepdog during the call (a new agent, not one of the workers above). Spoken name %q, session title %q, state now %s.\n", r.Alias, r.Kind, r.Spoken, r.Title, r.State)
+		fmt.Fprintf(&b, "\nWorker %s (%s) was started by ava-voice during the call (a new agent, not one of the workers above). Spoken name %q, session title %q, state now %s.\n", r.Alias, r.Kind, r.Spoken, r.Title, r.State)
 		if s, ok := final[r.Alias]; ok {
 			fmt.Fprintf(&b, "Screen of %s at the end (last lines):\n%s\n", r.Alias, tail(s, 40))
 		}
@@ -659,7 +659,7 @@ func (w *world) facts(initial, final map[string]string, roster []AgentRow) strin
 	for _, l := range w.timeline {
 		fmt.Fprintf(&b, "[t+%ds] %s\n", l.AtMS/1000, l.Text)
 	}
-	b.WriteString("\nWhat sheepdog sent to the workers:\n")
+	b.WriteString("\nWhat ava-voice sent to the workers:\n")
 	if len(w.actions) == 0 {
 		b.WriteString("(nothing)\n")
 	}

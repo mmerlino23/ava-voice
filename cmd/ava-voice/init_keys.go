@@ -45,12 +45,12 @@ func initAskKey(ctx context.Context, k initKey, existing map[string]string, in *
 			if cmd := onboard.KeysSetCommand(k.env); cmd != "" {
 				return "", fmt.Errorf("%s: not set in the environment or the env file — fix: the person runs %s in their own terminal, then this again", k.env, cmd)
 			}
-			return "", fmt.Errorf("%s: not set in the environment or the env file — fix: run sheepdog setup in your own terminal, where it asks for the key", k.env)
+			return "", fmt.Errorf("%s: not set in the environment or the env file — fix: run ava-voice setup in your own terminal, where it asks for the key", k.env)
 		}
 		if skip {
 			// Saved without a live check: say so, so a wrong key is not
 			// found only when the phone cannot talk.
-			fprintf(out, "  %s will be saved without checking it (--skip-validate): run sheepdog doctor to check it\n", k.env)
+			fprintf(out, "  %s will be saved without checking it (--skip-validate): run ava-voice doctor to check it\n", k.env)
 		} else if r := k.check(ctx, v); r.Status == onboard.Fail {
 			return "", fmt.Errorf("%s: %s — fix: %s", k.env, r.Detail, r.Fix)
 		}
@@ -105,14 +105,14 @@ func initAskKey(ctx context.Context, k initKey, existing map[string]string, in *
 			return "", err
 		}
 		if yes {
-			fprintln(out, "  Not checked. When the network works, run: sheepdog doctor")
+			fprintln(out, "  Not checked. When the network works, run: ava-voice doctor")
 			return v, nil
 		}
 	}
 	if unchecked != "" {
-		return "", fmt.Errorf("%s: the network did not answer, so the key was not checked and nothing was saved. When the network works, run sheepdog setup again", k.env)
+		return "", fmt.Errorf("%s: the network did not answer, so the key was not checked and nothing was saved. When the network works, run ava-voice setup again", k.env)
 	}
-	return "", fmt.Errorf("%s: no working key after 3 tries, so nothing was saved. Get a key at the address above, then run sheepdog setup again", k.env)
+	return "", fmt.Errorf("%s: no working key after 3 tries, so nothing was saved. Get a key at the address above, then run ava-voice setup again", k.env)
 }
 
 // resultOf is a check as a doctor-style result.

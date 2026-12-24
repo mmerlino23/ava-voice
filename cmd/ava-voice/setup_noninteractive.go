@@ -32,17 +32,17 @@ type setupNonInteractiveOptions struct {
 // command the person runs to type it (sheepdog keys set).
 func setupNonInteractive(ctx context.Context, o setupNonInteractiveOptions, stdout, stderr io.Writer) int {
 	if o.herdr != "" && !slices.Contains(config.HerdrBackends, o.herdr) {
-		fprintf(stderr, "sheepdog setup: --herdr %q: use auto, herdr or hc\n", o.herdr)
+		fprintf(stderr, "ava-voice setup: --herdr %q: use auto, herdr or hc\n", o.herdr)
 		return 2
 	}
 	for name, v := range map[string]string{"--phone-access": o.phone, "--service": o.service} {
 		if v != "" && v != "on" && v != "off" {
-			fprintf(stderr, "sheepdog setup: %s %q: use on or off\n", name, v)
+			fprintf(stderr, "ava-voice setup: %s %q: use on or off\n", name, v)
 			return 2
 		}
 	}
 	if o.service == "on" && !o.start {
-		fprintln(stderr, "sheepdog setup: --start=false does not hold with --service on: the login service starts the daemon. Leave out one of them.")
+		fprintln(stderr, "ava-voice setup: --start=false does not hold with --service on: the login service starts the daemon. Leave out one of them.")
 		return 2
 	}
 	cfgPath := o.configPath
@@ -72,7 +72,7 @@ func setupNonInteractive(ctx context.Context, o setupNonInteractiveOptions, stdo
 				return 1
 			}
 			o.start = false
-			fprintln(stdout, "Not starting sheepdog: another program has its port.")
+			fprintln(stdout, "Not starting ava-voice: another program has its port.")
 		}
 	}
 
@@ -87,11 +87,11 @@ func setupNonInteractive(ctx context.Context, o setupNonInteractiveOptions, stdo
 		envPath := setupEnvPath(o.configPath, o.envFile)
 		saved, err := onboard.ReadEnvFile(envPath)
 		if err != nil {
-			fprintf(stderr, "sheepdog setup: read %s: %v\n", envPath, err)
+			fprintf(stderr, "ava-voice setup: read %s: %v\n", envPath, err)
 			return 1
 		}
 		kept = ""
-		if saved["SHEEPDOG_BRAIN_PROVIDER"] != "" || saved["SHEEPDOG_VOICE_PROVIDER"] != "" || saved["SHEEPDOG_VOICE_ENABLED"] != "" {
+		if saved["AVA_VOICE_BRAIN_PROVIDER"] != "" || saved["AVA_VOICE_VOICE_PROVIDER"] != "" || saved["AVA_VOICE_VOICE_ENABLED"] != "" {
 			kept = envPath
 		}
 	}
@@ -104,7 +104,7 @@ func setupNonInteractive(ctx context.Context, o setupNonInteractiveOptions, stdo
 	phoneOnly := o.phone != "" && o.herdr == "" && o.service == "" && len(o.initArgs) == 0
 	keep := phoneOnly || kept != "" && !choose
 	if keep && slices.Contains(o.initArgs, "--test-tools=true") {
-		fprintln(stderr, "sheepdog setup: --test-tools tests the models it writes: add --card, --voice or --orchestrator")
+		fprintln(stderr, "ava-voice setup: --test-tools tests the models it writes: add --card, --voice or --orchestrator")
 		return 2
 	}
 	if !keep {
@@ -129,7 +129,7 @@ func setupNonInteractive(ctx context.Context, o setupNonInteractiveOptions, stdo
 	l.useEnvFile(envPath)
 	if keep && !phoneOnly { // a kept setup still needs its keys
 		if rs := onboard.KeyFailures(l.cfg); len(rs) > 0 {
-			fprintf(stderr, "sheepdog setup: %s\n", rs[0].Line())
+			fprintf(stderr, "ava-voice setup: %s\n", rs[0].Line())
 			return 1
 		}
 	}
@@ -148,7 +148,7 @@ func setupNonInteractive(ctx context.Context, o setupNonInteractiveOptions, stdo
 		Chosen:        &chosen,
 		Backend:       o.herdr,
 	}); err != nil {
-		fprintf(stderr, "sheepdog setup: %v\n", err)
+		fprintf(stderr, "ava-voice setup: %v\n", err)
 		return 1
 	}
 
@@ -170,7 +170,7 @@ func setupNonInteractive(ctx context.Context, o setupNonInteractiveOptions, stdo
 		}
 		for _, f := range files {
 			if err := onboard.SetPhoneAccess(f, phoneOn); err != nil {
-				fprintf(stderr, "sheepdog setup: %v\n", err)
+				fprintf(stderr, "ava-voice setup: %v\n", err)
 				return 1
 			}
 		}
@@ -224,10 +224,10 @@ func setupNonInteractive(ctx context.Context, o setupNonInteractiveOptions, stdo
 					return code
 				}
 			} else {
-				fprintln(stdout, "A sheepdog not started by this one answers on the port: restart it yourself so it uses the new settings.")
+				fprintln(stdout, "A ava-voice not started by this one answers on the port: restart it yourself so it uses the new settings.")
 			}
 		} else {
-			fprintln(stdout, "Starting sheepdog…")
+			fprintln(stdout, "Starting ava-voice…")
 			if code := l.start(ctx); code != 0 {
 				return code
 			}
@@ -245,18 +245,18 @@ func setupNonInteractive(ctx context.Context, o setupNonInteractiveOptions, stdo
 	}
 
 	fprintln(stdout, "")
-	fprintln(stdout, "Next: sheepdog doctor --json (each failure names its fix), sheepdog open (the voice page)")
+	fprintln(stdout, "Next: ava-voice doctor --json (each failure names its fix), ava-voice open (the voice page)")
 	if o.phone == "on" || (o.phone == "" && !l.cfg.Web.IsLoopback()) {
-		fprintln(stdout, "The person pairs the iOS app with: sheepdog pair")
+		fprintln(stdout, "The person pairs the iOS app with: ava-voice pair")
 	}
 	if failed {
-		fprintln(stderr, "sheepdog setup: start at login was not changed (see above)")
+		fprintln(stderr, "ava-voice setup: start at login was not changed (see above)")
 	}
 	if phoneErr != nil {
-		fprintf(stderr, "sheepdog setup: %v\n", phoneErr)
+		fprintf(stderr, "ava-voice setup: %v\n", phoneErr)
 	}
 	if failed || phoneErr != nil {
-		fprintln(stderr, "sheepdog setup: everything else is set")
+		fprintln(stderr, "ava-voice setup: everything else is set")
 		return 1
 	}
 	return 0
@@ -267,7 +267,7 @@ func setupNonInteractive(ctx context.Context, o setupNonInteractiveOptions, stdo
 func (l *lifecycle) checkPhoneAccess(ctx context.Context, on, restarted, serviceStarted bool, envPath string) error {
 	_, _, running := l.running(ctx)
 	if !running && !serviceStarted {
-		fprintf(l.out, "Phone access: saved as %s in %s for the next start; sheepdog is not running.\n", onOff(on), envPath)
+		fprintf(l.out, "Phone access: saved as %s in %s for the next start; ava-voice is not running.\n", onOff(on), envPath)
 		return nil
 	}
 	var st phoneState
@@ -279,12 +279,12 @@ func (l *lifecycle) checkPhoneAccess(ctx context.Context, on, restarted, service
 	}
 	switch {
 	case err != nil:
-		return fmt.Errorf("phone access was saved as %s, but sheepdog does not say whether it is (%w). Check sheepdog status and sheepdog logs", onOff(on), err)
+		return fmt.Errorf("phone access was saved as %s, but ava-voice does not say whether it is (%w). Check ava-voice status and ava-voice logs", onOff(on), err)
 	case st.Phone.Enabled == on:
 		fprintf(l.out, "Phone access: %s.\n", onOff(on))
 		return nil
 	case !restarted:
-		return fmt.Errorf("phone access is still %s: the running sheepdog was not restarted. Run the same command without --start=false", onOff(!on))
+		return fmt.Errorf("phone access is still %s: the running ava-voice was not restarted. Run the same command without --start=false", onOff(!on))
 	}
 	return phoneBindSetError(on)
 }

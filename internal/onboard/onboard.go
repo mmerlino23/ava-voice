@@ -114,7 +114,7 @@ func (r Result) Line() string {
 func keyFix(r Result, keyVar, consoleURL string) Result {
 	r.Command, r.Person, r.keyBad = KeysSetCommand(keyVar), true, true
 	if r.Command == "" {
-		r.Command = "sheepdog setup"
+		r.Command = "ava-voice setup"
 	}
 	r.Fix = fmt.Sprintf("get a key at %s, then run %s: it checks the key and saves it as %s", consoleURL, r.Command, keyVar)
 	return r
@@ -257,9 +257,9 @@ func keyFailure(name, service, keyVar, consoleURL, key string, err error) Result
 		return Result{Name: name, Status: Fail, Problem: KeyBalance, Detail: fmt.Sprintf("%s says the balance is used up (HTTP %d: %s)", service, status, msg), Fix: fmt.Sprintf("top up the account (%s)", consoleURL)}
 	}
 	if status != 0 {
-		return Result{Name: name, Status: Fail, Detail: fmt.Sprintf("%s answered HTTP %d: %s", service, status, msg), Fix: "check the key and the service status, then run sheepdog doctor again"}
+		return Result{Name: name, Status: Fail, Detail: fmt.Sprintf("%s answered HTTP %d: %s", service, status, msg), Fix: "check the key and the service status, then run ava-voice doctor again"}
 	}
-	return Result{Name: name, Status: Fail, Problem: KeyUnreachable, Detail: fmt.Sprintf("%s unreachable: %s", service, scrub(err.Error(), key)), Fix: "check the network (and base_url), then run sheepdog doctor again"}
+	return Result{Name: name, Status: Fail, Problem: KeyUnreachable, Detail: fmt.Sprintf("%s unreachable: %s", service, scrub(err.Error(), key)), Fix: "check the network (and base_url), then run ava-voice doctor again"}
 }
 
 // CheckGeminiKey validates an AI Studio key with a model-list call (free).
@@ -482,7 +482,7 @@ func balanceOf(ctx context.Context, ep Endpoints, c Compat) (Result, bool) {
 }
 
 // HerdrInstallHint is the one-line fix when herdr-tui is missing.
-const HerdrInstallHint = "install herdr-tui from https://github.com/herdrdev/herdr/releases and start it with herdr, then run sheepdog doctor again"
+const HerdrInstallHint = "install herdr-tui from https://github.com/herdrdev/herdr/releases and start it with herdr, then run ava-voice doctor again"
 
 // HerdrInstall names both herdr apps, for a computer that has neither.
 const HerdrInstall = "install herdr-app (https://herdr.dev/download/) or herdr-tui (https://github.com/herdrdev/herdr)"
@@ -551,7 +551,7 @@ func checkHC(socket string) Result {
 	if socketAnswers(socket) {
 		return Result{Name: name, Status: OK, Detail: "socket " + socket + " answers"}
 	}
-	return Result{Name: name, Status: Fail, Detail: "herdr-core's socket " + socket + " does not answer", Fix: "run: hc server start (or set herdr.hc_socket / SHEEPDOG_HC_SOCKET)", Command: "hc server start", Person: true}
+	return Result{Name: name, Status: Fail, Detail: "herdr-core's socket " + socket + " does not answer", Fix: "run: hc server start (or set herdr.hc_socket / AVA_VOICE_HC_SOCKET)", Command: "hc server start", Person: true}
 }
 
 // checkOldHerdr reports whether herdr-tui's socket answers and its binary is
@@ -567,7 +567,7 @@ func checkOldHerdr(socket string) Result {
 	if binErr != nil {
 		return Result{Name: name, Status: Fail, Detail: "no herdr-tui on PATH and no socket at " + socket, Fix: HerdrInstallHint, Person: true}
 	}
-	return Result{Name: name, Status: Fail, Detail: "herdr-tui is installed but its socket " + socket + " does not answer", Fix: "start herdr-tui (or set herdr.socket / SHEEPDOG_HERDR_SOCKET to its socket)", Person: true}
+	return Result{Name: name, Status: Fail, Detail: "herdr-tui is installed but its socket " + socket + " does not answer", Fix: "start herdr-tui (or set herdr.socket / AVA_VOICE_HERDR_SOCKET to its socket)", Person: true}
 }
 
 // DialPort is how CheckPort tries the web port; tests guard it so none
@@ -595,10 +595,10 @@ func CheckPort(ctx context.Context, c *http.Client, bind string, port int) Resul
 		Name    string `json:"name"`
 		Version string `json:"version"`
 	}
-	if err := getJSON(ctx, c, "http://"+addr+"/api/hello", nil, &hello); err == nil && hello.Name == "sheepdog" {
+	if err := getJSON(ctx, c, "http://"+addr+"/api/hello", nil, &hello); err == nil && hello.Name == "ava-voice" {
 		return Result{Name: name, Status: OK, Detail: fmt.Sprintf("the daemon is up on %s (version %s)", addr, hello.Version)}
 	}
-	return Result{Name: name, Status: Fail, Detail: addr + " is taken by another program", Fix: "stop that program or set web.port / SHEEPDOG_WEB_PORT to a free port"}
+	return Result{Name: name, Status: Fail, Detail: addr + " is taken by another program", Fix: "stop that program or set web.port / AVA_VOICE_WEB_PORT to a free port"}
 }
 
 // CheckBind says who can reach the daemon. remoteDevices counts the
@@ -610,11 +610,11 @@ func CheckBind(w config.Web, remoteDevices int) Result {
 		if remoteDevices > 0 {
 			return Result{Name: name, Status: Warn,
 				Detail: fmt.Sprintf("bind %s: this machine only, so %d device(s) paired over the network cannot reach it (phone access is off)", w.Bind, remoteDevices),
-				Fix:    "turn phone access on: sheepdog setup --non-interactive --phone-access on", Command: "sheepdog setup --non-interactive --phone-access on", Person: true}
+				Fix:    "turn phone access on: ava-voice setup --non-interactive --phone-access on", Command: "ava-voice setup --non-interactive --phone-access on", Person: true}
 		}
-		return Result{Name: name, Status: OK, Detail: "bind " + w.Bind + ": this machine only (turn on phone access in sheepdog setup for the app)"}
+		return Result{Name: name, Status: OK, Detail: "bind " + w.Bind + ": this machine only (turn on phone access in ava-voice setup for the app)"}
 	}
-	return Result{Name: name, Status: OK, Detail: "bind " + w.Bind + ": TLS and paired devices only (pair with sheepdog pair)"}
+	return Result{Name: name, Status: OK, Detail: "bind " + w.Bind + ": TLS and paired devices only (pair with ava-voice pair)"}
 }
 
 // RemoteDevices counts the paired, not revoked devices in
@@ -702,8 +702,8 @@ func CheckProjectRoots(roots []string) []Result {
 	if len(bad) == 0 {
 		return []Result{{Name: name, Status: OK, Detail: "readable"}}
 	}
-	return []Result{{Name: name, Status: Warn, Detail: "sheepdog cannot read " + strings.Join(bad, ", "),
-		Fix: "Allow sheepdog in System Settings ▸ Privacy & Security ▸ Files and Folders (or Full Disk Access)"}}
+	return []Result{{Name: name, Status: Warn, Detail: "ava-voice cannot read " + strings.Join(bad, ", "),
+		Fix: "Allow ava-voice in System Settings ▸ Privacy & Security ▸ Files and Folders (or Full Disk Access)"}}
 }
 
 var reVersion = regexp.MustCompile(`^[0-9][0-9A-Za-z.+-]{0,31}$`)
@@ -732,7 +732,7 @@ func CheckGateway(ctx context.Context, e Endpoints, base string, shared bool) Re
 	}
 	switch {
 	case json.NewDecoder(io.LimitReader(res.Body, 4096)).Decode(&h) != nil || res.StatusCode != http.StatusOK || !reVersion.MatchString(h.Version):
-		r.Detail = fmt.Sprintf("%s answers HTTP %d: not a sheepdog gateway, or one that is not set up", base, res.StatusCode)
+		r.Detail = fmt.Sprintf("%s answers HTTP %d: not a ava-voice gateway, or one that is not set up", base, res.StatusCode)
 	case !h.OK:
 		r.Status, r.Detail, r.Fix = Warn, "the gateway "+base+" is paused", ""
 	default:
@@ -793,7 +793,7 @@ func CheckPush(ctx context.Context, e Endpoints, p config.Push) Result {
 func CheckVoice(cfg config.Config) Result {
 	const name = "voice"
 	if !cfg.Voice.Enabled {
-		return Result{Name: name, Status: Skip, Detail: "off: you chose no voice for now (sheepdog setup adds one)"}
+		return Result{Name: name, Status: Skip, Detail: "off: you chose no voice for now (ava-voice setup adds one)"}
 	}
 	var have []string
 	geminiOK := false
@@ -811,7 +811,7 @@ func CheckVoice(cfg config.Config) Result {
 		have = append(have, "openai")
 	}
 	if (cfg.Voice.Provider == "gemini" && !geminiOK) || (cfg.Voice.Provider == "openai" && !openaiOK) {
-		fix := "set GEMINI_API_KEY (sheepdog setup)"
+		fix := "set GEMINI_API_KEY (ava-voice setup)"
 		switch {
 		case cfg.Voice.Provider == "openai":
 			fix = "set OPENAI_API_KEY, or voice.provider = \"gemini\""
@@ -844,12 +844,12 @@ func checkVoiceLive(ctx context.Context, ep Endpoints, cfg config.Config, r Resu
 		err = ep.GeminiLive(ctx, key, model)
 	}
 	if err != nil {
-		r = Result{Name: r.Name, Status: Fail, Detail: "Gemini Live did not connect with " + model + ": " + scrub(err.Error(), key), Fix: "check the key and the voice model (sheepdog setup)"}
+		r = Result{Name: r.Name, Status: Fail, Detail: "Gemini Live did not connect with " + model + ": " + scrub(err.Error(), key), Fix: "check the key and the voice model (ava-voice setup)"}
 		var refused *gemini.HandshakeError
 		if ne := net.Error(nil); errors.As(err, &refused) && refused.Status == http.StatusNotFound {
-			r.Fix = "run sheepdog update"
+			r.Fix = "run ava-voice update"
 		} else if errors.As(err, &ne) {
-			r.Detail, r.Fix = "no connection to Google: "+scrub(err.Error(), key), "check this computer's network, then run sheepdog doctor again"
+			r.Detail, r.Fix = "no connection to Google: "+scrub(err.Error(), key), "check this computer's network, then run ava-voice doctor again"
 		}
 		return r
 	}

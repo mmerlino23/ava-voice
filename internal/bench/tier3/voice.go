@@ -87,8 +87,8 @@ func (t *textCall) say(ctx context.Context, text string, _ bool, rec *Record) ([
 	if serr != nil {
 		rec.Fallbacks = append(rec.Fallbacks, "utterance: "+firstLine(serr.Error()))
 	}
-	t.logf("sheepdog: %s", oneLine(reply, 160))
-	got := append(w.drain(), eval.SimLine{AtMS: w.since(), Who: "sheepdog", Text: reply})
+	t.logf("ava-voice: %s", oneLine(reply, 160))
+	got := append(w.drain(), eval.SimLine{AtMS: w.since(), Who: "ava-voice", Text: reply})
 	got = append(got, w.waitPushes(t.settle, t.settle, t.deadline)...)
 	eval.SortLines(got)
 	return append(lines, got...), reply != "", nil
@@ -341,7 +341,7 @@ func (v *voiceCall) bargeIn(ctx context.Context, p *bargePlan) []eval.SimLine {
 		if v.convo != nil {
 			seen = append(seen, v.convo()...)
 		}
-		seen = append(seen, eval.SimLine{AtMS: v.at(), Who: "sheepdog", Text: v.c.CurrentText() + " … (still talking)"})
+		seen = append(seen, eval.SimLine{AtMS: v.at(), Who: "ava-voice", Text: v.c.CurrentText() + " … (still talking)"})
 		t, err := v.user.Next(ctx, v.sim, seen)
 		if err != nil || t.Kind != eval.TurnSay {
 			return nil
@@ -362,7 +362,7 @@ func (v *voiceCall) botLine(u voiceclient.BotUtterance) (eval.SimLine, bool) {
 	if (u.End == voiceclient.EndFlushed || u.End == voiceclient.EndLocalFlush) && u.PlayedMS < u.AudioMS {
 		text += " — (cut off)"
 	}
-	who := "sheepdog"
+	who := "ava-voice"
 	if u.Push {
 		who = "push"
 	}

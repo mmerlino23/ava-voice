@@ -24,14 +24,14 @@ import (
 )
 
 func printDemoUsage(w io.Writer) {
-	fprintln(w, "usage: sheepdog demo [flags]")
+	fprintln(w, "usage: ava-voice demo [flags]")
 	fprintln(w, "")
-	fprintln(w, "Try sheepdog without herdr: a daemon with three scripted workers (docs finishes,")
+	fprintln(w, "Try ava-voice without herdr: a daemon with three scripted workers (docs finishes,")
 	fprintln(w, "tests asks to run the test suite, which then fails, refactor finishes later). Open")
 	fprintln(w, "the printed /voice page and answer the question on its card.")
 	fprintln(w, "")
 	fprintln(w, "No key is needed: without a voice key the voice and the orchestrator are off,")
-	fprintln(w, "and the workers start moving when you open the page. With one (sheepdog setup")
+	fprintln(w, "and the workers start moving when you open the page. With one (ava-voice setup")
 	fprintln(w, "saves it, or GEMINI_API_KEY), press Talk and speak: the workers start moving")
 	fprintln(w, "once you connect, and your configured orchestrator answers. The demo never")
 	fprintln(w, "touches herdr or real agents and runs on its own port and data dir, so it is")
@@ -39,8 +39,8 @@ func printDemoUsage(w io.Writer) {
 	fprintln(w, "")
 	fprintln(w, "flags:")
 	fprintln(w, "  --port N          port (default 7778, or the next free one)")
-	fprintln(w, "  --config PATH     config file (default ~/.config/sheepdog/config.toml)")
-	fprintln(w, "  --env-file PATH   env file (default ./.env, else ~/.config/sheepdog/.env, as serve)")
+	fprintln(w, "  --config PATH     config file (default ~/.config/ava-voice/config.toml)")
+	fprintln(w, "  --env-file PATH   env file (default ./.env, else ~/.config/ava-voice/.env, as serve)")
 	fprintln(w, "  --dir DIR         keep the demo's data here (default: a temp dir, removed at exit)")
 	fprintln(w, "  --no-open         print the URL without opening the browser")
 	fprintln(w, "  --start-now       start the workers at once, not when you connect or open the page (for recordings)")
@@ -73,7 +73,7 @@ func runDemo(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		return 2
 	}
 	if *port == 7777 {
-		fprintln(stderr, "sheepdog demo: 7777 is the daemon's own port; pick another --port")
+		fprintln(stderr, "ava-voice demo: 7777 is the daemon's own port; pick another --port")
 		return 2
 	}
 	if code, ok := loadServeEnvFile(*envFile, stderr); !ok {
@@ -81,52 +81,52 @@ func runDemo(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	}
 	cfg, err := config.Load(*configPath)
 	if err != nil {
-		fprintf(stderr, "sheepdog demo: %v\n", err)
+		fprintf(stderr, "ava-voice demo: %v\n", err)
 		return 1
 	}
 	voice := hasVoiceKey(cfg)
 	chosenPort, err := pickDemoPort(*port, demoPorts())
 	if err != nil {
-		fprintf(stderr, "sheepdog demo: %v\n", err)
+		fprintf(stderr, "ava-voice demo: %v\n", err)
 		return 1
 	}
 
 	dir := *dirFlag
 	if dir == "" {
-		if dir, err = os.MkdirTemp("", "sheepdog-demo-"); err != nil {
-			fprintf(stderr, "sheepdog demo: %v\n", err)
+		if dir, err = os.MkdirTemp("", "ava-voice-demo-"); err != nil {
+			fprintf(stderr, "ava-voice demo: %v\n", err)
 			return 1
 		}
 		defer func() { _ = os.RemoveAll(dir) }()
 	}
 	d, err := startDemo(ctx, cfg, chosenPort, dir, stderr)
 	if err != nil {
-		fprintf(stderr, "sheepdog demo: %v\n", err)
+		fprintf(stderr, "ava-voice demo: %v\n", err)
 		return 1
 	}
 	defer d.Close()
 
 	url := d.URL + "/voice"
 	if voice {
-		fprintf(stdout, "sheepdog demo is running (orchestrator %s, data in %s).\n\n", cfg.Brain.Provider, dir)
+		fprintf(stdout, "ava-voice demo is running (orchestrator %s, data in %s).\n\n", cfg.Brain.Provider, dir)
 		fprintf(stdout, "  Open %s, press Talk and allow the microphone.\n", url)
 		fprintln(stdout, "  Three scripted workers (docs, tests, refactor) start moving once you connect:")
 		fprintln(stdout, "  listen for the news, answer the approval, ask \"what's going on?\".")
 	} else {
-		fprintf(stdout, "sheepdog demo is running without a voice (data in %s).\n\n", dir)
+		fprintf(stdout, "ava-voice demo is running without a voice (data in %s).\n\n", dir)
 		begin := "start working when it opens"
 		if *startNow {
 			begin = "are working"
 		}
 		fprintf(stdout, "  Open %s. Three scripted agents %s.\n", url, begin)
 		fprintln(stdout, "  A few seconds later a card says \"tests asks\". Tap \"Yes, proceed\" on it.")
-		fprintln(stdout, "  To use Sheepdog with your own agents, run sheepdog setup.")
+		fprintln(stdout, "  To use Ava Voice with your own agents, run ava-voice setup.")
 	}
 	fprintf(stdout, "  %s/debug shows what the daemon, the voice and the orchestrator do.\n\n", d.URL)
 	fprintln(stdout, "Ctrl-C ends the demo.")
 	if !*noOpen {
 		if err := demoOpen(url); err != nil {
-			fprintf(stderr, "sheepdog demo: could not open the browser (%v); open %s yourself\n", err, url)
+			fprintf(stderr, "ava-voice demo: could not open the browser (%v); open %s yourself\n", err, url)
 		}
 	}
 	if *startNow {

@@ -94,7 +94,7 @@ func (m *setupDemo) Start(cfg config.Config) (web.DemoState, error) {
 	if port == 0 {
 		return m.stateLocked(), fmt.Errorf("no free port for the demo (tried %d to %d)", m.ports[0], m.ports[len(m.ports)-1])
 	}
-	dir, err := os.MkdirTemp("", "sheepdog-demo-")
+	dir, err := os.MkdirTemp("", "ava-voice-demo-")
 	if err != nil {
 		return m.stateLocked(), err
 	}

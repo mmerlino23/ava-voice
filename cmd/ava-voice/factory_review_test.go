@@ -43,7 +43,7 @@ func TestFactoryReportReviewCLI(t *testing.T) {
 	t.Setenv("HOME", home)
 	t.Setenv("XDG_CONFIG_HOME", filepath.Join(home, ".config"))
 	t.Setenv("XDG_DATA_HOME", filepath.Join(home, ".local", "share"))
-	t.Setenv("SHEEPDOG_RUN_TOKEN", "tok-rev-cli")
+	t.Setenv("AVA_VOICE_RUN_TOKEN", "tok-rev-cli")
 
 	var (
 		called   int
@@ -64,7 +64,7 @@ func TestFactoryReportReviewCLI(t *testing.T) {
 	}))
 	t.Cleanup(srv.Close)
 	_, port, _ := net.SplitHostPort(srv.Listener.Addr().String())
-	t.Setenv("SHEEPDOG_WEB_PORT", port)
+	t.Setenv("AVA_VOICE_WEB_PORT", port)
 
 	t.Run("valid pass without --findings", func(t *testing.T) {
 		called = 0
@@ -204,7 +204,7 @@ func TestFactoryReportReviewCLI(t *testing.T) {
 		}
 		_, closedPort, _ := net.SplitHostPort(ln.Addr().String())
 		_ = ln.Close()
-		t.Setenv("SHEEPDOG_WEB_PORT", closedPort)
+		t.Setenv("AVA_VOICE_WEB_PORT", closedPort)
 
 		var out, errBuf bytes.Buffer
 		code := run(context.Background(), []string{
@@ -329,8 +329,8 @@ func TestFactoryReportReviewEndToEndByteExactStore(t *testing.T) {
 	})
 
 	_, port, _ := net.SplitHostPort(webSrv.Addr())
-	t.Setenv("SHEEPDOG_WEB_PORT", port)
-	t.Setenv("SHEEPDOG_RUN_TOKEN", revTok)
+	t.Setenv("AVA_VOICE_WEB_PORT", port)
+	t.Setenv("AVA_VOICE_RUN_TOKEN", revTok)
 
 	scratchFile := filepath.Join(t.TempDir(), "T1-r1.draft.md")
 	if err := os.WriteFile(scratchFile, []byte(cliHostileFindings), 0o600); err != nil {

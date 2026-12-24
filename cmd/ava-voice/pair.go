@@ -22,16 +22,16 @@ import (
 )
 
 func printPairUsage(w io.Writer) {
-	fprintln(w, "usage: sheepdog pair [flags]")
+	fprintln(w, "usage: ava-voice pair [flags]")
 	fprintln(w, "")
 	fprintln(w, "Asks the running daemon for a new pairing code and prints it as a QR code. Scan it")
-	fprintln(w, "in the Sheepdog app, or point any phone's camera at it to use sheepdog in the browser")
+	fprintln(w, "in the Ava Voice app, or point any phone's camera at it to use ava-voice in the browser")
 	fprintln(w, "or to get the app; the phone asks which. The code")
 	fprintln(w, "works once and expires after 10 minutes; showing a new one (here or on the setup")
 	fprintln(w, "page) replaces it. It holds the computer's addresses, its certificate's")
 	fprintln(w, "fingerprint and the one-time code.")
 	fprintln(w, "")
-	fprintln(w, "While phone access is off, no phone can reach sheepdog: in a terminal, pair asks")
+	fprintln(w, "While phone access is off, no phone can reach ava-voice: in a terminal, pair asks")
 	fprintln(w, "whether to turn it on (Enter means no), restarts the daemon and shows the code.")
 	fprintln(w, "")
 	fprintln(w, "When a phone can come in by Wi-Fi and by Tailscale, it asks in a terminal which")
@@ -41,8 +41,8 @@ func printPairUsage(w io.Writer) {
 	fprintln(w, "flags:")
 	fprintln(w, "  --browser WAY     the address a browser opens, without the question: lan (the same Wi-Fi)")
 	fprintln(w, "                    or tailscale (at home and away); here is this computer's browser")
-	fprintln(w, "  --config PATH     config file (default ~/.config/sheepdog/config.toml)")
-	fprintln(w, "  --env-file PATH   env file (default ./.env, else ~/.config/sheepdog/.env, as serve)")
+	fprintln(w, "  --config PATH     config file (default ~/.config/ava-voice/config.toml)")
+	fprintln(w, "  --env-file PATH   env file (default ./.env, else ~/.config/ava-voice/.env, as serve)")
 	fprintln(w, "  --plain           no colour codes (the default when stdout is not a terminal)")
 	fprintln(w, "  --compact         fewer lines around the code, to fit a small window or popup")
 	fprintln(w, "  --invert          with --plain (or piped): for a light terminal background")
@@ -63,7 +63,7 @@ type pairResponse struct {
 }
 
 // phoneQuestion is asked by pair and by setup in the terminal.
-const phoneQuestion = "Let the iOS app reach sheepdog on your network (Wi-Fi, Tailscale), encrypted and for paired devices only?"
+const phoneQuestion = "Let the iOS app reach ava-voice on your network (Wi-Fi, Tailscale), encrypted and for paired devices only?"
 
 // runPair implements `sheepdog pair`: the daemon mints the one-time code
 // (only it can check it later), so this asks the running daemon on
@@ -92,7 +92,7 @@ func runPairWith(ctx context.Context, args []string, in *prompter, stdout, stder
 		return 2
 	}
 	if *via != "" && *via != pair.KindLAN && *via != pair.KindTailscale && *via != browserHere {
-		fprintf(stderr, "sheepdog pair: --browser %q: want lan, tailscale or here\n", *via)
+		fprintf(stderr, "ava-voice pair: --browser %q: want lan, tailscale or here\n", *via)
 		return 2
 	}
 	if code, ok := loadServeEnvFile(*envFile, stderr); !ok {
@@ -100,18 +100,18 @@ func runPairWith(ctx context.Context, args []string, in *prompter, stdout, stder
 	}
 	cfg, err := config.Load(*configPath)
 	if err != nil {
-		fprintf(stderr, "sheepdog pair: %v\n", err)
+		fprintf(stderr, "ava-voice pair: %v\n", err)
 		return 1
 	}
 	base := daemon.LocalURL(cfg.Web.Bind, cfg.Web.Port)
 	var p pairResponse
 	if err := getJSON(ctx, base, "/api/pair?new=1", &p); err != nil {
-		fprintf(stderr, "sheepdog pair: the daemon is not answering on port %d (%v): start it with sheepdog start\n", cfg.Web.Port, err)
+		fprintf(stderr, "ava-voice pair: the daemon is not answering on port %d (%v): start it with ava-voice start\n", cfg.Web.Port, err)
 		return 1
 	}
 	if p.PhoneAccessOff && *via == "" && !*compact && in.tty != nil && stdoutIsTerminal(stdout) {
 		if *via, err = in.chooseDef("What do you want to pair", []string{browserHere, "phone"}, []string{"The browser on this computer, or one forwarded over SSH", "A phone or another computer (turns phone access on)"}, browserHere); err != nil {
-			fprintf(stderr, "sheepdog pair: %v\n", err)
+			fprintf(stderr, "ava-voice pair: %v\n", err)
 			return 1
 		}
 		if *via == "phone" {
@@ -131,21 +131,21 @@ func runPairWith(ctx context.Context, args []string, in *prompter, stdout, stder
 	person := len(p.Via) > 0 && p.Link != "" && *via == "" && !*compact && in.tty != nil && stdoutIsTerminal(stdout)
 	if person && len(p.Via) > 1 {
 		if *via, err = askAddress(in, p.Via[0]); err != nil {
-			fprintf(stderr, "sheepdog pair: %v\n", err)
+			fprintf(stderr, "ava-voice pair: %v\n", err)
 			return 1
 		}
 	}
 	if p.Link != "" && *via != "" { // the same code, opening the address picked
 		p = pairResponse{}
 		if err := getJSON(ctx, base, "/api/pair?via="+*via, &p); err != nil {
-			fprintf(stderr, "sheepdog pair: %v\n", err)
+			fprintf(stderr, "ava-voice pair: %v\n", err)
 			return 1
 		}
 	}
 	if p.Link == "" {
-		fprintf(stderr, "sheepdog pair: %s\n", p.Error)
+		fprintf(stderr, "ava-voice pair: %s\n", p.Error)
 		if p.PhoneAccessOff {
-			fprintln(stderr, "Or run sheepdog pair in your own terminal: it asks whether to turn phone access on.")
+			fprintln(stderr, "Or run ava-voice pair in your own terminal: it asks whether to turn phone access on.")
 		}
 		return 1
 	}
@@ -157,7 +157,7 @@ func runPairWith(ctx context.Context, args []string, in *prompter, stdout, stder
 		code, err = pair.Terminal(p.Link, *invert)
 	}
 	if err != nil {
-		fprintf(stderr, "sheepdog pair: %v\n", err)
+		fprintf(stderr, "ava-voice pair: %v\n", err)
 		return 1
 	}
 	if stdoutIsTerminal(stdout) && !*compact { // never into a pipe or a log
@@ -184,12 +184,12 @@ const browserHere = "here"
 // opens nothing: other users of the computer can read a command's arguments.
 func pairThisComputer(ctx context.Context, base, dataDir string, stdout, stderr io.Writer) int {
 	if !stdoutIsTerminal(stdout) { // never into a pipe or a log
-		fprintln(stderr, "sheepdog pair: the link is shown only in a terminal: run sheepdog pair --browser here in your own.")
+		fprintln(stderr, "ava-voice pair: the link is shown only in a terminal: run ava-voice pair --browser here in your own.")
 		return 1
 	}
 	// The code goes through the data folder: another one's daemon never sees it.
 	if info, ok := daemon.Running(dataDir); !ok || info.URL != "" && info.URL != base {
-		fprintf(stderr, "sheepdog pair: the sheepdog running at %s does not use the data folder %s, so a link would not work. It was %s. Run sheepdog pair as that user, with the same --config, and with SHEEPDOG_DATA_DIR set to its --data-dir if it has one.\n", base, dataDir, startedElsewhere)
+		fprintf(stderr, "ava-voice pair: the ava-voice running at %s does not use the data folder %s, so a link would not work. It was %s. Run ava-voice pair as that user, with the same --config, and with AVA_VOICE_DATA_DIR set to its --data-dir if it has one.\n", base, dataDir, startedElsewhere)
 		return 1
 	}
 	var hello struct {
@@ -201,7 +201,7 @@ func pairThisComputer(ctx context.Context, base, dataDir string, stdout, stderr 
 		code, err = web.NewLocalBrowserCode(dataDir, time.Now())
 	}
 	if err != nil {
-		fprintf(stderr, "sheepdog pair: no code: %v\n", err)
+		fprintf(stderr, "ava-voice pair: no code: %v\n", err)
 		return 1
 	}
 	q := url.Values{"d": {hello.Computer.ID}, "n": {hello.Computer.Name}, "e": {code}}
@@ -213,7 +213,7 @@ func pairThisComputer(ctx context.Context, base, dataDir string, stdout, stderr 
 // there. The app gets every address, so it does not matter to the app.
 // def is the one the daemon would use.
 func askAddress(in *prompter, def string) (string, error) {
-	return in.chooseDef("Where will the phone's browser use sheepdog (the app works with both)", []string{pair.KindLAN, pair.KindTailscale},
+	return in.chooseDef("Where will the phone's browser use ava-voice (the app works with both)", []string{pair.KindLAN, pair.KindTailscale},
 		[]string{"On this Wi-Fi", "Anywhere: the phone needs the Tailscale app, switched on"}, def)
 }
 
@@ -231,7 +231,7 @@ func waitForPhone(ctx context.Context, base, code string, until time.Time, w io.
 			return
 		}
 		if time.Now().After(until) {
-			fprintln(w, "The code has expired. Run sheepdog pair for a new one.")
+			fprintln(w, "The code has expired. Run ava-voice pair for a new one.")
 			return
 		}
 		select {
@@ -244,9 +244,9 @@ func waitForPhone(ctx context.Context, base, code string, until time.Time, w io.
 // printPair is the one code for the app's scanner and for any phone's camera,
 // with the browser's certificate warning said before the phone shows it.
 func printPair(w io.Writer, code, expires string, p pairResponse, tty bool) {
-	fprintln(w, "Have the Sheepdog app? Scan the code there. If not, point the phone's camera at it:\nthe page it opens works in the browser, and on an iPhone or iPad also gets you the app.")
+	fprintln(w, "Have the Ava Voice app? Scan the code there. If not, point the phone's camera at it:\nthe page it opens works in the browser, and on an iPhone or iPad also gets you the app.")
 	if !p.Trusted {
-		fprintln(w, "The browser (not the app) warns you first. That is expected: the certificate is sheepdog's own.\n  Safari: Show Details, then visit this website, then Visit Website.\n  Chrome: Advanced, then Proceed.\n  Firefox: Advanced, then Accept the Risk and Continue.")
+		fprintln(w, "The browser (not the app) warns you first. That is expected: the certificate is ava-voice's own.\n  Safari: Show Details, then visit this website, then Visit Website.\n  Chrome: Advanced, then Proceed.\n  Firefox: Advanced, then Accept the Risk and Continue.")
 	}
 	fprintln(w, "")
 	_, _ = io.WriteString(w, code)
@@ -274,7 +274,7 @@ func printPair(w io.Writer, code, expires string, p pairResponse, tty bool) {
 
 // phoneOffCommand turns phone access off again, for the files pair was given.
 func phoneOffCommand(configPath, envFile string) string {
-	c := "sheepdog setup --non-interactive --phone-access off"
+	c := "ava-voice setup --non-interactive --phone-access off"
 	if configPath != "" {
 		c += " --config " + shellWord(configPath)
 	}
@@ -300,19 +300,19 @@ func shellWord(s string) string {
 // changes nothing. On a yes the daemon saves it and restarts, as from the
 // setup page, and the new pairing code is returned once it is back.
 func offerPhoneAccess(ctx context.Context, base, offCommand string, in *prompter, stderr io.Writer) (pairResponse, bool) {
-	fprintln(stderr, "Phone access is off, so no phone can reach sheepdog. Turning it on restarts sheepdog, which ends a voice conversation in progress.")
+	fprintln(stderr, "Phone access is off, so no phone can reach ava-voice. Turning it on restarts ava-voice, which ends a voice conversation in progress.")
 	if yes, err := in.yesNo(phoneQuestion, false); err != nil || !yes {
 		fprintln(stderr, "Phone access stays off, so there is no code to show. Nothing was changed.")
 		return pairResponse{}, false
 	}
 	if err := setPhoneAccess(ctx, base, true, stderr); err != nil {
-		fprintf(stderr, "sheepdog pair: %v\n", err)
+		fprintf(stderr, "ava-voice pair: %v\n", err)
 		return pairResponse{}, false
 	}
 	fprintf(stderr, "Phone access is on. To turn it off again: %s\n", offCommand)
 	var p pairResponse
 	if err := getJSON(ctx, base, "/api/pair?new=1", &p); err != nil {
-		fprintf(stderr, "sheepdog pair: no code (%v): run sheepdog pair again\n", err)
+		fprintf(stderr, "ava-voice pair: no code (%v): run ava-voice pair again\n", err)
 		return pairResponse{}, false
 	}
 	return p, true
@@ -338,7 +338,7 @@ func onOff(on bool) string {
 type phoneBindSetError bool
 
 func (on phoneBindSetError) Error() string {
-	return fmt.Sprintf("phone access is still %s: the choice was saved, but a %s set where sheepdog is started wins over it. Remove it there (your shell or a service file), then run sheepdog restart and try again", onOff(!bool(on)), webBindVar)
+	return fmt.Sprintf("phone access is still %s: the choice was saved, but a %s set where ava-voice is started wins over it. Remove it there (your shell or a service file), then run ava-voice restart and try again", onOff(!bool(on)), webBindVar)
 }
 
 // setPhoneAccess has the running daemon save phone access in the env file it
@@ -361,7 +361,7 @@ func setPhoneAccess(ctx context.Context, base string, on bool, progress io.Write
 		case !asked && on && st.Phone.Enabled:
 			return nil
 		case !asked:
-			fprintf(progress, "Turning phone access %s and restarting sheepdog…\n", onOff(on))
+			fprintf(progress, "Turning phone access %s and restarting ava-voice…\n", onOff(on))
 			// Not postJSON: its retry would restart the daemon that comes up next.
 			err := postOnce(ctx, base, "/api/setup/phone", fmt.Appendf(nil, `{"enable":%t}`, on), nil, 15*time.Second)
 			if err != nil && !errors.Is(err, syscall.ECONNREFUSED) {
@@ -378,9 +378,9 @@ func setPhoneAccess(ctx context.Context, base string, on bool, progress io.Write
 		}
 		if ctx.Err() != nil || time.Now().After(until) {
 			if !asked {
-				return errors.New("sheepdog does not answer, so nothing was saved and phone access is as it was. Check sheepdog status and sheepdog logs, then try again")
+				return errors.New("ava-voice does not answer, so nothing was saved and phone access is as it was. Check ava-voice status and ava-voice logs, then try again")
 			}
-			return fmt.Errorf("sheepdog has not come back with phone access %s. Check sheepdog status and sheepdog logs, then try again", onOff(on))
+			return fmt.Errorf("ava-voice has not come back with phone access %s. Check ava-voice status and ava-voice logs, then try again", onOff(on))
 		}
 		select {
 		case <-ctx.Done():
@@ -408,11 +408,11 @@ var stdoutIsTerminal = func(w io.Writer) bool {
 
 // printPairCompact is the code with a one-line title and the addresses.
 func printPairCompact(w io.Writer, code string, p pairResponse, expires string) int {
-	fprintln(w, "Have the Sheepdog app? Scan it there. If not, use the phone's camera:")
+	fprintln(w, "Have the Ava Voice app? Scan it there. If not, use the phone's camera:")
 	_, _ = io.WriteString(w, code)
 	explain := pair.Explain(p.Addresses)
 	if p.Opens == pair.Front(p.Addresses, pair.KindLAN) && pair.Front(p.Addresses, pair.KindTailscale) != "" {
-		explain = "The browser uses this Wi-Fi. Away from home too: run sheepdog pair --browser tailscale; the phone needs the Tailscale app, switched on."
+		explain = "The browser uses this Wi-Fi. Away from home too: run ava-voice pair --browser tailscale; the phone needs the Tailscale app, switched on."
 	}
 	fprintln(w, wrapText(explain, 68))
 	var hosts []string

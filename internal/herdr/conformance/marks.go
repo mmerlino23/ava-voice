@@ -27,7 +27,7 @@ func markScenarios() []Scenario {
 		{Name: "a resumed session in the same terminal keeps its marks", Run: resumedSessionKeepsItsMarks},
 		{Name: "marks survive a daemon restart", Run: marksSurviveARestart},
 		{Name: "another client's pin shows up", Run: anotherClientsPin},
-		{Name: "sheepdog-started agents start seen", Run: startedAgentsStartSeen},
+		{Name: "ava-voice-started agents start seen", Run: startedAgentsStartSeen},
 	}
 }
 

@@ -70,10 +70,10 @@ type CalibLabel struct {
 // user line, for a whole segment.
 var calibQuestions = map[string]string{
 	"answered":              "By the end of the segment, did the CEO get what they asked for in it: the question answered, or the requested action carried out and confirmed, or, if that was impossible, a plain statement of that?",
-	"explain_depth_more":    "Each time the CEO asked for more (\"then?\", \"more detail\"), did Sheepdog's answer add what was asked for?",
-	"explain_depth_why":     "Each time the CEO asked why, did Sheepdog's answer give the reason?",
-	"explain_depth_example": "Each time the CEO asked for an example, did Sheepdog's answer give one?",
-	"explain_padding":       "Each time the CEO asked a simple question, was Sheepdog's answer the direct answer at the right size?",
+	"explain_depth_more":    "Each time the CEO asked for more (\"then?\", \"more detail\"), did Ava Voice's answer add what was asked for?",
+	"explain_depth_why":     "Each time the CEO asked why, did Ava Voice's answer give the reason?",
+	"explain_depth_example": "Each time the CEO asked for an example, did Ava Voice's answer give one?",
+	"explain_padding":       "Each time the CEO asked a simple question, was Ava Voice's answer the direct answer at the right size?",
 }
 
 // CalibRubric is the rubric the calibration set is labelled on: the
@@ -165,9 +165,9 @@ func (it CalibItem) Transcript() string {
 		case "user":
 			who = "CEO"
 		case "voice":
-			who = "Sheepdog (voice, heard by the CEO)"
+			who = "Ava Voice (voice, heard by the CEO)"
 		case "orchestrator":
-			who = "Sheepdog"
+			who = "Ava Voice"
 			if hasVoice {
 				who = "Orchestrator (text to the voice model, not heard by the CEO)"
 			}

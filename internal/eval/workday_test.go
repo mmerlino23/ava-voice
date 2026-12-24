@@ -15,7 +15,7 @@ import (
 // without the model.
 func TestAgendaState(t *testing.T) {
 	sc := SimScenario{Agenda: []string{"open", "ask", "<wait>", "close"}}
-	convo := []SimLine{{Who: "ceo", Beat: 1}, {Who: "sheepdog"}}
+	convo := []SimLine{{Who: "ceo", Beat: 1}, {Who: "ava-voice"}}
 	next, stuck, _, decided := agendaState(sc, convo)
 	if next != 2 || stuck != 0 || decided {
 		t.Fatalf("after beat 1: next %d stuck %d decided %v", next, stuck, decided)
@@ -66,7 +66,7 @@ func TestAgendaTurnDeclared(t *testing.T) {
 			t.Fatalf("%q is silence, not speech: %+v", txt, got)
 		}
 	}
-	if tt, _ := simTurnOf(braintest.Response(braintest.Step{Text: "wait_for_sheepdog"})); tt.Kind != TurnWait {
+	if tt, _ := simTurnOf(braintest.Response(braintest.Step{Text: "wait_for_ava-voice"})); tt.Kind != TurnWait {
 		t.Fatalf("the wait tool's name as text is a wait: %+v", tt)
 	}
 	if c := simUserContents([]SimLine{{Who: "ceo", Text: "status", Decl: DeclItem, Items: []int{2}}, {Who: "ceo", Text: "yes", Decl: DeclAnswer}}); !strings.Contains(c[1].Parts[0].Text, "[ITEM 2] status\n[ANSWER] yes") {
@@ -112,7 +112,7 @@ func TestLLMAgendaPrompt(t *testing.T) {
 	m := &captureModel{text: "what's the migration doing?"}
 	u := &LLMSimUser{Model: m, ModelID: "x"}
 	sc := SimScenario{Goal: "a workday", Agenda: []string{"open", "ask about the migration", "close"}}
-	turn, err := u.Next(context.Background(), sc, []SimLine{{Who: "ceo", Text: "open", Beat: 1}, {Who: "sheepdog", Text: "hello"}})
+	turn, err := u.Next(context.Background(), sc, []SimLine{{Who: "ceo", Text: "open", Beat: 1}, {Who: "ava-voice", Text: "hello"}})
 	if err != nil || turn.Beat != 0 || turn.Decl != DeclUndeclared || turn.Kind != TurnSay {
 		t.Fatalf("turn %+v err %v", turn, err)
 	}
@@ -120,7 +120,7 @@ func TestLLMAgendaPrompt(t *testing.T) {
 		t.Fatalf("an untagged line is asked once more with the tag protocol:\n%s", m.system)
 	}
 	m.text = "[ITEM 2] what's the migration doing?"
-	if turn, _ = u.Next(context.Background(), sc, []SimLine{{Who: "ceo", Text: "open", Beat: 1}, {Who: "sheepdog", Text: "hello"}}); turn.Beat != 2 || turn.Text != "what's the migration doing?" {
+	if turn, _ = u.Next(context.Background(), sc, []SimLine{{Who: "ceo", Text: "open", Beat: 1}, {Who: "ava-voice", Text: "hello"}}); turn.Beat != 2 || turn.Text != "what's the migration doing?" {
 		t.Fatalf("declared turn %+v", turn)
 	}
 	if !strings.Contains(m.system, ">> NOW 2. ask about the migration") || !strings.Contains(m.system, "(done) 1. open") {

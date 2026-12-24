@@ -67,7 +67,7 @@ func loadLifecycle(ctx context.Context, name, configPath, envFile string, stdout
 	}
 	cfg, err := config.Load(configPath)
 	if err != nil {
-		fprintf(stderr, "sheepdog %s: %v\n", name, err)
+		fprintf(stderr, "ava-voice %s: %v\n", name, err)
 		return nil, 1, false
 	}
 	l := &lifecycle{cfg: cfg, configPath: configPath, envFile: envFile, out: stdout, errw: stderr}
@@ -145,7 +145,7 @@ func (l *lifecycle) sayIgnored() {
 	}
 	runs := cmp.Or(l.mgr.InstalledFlag("--config"), config.DefaultPath())
 	if mine, err := filepath.Abs(l.configPath); err == nil && !sameDir(mine, runs) {
-		fprintf(l.errw, "The login service for this data folder runs %s, not %s. To change that: sheepdog service install%s\n", runs, mine, l.flags())
+		fprintf(l.errw, "The login service for this data folder runs %s, not %s. To change that: ava-voice service install%s\n", runs, mine, l.flags())
 	}
 }
 
@@ -167,7 +167,7 @@ func pathFlags(configPath, envFile string) (s string) {
 // serviceFailed says that the login service did not do what (start, stop …),
 // and what helps when this shell cannot reach it.
 func (l *lifecycle) serviceFailed(what string, err error) int {
-	fprintf(l.errw, "sheepdog %s: the login service did not %s: %v\n", what, what, err)
+	fprintf(l.errw, "ava-voice %s: the login service did not %s: %v\n", what, what, err)
 	if errors.Is(err, service.ErrNoUserSession) {
 		fprintln(l.errw, "A shell from su or sudo cannot reach the login service. Log in as this user directly (ssh, or the login screen) and run the same command there.")
 	}
@@ -209,15 +209,15 @@ func alreadyRunning(info daemon.Info, pidKnown bool) string {
 	if pidKnown {
 		return (&daemon.ErrRunning{Info: info}).Error()
 	}
-	return fmt.Sprintf("sheepdog is already running (%s; no pid file here: %s)", info.URL, startedElsewhere)
+	return fmt.Sprintf("ava-voice is already running (%s; no pid file here: %s)", info.URL, startedElsewhere)
 }
 
 func printStartUsage(w io.Writer) {
-	fprintln(w, "usage: sheepdog start [--config PATH] [--env-file PATH]")
+	fprintln(w, "usage: ava-voice start [--config PATH] [--env-file PATH]")
 	fprintln(w, "")
 	fprintln(w, "Starts the daemon in the background: through the login service when it is")
-	fprintln(w, "installed (sheepdog service install), otherwise as a detached process that")
-	fprintln(w, "writes its pid to <data_dir>/sheepdog.pid. Waits until it answers, then prints")
+	fprintln(w, "installed (ava-voice service install), otherwise as a detached process that")
+	fprintln(w, "writes its pid to <data_dir>/ava-voice.pid. Waits until it answers, then prints")
 	fprintln(w, "the voice page's URL. Does nothing when it is already running.")
 }
 
@@ -275,12 +275,12 @@ func (l *lifecycle) launch(ctx context.Context, oldPID int) int {
 		return 1
 	}
 	if err := app.Check(l.cfg, app.Options{}); err != nil {
-		fprintf(l.errw, "sheepdog cannot start: %s\n", strings.TrimSuffix(strings.TrimPrefix(err.Error(), "app: "), "; use --voice=off to run without it"))
-		fprintln(l.errw, "Run `sheepdog setup` to set it up, or `sheepdog doctor` to see what is missing.")
+		fprintf(l.errw, "ava-voice cannot start: %s\n", strings.TrimSuffix(strings.TrimPrefix(err.Error(), "app: "), "; use --voice=off to run without it"))
+		fprintln(l.errw, "Run `ava-voice setup` to set it up, or `ava-voice doctor` to see what is missing.")
 		return 1
 	}
 	if k := keysStatus(l.cfg.DataDir); k != nil && k.Problem != "" {
-		fprintf(l.errw, "sheepdog start: warning: %s; the daemon will come up in setup mode (copy your keys to %s, chmod 600, or pass --env-file)\n", k.Problem, config.DefaultEnvPath())
+		fprintf(l.errw, "ava-voice start: warning: %s; the daemon will come up in setup mode (copy your keys to %s, chmod 600, or pass --env-file)\n", k.Problem, config.DefaultEnvPath())
 	}
 	stdio, logFile := daemon.StdioFile(l.cfg.DataDir), daemon.LogFile(l.cfg.DataDir)
 	from, logFrom := fileSize(stdio), fileSize(logFile)
@@ -291,7 +291,7 @@ func (l *lifecycle) launch(ctx context.Context, oldPID int) int {
 	}
 	if oldPID != 0 {
 		if err := l.mgr.Restart(ctx); err != nil {
-			fprintf(l.errw, "sheepdog restart: the login service did not restart: %v\n", err)
+			fprintf(l.errw, "ava-voice restart: the login service did not restart: %v\n", err)
 			return 1
 		}
 		how = "again by the login service"
@@ -303,14 +303,14 @@ func (l *lifecycle) launch(ctx context.Context, oldPID int) int {
 	} else {
 		ch, err := spawnDetached(l.mgr.Spec.Args(), l.daemonEnv(), stdio, l.mgr.Spec.Home)
 		if err != nil {
-			fprintf(l.errw, "sheepdog start: %v\n", err)
+			fprintf(l.errw, "ava-voice start: %v\n", err)
 			return 1
 		}
 		exited = ch
 	}
 	info, err := l.waitUp(ctx, exited, oldPID)
 	if err != nil {
-		fprintf(l.errw, "sheepdog did not start: %v\n", err)
+		fprintf(l.errw, "ava-voice did not start: %v\n", err)
 		tail := newOutput(stdio, from)
 		if t := newOutput(logFile, logFrom); t != "" {
 			tail = strings.TrimSpace(tail + "\n" + tailOf(t, 15))
@@ -318,14 +318,14 @@ func (l *lifecycle) launch(ctx context.Context, oldPID int) int {
 		if tail != "" {
 			fprintf(l.errw, "\nIt printed:\n%s\n", tail)
 		}
-		fprintf(l.errw, "\nThe log: %s (sheepdog logs)\n", logFile)
+		fprintf(l.errw, "\nThe log: %s (ava-voice logs)\n", logFile)
 		return 1
 	}
-	fprintf(l.out, "sheepdog started %s (pid %d)\n", how, info.PID)
+	fprintf(l.out, "ava-voice started %s (pid %d)\n", how, info.PID)
 	fprintf(l.out, "  voice page  %s/voice\n", info.URL)
-	fprintln(l.out, "  logs        sheepdog logs -f"+l.flags())
+	fprintln(l.out, "  logs        ava-voice logs -f"+l.flags())
 	if onboard.CheckVoice(l.cfg).Status == onboard.Fail && !l.fromSetup {
-		fprintf(l.out, "  setup       no voice key yet, so the voice is off: run `sheepdog setup` (%s/setup)\n", info.URL)
+		fprintf(l.out, "  setup       no voice key yet, so the voice is off: run `ava-voice setup` (%s/setup)\n", info.URL)
 	}
 	return 0
 }
@@ -356,9 +356,9 @@ func (l *lifecycle) waitUp(ctx context.Context, exited <-chan error, oldPID int)
 }
 
 const (
-	webBindVar = "SHEEPDOG_WEB_BIND"
-	webPortVar = "SHEEPDOG_WEB_PORT"
-	dataDirVar = "SHEEPDOG_DATA_DIR"
+	webBindVar = "AVA_VOICE_WEB_BIND"
+	webPortVar = "AVA_VOICE_WEB_PORT"
+	dataDirVar = "AVA_VOICE_DATA_DIR"
 )
 
 // bindFromEnvFile: this process has webBindVar from an env file, not from
@@ -440,11 +440,11 @@ func newOutput(path string, from int64) string {
 }
 
 func printStopUsage(w io.Writer) {
-	fprintln(w, "usage: sheepdog stop [--config PATH] [--env-file PATH]")
+	fprintln(w, "usage: ava-voice stop [--config PATH] [--env-file PATH]")
 	fprintln(w, "")
 	fprintln(w, "Stops the daemon: unloads the login service when it is installed (it starts")
-	fprintln(w, "again at the next login or with sheepdog start), otherwise sends SIGTERM to the")
-	fprintln(w, "pid in <data_dir>/sheepdog.pid and waits for a clean shutdown.")
+	fprintln(w, "again at the next login or with ava-voice start), otherwise sends SIGTERM to the")
+	fprintln(w, "pid in <data_dir>/ava-voice.pid and waits for a clean shutdown.")
 }
 
 // stopTimeout bounds the wait for a clean shutdown before SIGKILL.
@@ -478,16 +478,16 @@ func (l *lifecycle) stop(ctx context.Context) int {
 		// A daemon the service does not run (started before the unit was
 		// written, or in a terminal) is signalled below like any other.
 		if running && (!pidKnown || ran && waitGone(ctx, l.cfg.DataDir, info.PID, stopTimeout)) {
-			fprintln(l.out, "sheepdog stopped (login service unloaded; it starts again at login or with sheepdog start)")
+			fprintln(l.out, "ava-voice stopped (login service unloaded; it starts again at login or with ava-voice start)")
 			return 0
 		}
 	}
 	switch {
 	case !running:
-		fprintln(l.out, "sheepdog is not running")
+		fprintln(l.out, "ava-voice is not running")
 		return 0
 	case !pidKnown:
-		fprintf(l.errw, "a sheepdog is running at %s but left no pid file here (%s).\n", info.URL, startedElsewhere)
+		fprintf(l.errw, "a ava-voice is running at %s but left no pid file here (%s).\n", info.URL, startedElsewhere)
 		fprintln(l.errw, "Stop it where it was started (Ctrl-C in its terminal), or find its pid with:")
 		fprintf(l.errw, "  lsof -nP -iTCP:%d -sTCP:LISTEN\n", l.cfg.Web.Port)
 		return 1
@@ -496,23 +496,23 @@ func (l *lifecycle) stop(ctx context.Context) int {
 	// lock is signalled, and never pid 0, which is this process's group.
 	info, held := daemon.Running(l.cfg.DataDir)
 	if !held {
-		fprintln(l.out, "sheepdog stopped")
+		fprintln(l.out, "ava-voice stopped")
 		return 0
 	}
 	if info.PID <= 0 {
-		fprintf(l.errw, "sheepdog stop: %s names no process; nothing was signalled\n", daemon.PidFile(l.cfg.DataDir))
+		fprintf(l.errw, "ava-voice stop: %s names no process; nothing was signalled\n", daemon.PidFile(l.cfg.DataDir))
 		return 1
 	}
 	if err := proc.Terminate(info.PID); err != nil {
-		fprintf(l.errw, "sheepdog stop: signal pid %d: %v\n", info.PID, err)
+		fprintf(l.errw, "ava-voice stop: signal pid %d: %v\n", info.PID, err)
 		return 1
 	}
 	if !waitGone(ctx, l.cfg.DataDir, info.PID, stopTimeout) {
-		fprintf(l.errw, "sheepdog stop: pid %d did not exit within %s; killing it\n", info.PID, stopTimeout)
+		fprintf(l.errw, "ava-voice stop: pid %d did not exit within %s; killing it\n", info.PID, stopTimeout)
 		_ = proc.Kill(info.PID)
 		waitGone(ctx, l.cfg.DataDir, info.PID, 2*time.Second)
 	}
-	fprintf(l.out, "sheepdog stopped (pid %d)\n", info.PID)
+	fprintf(l.out, "ava-voice stopped (pid %d)\n", info.PID)
 	return 0
 }
 
@@ -537,10 +537,10 @@ func runRestart(ctx context.Context, args []string, stdout, stderr io.Writer) in
 	fs := flag.NewFlagSet("restart", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	fs.Usage = func() {
-		fprintln(stderr, "usage: sheepdog restart [--config PATH] [--env-file PATH]")
+		fprintln(stderr, "usage: ava-voice restart [--config PATH] [--env-file PATH]")
 		fprintln(stderr, "")
 		fprintln(stderr, "Restarts the daemon: through the login service in one step when it runs")
-		fprintln(stderr, "under it, otherwise stops it when it runs and starts it (sheepdog stop, start).")
+		fprintln(stderr, "under it, otherwise stops it when it runs and starts it (ava-voice stop, start).")
 	}
 	configPath, envFile := lifecycleFlags(fs)
 	if err := fs.Parse(args); err != nil {
@@ -579,7 +579,7 @@ func runOpen(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("open", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	fs.Usage = func() {
-		fprintln(stderr, "usage: sheepdog open [voice|setup|factory|debug] [--config PATH]")
+		fprintln(stderr, "usage: ava-voice open [voice|setup|factory|debug] [--config PATH]")
 		fprintln(stderr, "")
 		fprintln(stderr, "Opens a page of the running daemon in your browser (default: voice).")
 	}
@@ -593,7 +593,7 @@ func runOpen(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	}
 	path, known := pages[page]
 	if !known {
-		fprintf(stderr, "sheepdog open: unknown page %q (want voice, setup, factory or debug)\n", page)
+		fprintf(stderr, "ava-voice open: unknown page %q (want voice, setup, factory or debug)\n", page)
 		return 2
 	}
 	l, code, ok := loadLifecycle(ctx, "open", *configPath, *envFile, stdout, stderr)
@@ -602,7 +602,7 @@ func runOpen(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	}
 	info, _, running := l.running(ctx)
 	if !running {
-		fprintln(stderr, "sheepdog is not running. Start it with: sheepdog start")
+		fprintln(stderr, "ava-voice is not running. Start it with: ava-voice start")
 		return 1
 	}
 	url := info.URL + path
@@ -612,7 +612,7 @@ func runOpen(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	}
 	fprintf(stdout, "opening %s\n", url)
 	if err := openBrowser(url); err != nil {
-		fprintf(stderr, "sheepdog open: could not start a browser (%v); open the URL above yourself\n", err)
+		fprintf(stderr, "ava-voice open: could not start a browser (%v); open the URL above yourself\n", err)
 		return 1
 	}
 	return 0
@@ -691,7 +691,7 @@ func postJSONInto(ctx context.Context, base, path string, in, out any, timeout t
 			return err
 		}
 		if time.Now().After(until) {
-			return fmt.Errorf("sheepdog is not running at %s (waited %s); start it with: sheepdog start", base, daemonRestartWait)
+			return fmt.Errorf("ava-voice is not running at %s (waited %s); start it with: ava-voice start", base, daemonRestartWait)
 		}
 		select {
 		case <-ctx.Done():

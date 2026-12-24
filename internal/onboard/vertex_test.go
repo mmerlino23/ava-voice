@@ -129,7 +129,7 @@ func TestCheckVertexLocation(t *testing.T) {
 // (an empty value does not override a file value).
 func clearVertexEnv(t *testing.T) {
 	t.Helper()
-	for _, k := range []string{"VERTEX_API_KEY", "VERTEX_PROJECT", "VERTEX_LOCATION", "SHEEPDOG_BRAIN_PROVIDER", "SHEEPDOG_GEMINI_BACKEND"} {
+	for _, k := range []string{"VERTEX_API_KEY", "VERTEX_PROJECT", "VERTEX_LOCATION", "AVA_VOICE_BRAIN_PROVIDER", "AVA_VOICE_GEMINI_BACKEND"} {
 		t.Setenv(k, "")
 		_ = os.Unsetenv(k)
 	}

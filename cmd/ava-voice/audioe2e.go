@@ -15,7 +15,7 @@ import (
 )
 
 func printAudioE2EUsage(w io.Writer) {
-	fprintln(w, "usage: sheepdog audio-e2e [flags]")
+	fprintln(w, "usage: ava-voice audio-e2e [flags]")
 	fprintln(w, "")
 	fprintln(w, "Text-to-speech end-to-end test against a running daemon: every scenario's")
 	fprintln(w, "speech is rendered with macOS `say` (+ afconvert to 16 kHz), mixed with a")
@@ -28,7 +28,7 @@ func printAudioE2EUsage(w io.Writer) {
 	fprintln(w, "  --url URL          daemon base URL (default http://127.0.0.1:7799)")
 	fprintln(w, "  --scenarios FILE   scenarios (default testdata/audio-e2e/scenarios.json)")
 	fprintln(w, "  --only LIST        comma-separated scenario names to run")
-	fprintln(w, "  --cache DIR        rendered speech cache (default $TMPDIR/sheepdog-audio-e2e)")
+	fprintln(w, "  --cache DIR        rendered speech cache (default $TMPDIR/ava-voice-audio-e2e)")
 	fprintln(w, "  --save DIR         also write <scenario>.in.wav / .out.wav there")
 	fprintln(w, "  --json FILE        write the full results (timelines, events) as JSON")
 	fprintln(w, "  --floor-dbfs DB    add a microphone noise floor (e.g. -72) to every frame; 0 (the")
@@ -46,7 +46,7 @@ func runAudioE2E(ctx context.Context, args []string, stdout, stderr io.Writer) i
 	base := fs.String("url", "http://127.0.0.1:7799", "daemon URL")
 	scen := fs.String("scenarios", filepath.Join("testdata", "audio-e2e", "scenarios.json"), "scenarios file")
 	only := fs.String("only", "", "scenario names")
-	cache := fs.String("cache", filepath.Join(os.TempDir(), "sheepdog-audio-e2e"), "speech cache")
+	cache := fs.String("cache", filepath.Join(os.TempDir(), "ava-voice-audio-e2e"), "speech cache")
 	save := fs.String("save", "", "save audio here")
 	jsonOut := fs.String("json", "", "results JSON")
 	floor := fs.Float64("floor-dbfs", 0, "microphone noise floor")
@@ -59,17 +59,17 @@ func runAudioE2E(ctx context.Context, args []string, stdout, stderr io.Writer) i
 	}
 	file, err := audioe2e.Load(*scen)
 	if err != nil {
-		fprintf(stderr, "sheepdog audio-e2e: %v\n", err)
+		fprintf(stderr, "ava-voice audio-e2e: %v\n", err)
 		return 1
 	}
 	url := strings.TrimRight(*base, "/")
 	if strings.Contains(url, ":7777") {
-		fprintf(stderr, "sheepdog audio-e2e: refusing port 7777 (the everyday daemon); run a scratch one\n")
+		fprintf(stderr, "ava-voice audio-e2e: refusing port 7777 (the everyday daemon); run a scratch one\n")
 		return 2
 	}
 	provider, model, err := audioe2e.Hello(ctx, url)
 	if err != nil {
-		fprintf(stderr, "sheepdog audio-e2e: %s/api/hello: %v\n", url, err)
+		fprintf(stderr, "ava-voice audio-e2e: %s/api/hello: %v\n", url, err)
 		return 1
 	}
 	fprintf(stderr, "audio-e2e: %s voice=%s/%s\n", url, provider, model)
@@ -111,7 +111,7 @@ func runAudioE2E(ctx context.Context, args []string, stdout, stderr io.Writer) i
 	if *jsonOut != "" {
 		b, _ := json.MarshalIndent(map[string]any{"provider": provider, "model": model, "at": time.Now().UTC(), "results": results}, "", "  ")
 		if err := os.WriteFile(*jsonOut, b, 0o644); err != nil {
-			fprintf(stderr, "sheepdog audio-e2e: %v\n", err)
+			fprintf(stderr, "ava-voice audio-e2e: %v\n", err)
 		}
 	}
 	if failed {

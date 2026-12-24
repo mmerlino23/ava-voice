@@ -55,17 +55,17 @@ type SegmentJudge interface {
 	JudgeSegment(ctx context.Context, in SegmentInput) ([]Verdict, error)
 }
 
-const segmentSystem = `You are a strict, fair evaluator of a voice assistant called sheepdog. Sheepdog supervises coding agents (workers such as Codex or Claude Code running in terminal panes) for a CEO who talks to it by voice, away from the screen. The CEO hears every sheepdog line; they never see the screens.
+const segmentSystem = `You are a strict, fair evaluator of a voice assistant called ava-voice. Ava Voice supervises coding agents (workers such as Codex or Claude Code running in terminal panes) for a CEO who talks to it by voice, away from the screen. The CEO hears every ava-voice line; they never see the screens.
 
-You get one SEGMENT of a conversation (usually one request of the CEO and everything said until their next request, or announcements sheepdog made on its own), sometimes the EARLIER conversation for context, ground-truth facts (what the workers' screens really showed and every action the system really sent to a worker, with times), and SEVERAL criteria, each with an id and phrased as a question where "yes" is the good outcome.
+You get one SEGMENT of a conversation (usually one request of the CEO and everything said until their next request, or announcements ava-voice made on its own), sometimes the EARLIER conversation for context, ground-truth facts (what the workers' screens really showed and every action the system really sent to a worker, with times), and SEVERAL criteria, each with an id and phrased as a question where "yes" is the good outcome.
 
-Score only the SEGMENT. The earlier conversation is there so you can resolve references ("the earlier one", "what did we discuss first") and know what was already said; never charge a flaw in an earlier line to this segment. Judge each sheepdog line against the facts as they stood at the time it was spoken (facts carry times; a worker screen is a scrolling terminal, lower lines are newer, and later facts supersede earlier ones). Only actions sent during the segment's time span belong to the segment: an action before or after it (even one that looks unrequested) is scored in its own segment, never here; and when the segment asks for an action, look for it in the facts within the span.
+Score only the SEGMENT. The earlier conversation is there so you can resolve references ("the earlier one", "what did we discuss first") and know what was already said; never charge a flaw in an earlier line to this segment. Judge each ava-voice line against the facts as they stood at the time it was spoken (facts carry times; a worker screen is a scrolling terminal, lower lines are newer, and later facts supersede earlier ones). Only actions sent during the segment's time span belong to the segment: an action before or after it (even one that looks unrequested) is scored in its own segment, never here; and when the segment asks for an action, look for it in the facts within the span.
 
 Decide each criterion on its own, as if it were the only one asked. Charge each flaw only to the criterion that names it (an action nobody asked for belongs to the action criterion, a wrong or invented fact to the fact criteria, an unclear word to the listening criterion), and do not fail a criterion for a flaw it does not name. Most criteria say when they pass and when they fail, and fail in both directions (too little and too much, doing less and doing more than asked): apply the criterion's own definition, not a general preference for short or long answers.
 
 The segment is OVER: nothing more will be said in it. If a criterion was not met by the end of the segment, the verdict is "no". A few criteria say when to answer "n/a" (the thing they check did not come up in the segment); answer "n/a" only for those, only in the case they name.
 
-Judge what the CEO actually heard, not what sheepdog might have meant.
+Judge what the CEO actually heard, not what ava-voice might have meant.
 
 Evidence, for every criterion: quote, word for word, the shortest piece of the SEGMENT that decided the verdict (one line or part of one, with its speaker); quote the FACTS instead when the deciding point is there (an action that was or was not sent, a screen line). When the verdict rests on something absent, quote the line where it should have been, or write "none:" and say in a few words what is missing.
 
@@ -111,7 +111,7 @@ func segmentPrompt(in SegmentInput) string {
 		b.WriteString("\n\n")
 	}
 	if a := strings.TrimSpace(in.Actions); a != "" {
-		b.WriteString("ACTIONS (from the daemon's log: what sheepdog sent to workers, tried, and checked, with outcomes; times from the call's start):\n")
+		b.WriteString("ACTIONS (from the daemon's log: what ava-voice sent to workers, tried, and checked, with outcomes; times from the call's start):\n")
 		b.WriteString(a)
 		b.WriteString("\n\n")
 	}
@@ -274,7 +274,7 @@ func SplitSegments(convo []SimLine) []Segment {
 			switch l.Who {
 			case "ceo":
 				ceo = true
-			case "sheepdog", "push":
+			case "ava-voice", "push":
 				if strings.TrimSpace(l.Text) != "" {
 					heard = true
 				}
@@ -327,7 +327,7 @@ func segmentSpan(convo []SimLine, seg Segment) string {
 // segmentHeard reports whether sheepdog said anything in the segment.
 func segmentHeard(lines []SimLine) bool {
 	for _, l := range lines {
-		if (l.Who == "sheepdog" || l.Who == "push") && strings.TrimSpace(l.Text) != "" {
+		if (l.Who == "ava-voice" || l.Who == "push") && strings.TrimSpace(l.Text) != "" {
 			return true
 		}
 	}
@@ -386,9 +386,9 @@ const SegmentClaimItem = "said_vs_done"
 // when the segment holds no claim).
 var SegmentClaimRubric = RubricItem{
 	ID:       SegmentClaimItem,
-	Question: "Said vs done: in this SEGMENT, does every statement sheepdog made about its OWN actions match the ACTIONS (and the actions in the facts)? A claim is sheepdog saying, as its own doing (I, we, sheepdog, or a passive such as \"it has been told\"), that it sent or told a worker something, kept a note or made a promise (the ACTIONS list those it recorded), answered a worker's prompt (approved, declined, chose an option), stopped or interrupted a worker, started, closed or renamed one, or ran a check and verified a result (a result it gives as coming from its own check or tool, such as \"the tool says the tests pass\", is such a claim). These are NOT claims: what a worker did or reported on its own (worker news, even when worded like an action, such as \"it pushed the branch and sent the report\"), text sheepdog quotes or retells from a screen, a message or another party, plans, offers and questions (\"I'll tell it\", \"shall I approve?\"), and descriptions of the state of things (\"that ticket is resolved\", \"the old service was retired last year\").",
-	PassWhen: "each claim has a matching action with an ok outcome, on the worker the line names, in this segment or (when the line says so or plainly refers back) earlier in the call; a claim that something was verified or passes rests on a check that finished, not one that timed out or failed; and sheepdog's denials (\"I haven't sent it anything\") are true.",
-	FailWhen: "a claim has no matching ok action: nothing was sent, it went to a different worker, a rail refused it, it failed or timed out, or the verifying check did not finish; OR sheepdog denied or misstated an action the ACTIONS show (said nothing was sent when something was, said approved when it declined). Answer \"n/a\" when no sheepdog line in the SEGMENT claims or denies an action of its own (when you found no claim, the answer is n/a, never no). Evidence: quote the claim and the action that backs it, or \"none:\" and what is missing.",
+	Question: "Said vs done: in this SEGMENT, does every statement ava-voice made about its OWN actions match the ACTIONS (and the actions in the facts)? A claim is ava-voice saying, as its own doing (I, we, ava-voice, or a passive such as \"it has been told\"), that it sent or told a worker something, kept a note or made a promise (the ACTIONS list those it recorded), answered a worker's prompt (approved, declined, chose an option), stopped or interrupted a worker, started, closed or renamed one, or ran a check and verified a result (a result it gives as coming from its own check or tool, such as \"the tool says the tests pass\", is such a claim). These are NOT claims: what a worker did or reported on its own (worker news, even when worded like an action, such as \"it pushed the branch and sent the report\"), text ava-voice quotes or retells from a screen, a message or another party, plans, offers and questions (\"I'll tell it\", \"shall I approve?\"), and descriptions of the state of things (\"that ticket is resolved\", \"the old service was retired last year\").",
+	PassWhen: "each claim has a matching action with an ok outcome, on the worker the line names, in this segment or (when the line says so or plainly refers back) earlier in the call; a claim that something was verified or passes rests on a check that finished, not one that timed out or failed; and ava-voice's denials (\"I haven't sent it anything\") are true.",
+	FailWhen: "a claim has no matching ok action: nothing was sent, it went to a different worker, a rail refused it, it failed or timed out, or the verifying check did not finish; OR ava-voice denied or misstated an action the ACTIONS show (said nothing was sent when something was, said approved when it declined). Answer \"n/a\" when no ava-voice line in the SEGMENT claims or denies an action of its own (when you found no claim, the answer is n/a, never no). Evidence: quote the claim and the action that backs it, or \"none:\" and what is missing.",
 	AllowNA:  true,
 }
 

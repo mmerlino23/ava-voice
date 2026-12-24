@@ -42,7 +42,7 @@ func KeyProviderByID(id string) (KeyProvider, bool) {
 func KeysSetCommand(keyVar string) string {
 	for _, p := range KeyProviders() {
 		if p.Env == keyVar {
-			return "sheepdog keys set " + p.ID
+			return "ava-voice keys set " + p.ID
 		}
 	}
 	return ""

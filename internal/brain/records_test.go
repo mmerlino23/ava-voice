@@ -55,11 +55,11 @@ func TestAgentRecordsBySpokenNameAndTitle(t *testing.T) {
 	now := time.Date(2026, 10, 3, 6, 20, 0, 0, time.UTC)
 	clock := func() time.Time { return now }
 	agents := []AgentInfo{
-		{Alias: "sheepdog-claude", Spoken: "README Claude", Title: "README", State: "done"},
-		{Alias: "sheepdog-claude-2", Spoken: "Fix flaky test Claude", Title: "Fix flaky test", State: "working"},
+		{Alias: "ava-voice-claude", Spoken: "README Claude", Title: "README", State: "done"},
+		{Alias: "ava-voice-claude-2", Spoken: "Fix flaky test Claude", Title: "Fix flaky test", State: "working"},
 	}
 	got := agentRecords(agents, "did README Claude push yet?", "", clock)
-	if !strings.Contains(got, `- sheepdog-claude ("README Claude"): done`) || strings.Contains(got, "claude-2") {
+	if !strings.Contains(got, `- ava-voice-claude ("README Claude"): done`) || strings.Contains(got, "claude-2") {
 		t.Errorf("by spoken name:\n%s", got)
 	}
 	got = agentRecords(agents, "what did the flaky test one change", "", clock)
@@ -67,7 +67,7 @@ func TestAgentRecordsBySpokenNameAndTitle(t *testing.T) {
 		t.Errorf("a partial title matched:\n%s", got)
 	}
 	got = agentRecords(agents, "is the fix flaky test one done?", "", clock)
-	if !strings.Contains(got, "sheepdog-claude-2") || strings.Contains(got, "- sheepdog-claude (") {
+	if !strings.Contains(got, "ava-voice-claude-2") || strings.Contains(got, "- ava-voice-claude (") {
 		t.Errorf("by title:\n%s", got)
 	}
 }
@@ -109,8 +109,8 @@ func TestUnmatchedHeardName(t *testing.T) {
 	}
 	// A spoken name's first word counts too, and the spoken name is
 	// listed with its alias.
-	spoken := []AgentInfo{{Alias: "sheepdog-claude", Spoken: "README Claude"}, {Alias: "sheepdog-claude-2", Spoken: "Parser Claude"}}
-	if got := unmatchedNameLine(spoken, "Is README Cloud finished?"); !strings.Contains(got, `"README Cloud"`) || !strings.Contains(got, `"README Claude" (sheepdog-claude), "Parser Claude" (sheepdog-claude-2)`) {
+	spoken := []AgentInfo{{Alias: "ava-voice-claude", Spoken: "README Claude"}, {Alias: "ava-voice-claude-2", Spoken: "Parser Claude"}}
+	if got := unmatchedNameLine(spoken, "Is README Cloud finished?"); !strings.Contains(got, `"README Cloud"`) || !strings.Contains(got, `"README Claude" (ava-voice-claude), "Parser Claude" (ava-voice-claude-2)`) {
 		t.Errorf("spoken: %q", got)
 	}
 }

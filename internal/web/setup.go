@@ -36,7 +36,7 @@ const (
 	GeminiKeyURL   = onboard.GeminiKeyURL
 	ModelsDocURL   = "https://github.com/kccarlos/herdr-sheepdog/blob/main/docs/models.md"
 	RemoteDocURL   = "https://github.com/kccarlos/herdr-sheepdog/blob/main/docs/remote-access.md"
-	setupNotLocal  = "The setup page only opens on the computer sheepdog runs on. Open http://127.0.0.1:%s/setup there, or run `sheepdog setup` in its terminal."
+	setupNotLocal  = "The setup page only opens on the computer ava-voice runs on. Open http://127.0.0.1:%s/setup there, or run `ava-voice setup` in its terminal."
 	setupFunnelMsg = "Tailscale Funnel is active on this computer (public internet). Run `tailscale funnel reset` in a terminal, then reload http://127.0.0.1:%s/setup."
 	phoneSeenFresh = 10 * time.Minute
 )
@@ -905,7 +905,7 @@ func (s *Server) handleSetupService(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if sd.Service == nil || sd.InstallService == nil {
-		writeError(w, http.StatusNotImplemented, "the login service is not supported here; run `sheepdog service install` in a terminal")
+		writeError(w, http.StatusNotImplemented, "the login service is not supported here; run `ava-voice service install` in a terminal")
 		return
 	}
 	if st := sd.Service(r.Context()); st.Installed {

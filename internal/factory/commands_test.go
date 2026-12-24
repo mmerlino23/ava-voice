@@ -612,7 +612,7 @@ func TestTaskRetryZeroBudgetStartsRun(t *testing.T) {
 func TestTaskRetryAndSaySmallFixes(t *testing.T) {
 	t.Parallel()
 	l := newLanding(t).withTokens()
-	l.eng.Bin = "/opt/custom/sheepdog"
+	l.eng.Bin = "/opt/custom/ava-voice"
 	now := l.eng.now()
 	l.eng.Now = func() time.Time { return now }
 
@@ -648,7 +648,7 @@ func TestTaskRetryAndSaySmallFixes(t *testing.T) {
 		a.Acts = []flow.Act{{Key: flow.AskStartWorker, Result: "done", At: now}}
 	})
 	l.pass()
-	if w := l.state().Project.Wakes; len(w) != 1 || !strings.Contains(w[0].Why, "/opt/custom/sheepdog factory task retry T1 --why") {
+	if w := l.state().Project.Wakes; len(w) != 1 || !strings.Contains(w[0].Why, "/opt/custom/ava-voice factory task retry T1 --why") {
 		t.Fatalf("worker_failed wake = %+v, want retry command with e.Bin", w)
 	}
 	l.edit(func(s *flow.State) {
@@ -660,7 +660,7 @@ func TestTaskRetryAndSaySmallFixes(t *testing.T) {
 		a.Acts = []flow.Act{{Key: "start_reviewer@1@" + l.c1, Result: "done", At: now}}
 	})
 	l.pass()
-	if w := l.state().Project.Wakes; len(w) != 1 || !strings.Contains(w[0].Why, "/opt/custom/sheepdog factory task retry T1 --why") {
+	if w := l.state().Project.Wakes; len(w) != 1 || !strings.Contains(w[0].Why, "/opt/custom/ava-voice factory task retry T1 --why") {
 		t.Fatalf("reviewer_failed wake = %+v, want retry command with e.Bin", w)
 	}
 
@@ -668,8 +668,8 @@ func TestTaskRetryAndSaySmallFixes(t *testing.T) {
 	l.edit(func(s *flow.State) { s.Project.Wakes = nil })
 	writeGHFile(t, l.gh, "view.json", `{"number":7,"state":"CLOSED","headRefOid":"`+l.c1+`","mergeable":"MERGEABLE","statusCheckRollup":[],"baseRefName":"main"}`)
 	l.pass()
-	if w := l.state().Project.Wakes; len(w) != 1 || !strings.Contains(w[0].Why, "/opt/custom/sheepdog factory task retry T1 --why") || strings.Contains(w[0].Why, "`sheepdog factory") {
-		t.Fatalf("N4 wake = %+v, want e.Bin not hardcoded sheepdog", w)
+	if w := l.state().Project.Wakes; len(w) != 1 || !strings.Contains(w[0].Why, "/opt/custom/ava-voice factory task retry T1 --why") || strings.Contains(w[0].Why, "`ava-voice factory") {
+		t.Fatalf("N4 wake = %+v, want e.Bin not hardcoded ava-voice", w)
 	}
 
 	// 5. coordinator.md names retry and say.

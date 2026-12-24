@@ -58,7 +58,7 @@ func TestDiagnoseIncidentIsClientPlayback(t *testing.T) {
 	}
 	chunks = append(chunks, chunk(6600, 3700, 1))
 	events := []eventlog.Event{
-		ev(100, "voice.transcript.out", map[string]any{"text": "herdr sheepdog "}),
+		ev(100, "voice.transcript.out", map[string]any{"text": "herdr ava-voice "}),
 		ev(194, "voice.playback", map[string]any{"state": "started", "played_ms": 0}),
 		ev(1593, "voice.transcript.out", map[string]any{"text": "确切原因。 您"}),
 		ev(4050, "web.client.drain", map[string]any{"at": "2026-10-08T00:48:51.950Z", "buffer_ms": 3900, "played_ms": 3850, "received_ms": 7800, "reason": "early"}),

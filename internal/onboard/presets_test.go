@@ -18,7 +18,7 @@ import (
 func TestMain(m *testing.M) {
 	DialPort = func(network, addr string, d time.Duration) (net.Conn, error) {
 		if strings.HasSuffix(addr, fmt.Sprintf(":%d", config.DefaultWebPort)) {
-			panic("a test dialled " + addr + ", the port a live sheepdog listens on: give its config a closed port")
+			panic("a test dialled " + addr + ", the port a live ava-voice listens on: give its config a closed port")
 		}
 		return net.DialTimeout(network, addr, d)
 	}
@@ -26,7 +26,7 @@ func TestMain(m *testing.M) {
 		k, _, _ := strings.Cut(kv, "=")
 		u := strings.ToUpper(k)
 		secret := strings.Contains(u, "KEY") || strings.Contains(u, "TOKEN") || strings.Contains(u, "SECRET")
-		for _, p := range []string{"GEMINI_", "VERTEX_", "OPENAI_", "DEEPSEEK_", "OPENROUTER_", "ANTHROPIC_", "SHEEPDOG_"} {
+		for _, p := range []string{"GEMINI_", "VERTEX_", "OPENAI_", "DEEPSEEK_", "OPENROUTER_", "ANTHROPIC_", "AVA_VOICE_"} {
 			secret = secret || strings.HasPrefix(u, p)
 		}
 		if secret {

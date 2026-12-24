@@ -88,7 +88,7 @@ func (g Gemini) OldKeysNote() string {
 	if g.Backend == "vertex" || len(g.OldKeys) == 0 {
 		return ""
 	}
-	return ". Your other Gemini keys are not used any more; to use one of them, run `sheepdog keys set gemini`"
+	return ". Your other Gemini keys are not used any more; to use one of them, run `ava-voice keys set gemini`"
 }
 
 // GeminiVertex configures Gemini Live on Vertex AI: one API

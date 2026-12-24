@@ -22,8 +22,8 @@ import (
 // script from that directory (fakeHerdr) instead of running the tests.
 
 const (
-	fakeHerdrEnv = "SHEEPDOG_FAKE_HERDR_DIR"
-	holdPipesEnv = "SHEEPDOG_HOLD_PIPES_MS"
+	fakeHerdrEnv = "AVA_VOICE_FAKE_HERDR_DIR"
+	holdPipesEnv = "AVA_VOICE_HOLD_PIPES_MS"
 )
 
 func TestMain(m *testing.M) {

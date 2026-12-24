@@ -45,7 +45,7 @@ func TestPromptOnProjectRoutesToSayWithHeardWordsAndNoTerminalWrite(t *testing.T
 
 	eng, m := factory.New(paths, nil), braintest.NewModel()
 	e := newPR4Env(t, m, eng)
-	lbl := map[string]string{"sheepdog.project": "proj-1a2b3c4d", "sheepdog.role": flow.RoleCoordinator}
+	lbl := map[string]string{"ava-voice.project": "proj-1a2b3c4d", "ava-voice.role": flow.RoleCoordinator}
 	e.addPane("hc:coord-1", "coord-1a2b", "claude", "", herdr.StateWorking, lbl, "")
 	e.sup.SyncFactoryAsksForTest()
 
@@ -151,7 +151,7 @@ func TestPromptOnProjectAcceptsLongHeardTurnWithShortInstruction(t *testing.T) {
 	}
 	eng, m := factory.New(paths, nil), braintest.NewModel()
 	e := newPR4Env(t, m, eng)
-	lbl := map[string]string{"sheepdog.project": "proj-1a2b3c4d", "sheepdog.role": flow.RoleCoordinator}
+	lbl := map[string]string{"ava-voice.project": "proj-1a2b3c4d", "ava-voice.role": flow.RoleCoordinator}
 	e.addPane("hc:coord-1", "coord-1a2b", "claude", "", herdr.StateWorking, lbl, "")
 
 	longHeard := "Please look at this pasted context and tell the notes factory to skip export: " + strings.Repeat("x", 1050)

@@ -14,13 +14,13 @@ import (
 
 func panelFS(main, extra string) fstest.MapFS {
 	m := fstest.MapFS{
-		"mods/sheepdog/main.js":     {Data: []byte(main)},
-		"mods/sheepdog/mod.json":    {Data: []byte(`{"title":"Sheepdog"}`)},
-		"mods/sheepdog/model/a.js":  {Data: []byte("export const a = 1;")},
-		"mods/sheepdog/ui/panel.js": {Data: []byte("export const p = 1;")},
+		"mods/ava-voice/main.js":     {Data: []byte(main)},
+		"mods/ava-voice/mod.json":    {Data: []byte(`{"title":"Ava Voice"}`)},
+		"mods/ava-voice/model/a.js":  {Data: []byte("export const a = 1;")},
+		"mods/ava-voice/ui/panel.js": {Data: []byte("export const p = 1;")},
 	}
 	if extra != "" {
-		m["mods/sheepdog/model/"+extra] = &fstest.MapFile{Data: []byte("x")}
+		m["mods/ava-voice/model/"+extra] = &fstest.MapFile{Data: []byte("x")}
 	}
 	return m
 }
@@ -55,10 +55,10 @@ func installOld(t *testing.T) (string, Source) {
 		t.Fatal(err)
 	}
 	for rel, f := range emb {
-		put(t, filepath.Join(home, "mods", "sheepdog", filepath.FromSlash(rel)), string(f.data))
+		put(t, filepath.Join(home, "mods", "ava-voice", filepath.FromSlash(rel)), string(f.data))
 	}
-	put(t, filepath.Join(home, "layouts", "sheepdog.json"), string(old.Layout))
-	put(t, filepath.Join(home, "mods", "sheepdog", "gpui-kit.d.ts"), "herdr-app's")
+	put(t, filepath.Join(home, "layouts", "ava-voice.json"), string(old.Layout))
+	put(t, filepath.Join(home, "mods", "ava-voice", "gpui-kit.d.ts"), "herdr-app's")
 	if err := Record(home, old); err != nil {
 		t.Fatal(err)
 	}
@@ -71,7 +71,7 @@ func newer() Source {
 
 func TestUnmodifiedIsReplaced(t *testing.T) {
 	home, _ := installOld(t)
-	dir := filepath.Join(home, "mods", "sheepdog")
+	dir := filepath.Join(home, "mods", "ava-voice")
 	if s := Evaluate(home, newer()); !s.Installed || s.Modified || !s.UpdateAvailable || s.Version != "v1.0.0" {
 		t.Fatalf("before: %+v", s)
 	}
@@ -100,7 +100,7 @@ func TestUnmodifiedIsReplaced(t *testing.T) {
 	// No staging leftovers in home, and a second sync is a no-op.
 	ents, _ := os.ReadDir(home)
 	for _, e := range ents {
-		if strings.HasPrefix(e.Name(), ".sheepdog-") {
+		if strings.HasPrefix(e.Name(), ".ava-voice-") {
 			t.Fatalf("leftover %s", e.Name())
 		}
 	}
@@ -111,7 +111,7 @@ func TestUnmodifiedIsReplaced(t *testing.T) {
 
 func TestAtomicSwapAndFallbackKeepPanelPresent(t *testing.T) {
 	home, _ := installOld(t)
-	dir := filepath.Join(home, "mods", "sheepdog")
+	dir := filepath.Join(home, "mods", "ava-voice")
 
 	// 1. Native atomic swap (darwin RENAME_SWAP / linux RENAME_EXCHANGE).
 	stop := make(chan struct{})
@@ -158,7 +158,7 @@ func TestAtomicSwapAndFallbackKeepPanelPresent(t *testing.T) {
 
 func TestInstallPanelDropsOldMarkerFilesAndRefusesSymlink(t *testing.T) {
 	home, _ := installOld(t)
-	dir := filepath.Join(home, "mods", "sheepdog")
+	dir := filepath.Join(home, "mods", "ava-voice")
 	if err := InstallPanel(home, panelFS("installed v2", "")); err != nil {
 		t.Fatal(err)
 	}
@@ -179,11 +179,11 @@ func TestInstallPanelDropsOldMarkerFilesAndRefusesSymlink(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(symHome, "mods"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.Symlink(target, filepath.Join(symHome, "mods", "sheepdog")); err != nil {
+	if err := os.Symlink(target, filepath.Join(symHome, "mods", "ava-voice")); err != nil {
 		t.Fatal(err)
 	}
 	if err := InstallPanel(symHome, panelFS("clobber", "")); err == nil {
-		t.Fatal("expected error installing over symlinked mods/sheepdog")
+		t.Fatal("expected error installing over symlinked mods/ava-voice")
 	}
 	if got := read(t, filepath.Join(target, "main.js")); got != "dev checkout" {
 		t.Fatalf("symlink target modified: %q", got)
@@ -192,7 +192,7 @@ func TestInstallPanelDropsOldMarkerFilesAndRefusesSymlink(t *testing.T) {
 
 func TestKeybindingAndCleanUninstall(t *testing.T) {
 	home, src := installOld(t)
-	put(t, filepath.Join(home, "shared.json"), `{"layout":"sheepdog","sheepdog.url":"http://127.0.0.1:7777"}`)
+	put(t, filepath.Join(home, "shared.json"), `{"layout":"ava-voice","ava-voice.url":"http://127.0.0.1:7777"}`)
 	if err := RecordPreviousLayout(home, "work"); err != nil {
 		t.Fatal(err)
 	}
@@ -219,15 +219,15 @@ func TestKeybindingAndCleanUninstall(t *testing.T) {
 	if res, err := Sync(home, next); err != nil || !res.Updated {
 		t.Fatalf("sync after keybinding: %+v, %v", res, err)
 	}
-	put(t, filepath.Join(home, "layouts", "sheepdog.json.new"), "leftover")
-	put(t, filepath.Join(home, "mods", "sheepdog", "ui", "gpui-kit.d.ts"), "herdr-app's")
+	put(t, filepath.Join(home, "layouts", "ava-voice.json.new"), "leftover")
+	put(t, filepath.Join(home, "mods", "ava-voice", "ui", "gpui-kit.d.ts"), "herdr-app's")
 
 	// Dry run touches nothing.
 	plan, err := Uninstall(home, next, true)
 	if err != nil || len(plan.Actions) == 0 {
 		t.Fatalf("dry-run uninstall: %+v, %v", plan, err)
 	}
-	if _, err := os.Stat(filepath.Join(home, "mods", "sheepdog", "main.js")); err != nil {
+	if _, err := os.Stat(filepath.Join(home, "mods", "ava-voice", "main.js")); err != nil {
 		t.Fatalf("dry-run deleted panel: %v", err)
 	}
 
@@ -236,17 +236,17 @@ func TestKeybindingAndCleanUninstall(t *testing.T) {
 	if err != nil || plan.RestoredLayout != "work" {
 		t.Fatalf("uninstall: %+v, %v", plan, err)
 	}
-	if _, err := os.Stat(filepath.Join(home, "mods", "sheepdog")); !os.IsNotExist(err) {
-		t.Fatalf("mods/sheepdog still exists: %v", err)
+	if _, err := os.Stat(filepath.Join(home, "mods", "ava-voice")); !os.IsNotExist(err) {
+		t.Fatalf("mods/ava-voice still exists: %v", err)
 	}
-	if _, err := os.Stat(filepath.Join(home, "layouts", "sheepdog.json")); !os.IsNotExist(err) {
-		t.Fatalf("layouts/sheepdog.json still exists: %v", err)
+	if _, err := os.Stat(filepath.Join(home, "layouts", "ava-voice.json")); !os.IsNotExist(err) {
+		t.Fatalf("layouts/ava-voice.json still exists: %v", err)
 	}
-	if _, err := os.Stat(filepath.Join(home, "layouts", "sheepdog.json.new")); !os.IsNotExist(err) {
-		t.Fatalf("layouts/sheepdog.json.new still exists: %v", err)
+	if _, err := os.Stat(filepath.Join(home, "layouts", "ava-voice.json.new")); !os.IsNotExist(err) {
+		t.Fatalf("layouts/ava-voice.json.new still exists: %v", err)
 	}
 	keysAfter := read(t, filepath.Join(home, "keys.json"))
-	if !strings.Contains(keysAfter, `"app.palette"`) || !strings.Contains(keysAfter, `"terminal.copy"`) || strings.Contains(keysAfter, "sheepdog.focus") {
+	if !strings.Contains(keysAfter, `"app.palette"`) || !strings.Contains(keysAfter, `"terminal.copy"`) || strings.Contains(keysAfter, "ava-voice.focus") {
 		t.Fatalf("keys.json not restored cleanly:\n%s", keysAfter)
 	}
 	if _, err := os.Stat(filepath.Join(home, "keys.json.bak")); !os.IsNotExist(err) {
@@ -279,7 +279,7 @@ func TestKeybindingAndCleanUninstall(t *testing.T) {
 	if err := InstallKeybinding(noMarkerHome, "cmd-shift-s"); err == nil {
 		t.Fatal("expected error from InstallKeybinding without an install marker")
 	}
-	if got := read(t, filepath.Join(noMarkerHome, "keys.json")); strings.Contains(got, "sheepdog.focus") {
+	if got := read(t, filepath.Join(noMarkerHome, "keys.json")); strings.Contains(got, "ava-voice.focus") {
 		t.Fatalf("InstallKeybinding mutated keys.json without marker: %s", got)
 	}
 	_ = src
@@ -287,8 +287,8 @@ func TestKeybindingAndCleanUninstall(t *testing.T) {
 
 func TestUninstallPreservesUserEditsAndOtherShownLayout(t *testing.T) {
 	home, src := installOld(t)
-	put(t, filepath.Join(home, "mods", "sheepdog", "main.js"), "user custom panel")
-	put(t, filepath.Join(home, "layouts", "sheepdog.json"), `{"custom_structure":true}`)
+	put(t, filepath.Join(home, "mods", "ava-voice", "main.js"), "user custom panel")
+	put(t, filepath.Join(home, "layouts", "ava-voice.json"), `{"custom_structure":true}`)
 	put(t, filepath.Join(home, "shared.json"), `{"layout":"terminals"}`)
 	if err := InstallKeybinding(home, "cmd-shift-s"); err != nil {
 		t.Fatal(err)
@@ -303,23 +303,23 @@ func TestUninstallPreservesUserEditsAndOtherShownLayout(t *testing.T) {
 	if plan.RestoredLayout != "" {
 		t.Fatalf("switched away from terminals layout: %+v", plan)
 	}
-	if got := read(t, filepath.Join(home, "mods", "sheepdog", "main.js")); got != "user custom panel" {
+	if got := read(t, filepath.Join(home, "mods", "ava-voice", "main.js")); got != "user custom panel" {
 		t.Fatalf("modified panel lost: %q", got)
 	}
-	if got := read(t, filepath.Join(home, "layouts", "sheepdog.json")); got != `{"custom_structure":true}` {
+	if got := read(t, filepath.Join(home, "layouts", "ava-voice.json")); got != `{"custom_structure":true}` {
 		t.Fatalf("modified layout lost: %q", got)
 	}
 	if got := read(t, filepath.Join(home, "keys.json")); !strings.Contains(got, `"space.new"`) {
 		t.Fatalf("user's rebound key overwritten: %q", got)
 	}
 	if got := read(t, filepath.Join(home, "shared.json")); !strings.Contains(got, `"terminals"`) {
-		t.Fatalf("shared.json changed when not on sheepdog: %q", got)
+		t.Fatalf("shared.json changed when not on ava-voice: %q", got)
 	}
 }
 
 func TestModifiedPanelIsUntouched(t *testing.T) {
 	home, _ := installOld(t)
-	dir := filepath.Join(home, "mods", "sheepdog")
+	dir := filepath.Join(home, "mods", "ava-voice")
 	put(t, filepath.Join(dir, "main.js"), "my edit")
 	res, err := Sync(home, newer())
 	if err != nil || res.Updated {
@@ -335,7 +335,7 @@ func TestModifiedPanelIsUntouched(t *testing.T) {
 
 func TestMissingFileCountsAsModified(t *testing.T) {
 	home, _ := installOld(t)
-	_ = os.Remove(filepath.Join(home, "mods", "sheepdog", "ui", "panel.js"))
+	_ = os.Remove(filepath.Join(home, "mods", "ava-voice", "ui", "panel.js"))
 	if s := Evaluate(home, newer()); !s.Modified || !s.UpdateAvailable {
 		t.Fatalf("%+v", s)
 	}
@@ -343,7 +343,7 @@ func TestMissingFileCountsAsModified(t *testing.T) {
 
 func TestNoMarkerIsTreatedAsModified(t *testing.T) {
 	home, _ := installOld(t)
-	dir := filepath.Join(home, "mods", "sheepdog")
+	dir := filepath.Join(home, "mods", "ava-voice")
 	if err := os.Remove(filepath.Join(dir, MarkerName)); err != nil {
 		t.Fatal(err)
 	}
@@ -373,7 +373,7 @@ func TestRemovedFileOnlyTriggersUpdate(t *testing.T) {
 	if res, err := Sync(home, src); err != nil || !res.Updated {
 		t.Fatalf("sync: %+v %v", res, err)
 	}
-	if _, err := os.Stat(filepath.Join(home, "mods", "sheepdog", "model", "gone.js")); !os.IsNotExist(err) {
+	if _, err := os.Stat(filepath.Join(home, "mods", "ava-voice", "model", "gone.js")); !os.IsNotExist(err) {
 		t.Fatalf("the dropped file stayed: %v", err)
 	}
 	if s := Evaluate(home, src); s.Modified || s.UpdateAvailable || s.Version != "v1.1.0" {
@@ -401,7 +401,7 @@ func TestMissingFolderCreatesNothing(t *testing.T) {
 
 func TestSymlinkedPanelIsNeverReplaced(t *testing.T) {
 	home, _ := installOld(t)
-	dir := filepath.Join(home, "mods", "sheepdog")
+	dir := filepath.Join(home, "mods", "ava-voice")
 	checkout := filepath.Join(t.TempDir(), "checkout")
 	if err := os.Rename(dir, checkout); err != nil {
 		t.Fatal(err)
@@ -420,7 +420,7 @@ func TestSymlinkedPanelIsNeverReplaced(t *testing.T) {
 
 func TestRecordPartialPanelWritesNoMarker(t *testing.T) {
 	home, old := installOld(t)
-	dir := filepath.Join(home, "mods", "sheepdog")
+	dir := filepath.Join(home, "mods", "ava-voice")
 	put(t, filepath.Join(dir, "main.js"), "edited")
 	if err := Record(home, old); err != nil {
 		t.Fatal(err)
@@ -436,18 +436,18 @@ func TestRecordKeepsADifferentLayoutOutOfTheMarker(t *testing.T) {
 	if err := InstallPanel(home, old.Panel); err != nil {
 		t.Fatal(err)
 	}
-	put(t, filepath.Join(home, "layouts", "sheepdog.json"), "custom")
+	put(t, filepath.Join(home, "layouts", "ava-voice.json"), "custom")
 	if err := Record(home, old); err != nil {
 		t.Fatal(err)
 	}
-	if m, _ := ReadMarker(filepath.Join(home, "mods", "sheepdog")); m.Layout != "" {
+	if m, _ := ReadMarker(filepath.Join(home, "mods", "ava-voice")); m.Layout != "" {
 		t.Fatalf("layout hash recorded for a layout setup did not write")
 	}
 }
 
 func TestFailedSwapPutsTheOldPanelBack(t *testing.T) {
 	home, _ := installOld(t)
-	dir := filepath.Join(home, "mods", "sheepdog")
+	dir := filepath.Join(home, "mods", "ava-voice")
 	// Make the parent of the folder read-only so the first rename fails.
 	mods := filepath.Dir(dir)
 	if err := os.Chmod(mods, 0o555); err != nil {
@@ -477,32 +477,32 @@ func TestEmbeddedPanelMatchesTheModFolder(t *testing.T) {
 		t.Fatalf("embedded: %d files, %v", len(emb), err)
 	}
 	for rel, f := range emb {
-		disk, err := os.ReadFile(filepath.Join("..", "..", "mods", "sheepdog", filepath.FromSlash(rel)))
+		disk, err := os.ReadFile(filepath.Join("..", "..", "mods", "ava-voice", filepath.FromSlash(rel)))
 		if err != nil || string(disk) != string(f.data) {
-			t.Errorf("%s differs from mods/sheepdog (%v)", rel, err)
+			t.Errorf("%s differs from mods/ava-voice (%v)", rel, err)
 		}
 	}
 	// And nothing runnable in the folder is missing from the embed.
-	err = filepath.WalkDir(filepath.Join("..", "..", "mods", "sheepdog"), func(p string, d os.DirEntry, err error) error {
+	err = filepath.WalkDir(filepath.Join("..", "..", "mods", "ava-voice"), func(p string, d os.DirEntry, err error) error {
 		if err != nil || d.IsDir() {
 			return err
 		}
-		rel, _ := filepath.Rel(filepath.Join("..", "..", "mods", "sheepdog"), p)
+		rel, _ := filepath.Rel(filepath.Join("..", "..", "mods", "ava-voice"), p)
 		rel = filepath.ToSlash(rel)
 		if strings.HasSuffix(rel, ".test.mjs") || rel == "README.md" || rel == ".gitignore" {
 			return nil
 		}
 		if _, ok := emb[rel]; !ok {
-			t.Errorf("%s is in mods/sheepdog but not embedded", rel)
+			t.Errorf("%s is in mods/ava-voice but not embedded", rel)
 		}
 		return nil
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
-	layout, err := os.ReadFile(filepath.Join("..", "..", "sheepdog-layout", "layouts", "sheepdog.json"))
+	layout, err := os.ReadFile(filepath.Join("..", "..", "ava-voice-layout", "layouts", "ava-voice.json"))
 	if err != nil || string(layout) != string(src.Layout) {
-		t.Errorf("layout differs from sheepdog-layout (%v)", err)
+		t.Errorf("layout differs from ava-voice-layout (%v)", err)
 	}
 }
 
@@ -512,12 +512,12 @@ func TestFactoryModFollowsThePanel(t *testing.T) {
 	home := t.TempDir()
 	src := func(main, version string) Source {
 		p := panelFS(main, "")
-		p["mods/sheepdog/mod.js"] = &fstest.MapFile{Data: []byte(`export const MOD = "sheepdog";`)}
+		p["mods/ava-voice/mod.js"] = &fstest.MapFile{Data: []byte(`export const MOD = "ava-voice";`)}
 		return Source{Panel: p, Version: version, Variant: modcopy.Factory}
 	}
 	// A gallery copy setup never recorded is the person's: the daemon and
 	// uninstall leave it alone.
-	dir := filepath.Join(home, "mods", "sheepdog-factory")
+	dir := filepath.Join(home, "mods", "ava-voice-factory")
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -531,7 +531,7 @@ func TestFactoryModFollowsThePanel(t *testing.T) {
 	if err != nil || read(t, filepath.Join(dir, "main.js")) != "gallery main" {
 		t.Fatalf("uninstall touched an unrecorded copy: %v", err)
 	}
-	if want := "kept " + dir + " (not installed by sheepdog setup)"; !slices.Contains(plan.Kept, want) {
+	if want := "kept " + dir + " (not installed by ava-voice setup)"; !slices.Contains(plan.Kept, want) {
 		t.Fatalf("kept = %q, want %q", plan.Kept, want)
 	}
 	if err := Install(home, src("old main", "v1.0.0")); err != nil {
@@ -547,13 +547,13 @@ func TestFactoryModFollowsThePanel(t *testing.T) {
 	if got := read(t, filepath.Join(dir, "main.js")); got != "new main" {
 		t.Fatalf("main.js = %q", got)
 	}
-	if got := read(t, filepath.Join(dir, "mod.js")); !strings.Contains(got, `MOD = "sheepdog-factory"`) {
+	if got := read(t, filepath.Join(dir, "mod.js")); !strings.Contains(got, `MOD = "ava-voice-factory"`) {
 		t.Fatalf("mod.js = %q", got)
 	}
 	if got := read(t, filepath.Join(dir, "mod.json")); !strings.Contains(got, `"place": "none"`) {
 		t.Fatalf("mod.json = %q", got)
 	}
-	if _, err := os.Stat(filepath.Join(home, "mods", "sheepdog")); !os.IsNotExist(err) {
+	if _, err := os.Stat(filepath.Join(home, "mods", "ava-voice")); !os.IsNotExist(err) {
 		t.Fatalf("the panel's folder was created: %v", err)
 	}
 	if _, err := Uninstall(home, Source{}, false); err != nil {

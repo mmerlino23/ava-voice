@@ -69,7 +69,7 @@ func sawTransition(mu *sync.Mutex, transitions *[]herdr.Transition, pane string,
 }
 
 func TestFactoryQuietSurvivesTransientSnapshotFailure(t *testing.T) {
-	workerLabels := map[string]string{"sheepdog.project": "demo", "sheepdog.role": "worker"}
+	workerLabels := map[string]string{"ava-voice.project": "demo", "ava-voice.role": "worker"}
 
 	t.Run("FleetAgentDetected", func(t *testing.T) {
 		fn := &fakeNotifier{}
@@ -165,7 +165,7 @@ func TestFactoryQuietSurvivesTransientSnapshotFailure(t *testing.T) {
 		gotTransitions := append([]herdr.Transition(nil), transitions...)
 		mu.Unlock()
 		for _, tr := range gotTransitions {
-			if tr.PaneID == pane && (tr.Labels["sheepdog.project"] != "demo" || tr.Labels["sheepdog.role"] != "worker") {
+			if tr.PaneID == pane && (tr.Labels["ava-voice.project"] != "demo" || tr.Labels["ava-voice.role"] != "worker") {
 				t.Errorf("transition emitted without factory worker labels: %+v", tr)
 			}
 		}
@@ -316,7 +316,7 @@ func TestFactoryQuietSurvivesTransientSnapshotFailure(t *testing.T) {
 		gotTransitions := append([]herdr.Transition(nil), transitions...)
 		mu.Unlock()
 		for _, tr := range gotTransitions {
-			if tr.PaneID == pane && (tr.Labels["sheepdog.project"] != "demo" || tr.Labels["sheepdog.role"] != "worker") {
+			if tr.PaneID == pane && (tr.Labels["ava-voice.project"] != "demo" || tr.Labels["ava-voice.role"] != "worker") {
 				t.Errorf("post-release transition emitted without factory worker labels: %+v", tr)
 			}
 		}

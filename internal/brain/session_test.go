@@ -112,7 +112,7 @@ func TestReadSessionMissingAndBadSource(t *testing.T) {
 		braintest.Step{Calls: []*genai.FunctionCall{braintest.FC(ToolReadScreen, map[string]any{"agent": "docs", "source": "diary"})}},
 		braintest.Step{Text: braintest.Reply("I cannot read its record.", "")},
 	), nil)
-	h.host.SessionErr = errors.New("no session record for docs: unsupported_kind (this kind of agent keeps no session record sheepdog can read)")
+	h.host.SessionErr = errors.New("no session record for docs: unsupported_kind (this kind of agent keeps no session record ava-voice can read)")
 	if _, err := h.ask("what exactly did docs say?", ""); err != nil {
 		t.Fatal(err)
 	}

@@ -468,7 +468,7 @@ func TestSetupShell(t *testing.T) {
 		t.Error("not applied")
 	}
 	env, _ := os.ReadFile(f.env)
-	if !strings.Contains(string(env), "SHEEPDOG_WEB_SHELL=false") {
+	if !strings.Contains(string(env), "AVA_VOICE_WEB_SHELL=false") {
 		t.Errorf("env file = %q", env)
 	}
 	var st SetupState

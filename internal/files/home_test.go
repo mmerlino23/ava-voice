@@ -33,7 +33,7 @@ func TestCheckRootReasons(t *testing.T) {
 	home := filepath.Join(base, "home")
 	project := filepath.Join(home, "project")
 	sshDir := filepath.Join(home, ".ssh")
-	data := filepath.Join(base, "var", "sheepdog")
+	data := filepath.Join(base, "var", "ava-voice")
 	dataSub := filepath.Join(data, "brain")
 	for _, d := range []string{project, sshDir, dataSub} {
 		if err := os.MkdirAll(d, 0o755); err != nil {

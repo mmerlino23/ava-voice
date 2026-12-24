@@ -13,14 +13,14 @@ func TestVersionString(t *testing.T) {
 			version: "dev",
 			commit:  "none",
 			date:    "unknown",
-			want:    "sheepdog dev (commit none, built unknown)",
+			want:    "ava-voice dev (commit none, built unknown)",
 		},
 		{
 			name:    "release build",
 			version: "v1.2.3",
 			commit:  "abc1234",
 			date:    "2026-09-17",
-			want:    "sheepdog v1.2.3 (commit abc1234, built 2026-09-17)",
+			want:    "ava-voice v1.2.3 (commit abc1234, built 2026-09-17)",
 		},
 	}
 

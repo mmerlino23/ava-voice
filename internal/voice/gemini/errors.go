@@ -29,7 +29,7 @@ type HandshakeError struct {
 
 func (e *HandshakeError) Error() string {
 	if e.Status == 404 {
-		return "Google has no Gemini Live at the address this version of Sheepdog uses, HTTP 404: update Sheepdog; your key is not the cause"
+		return "Google has no Gemini Live at the address this version of Ava Voice uses, HTTP 404: update Ava Voice; your key is not the cause"
 	}
 	hint := ""
 	if e.Status == 401 || e.Status == 403 {

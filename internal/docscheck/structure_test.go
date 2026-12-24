@@ -69,7 +69,7 @@ func TestEveryUserPageIsInTheIndex(t *testing.T) {
 // which is how Show screen stayed "coming" after it shipped.
 func TestNoComingAfterShipping(t *testing.T) {
 	root := repoRoot(t)
-	coming := regexp.MustCompile(`(?i)coming (in|with) (the|a) next (app |sheepdog )?(version|release|update)|coming soon`)
+	coming := regexp.MustCompile(`(?i)coming (in|with) (the|a) next (app |ava-voice )?(version|release|update)|coming soon`)
 	var files []string
 	for _, f := range userDocs(t, root) {
 		if !filepath.IsAbs(f) {
@@ -128,7 +128,7 @@ func TestPairingStartsWithPhoneAccess(t *testing.T) {
 			checked++
 			lower := strings.ToLower(section)
 			access := strings.Index(lower, "phone access")
-			code := strings.Index(lower, "sheepdog pair")
+			code := strings.Index(lower, "ava-voice pair")
 			if access < 0 || (code >= 0 && code < access) {
 				t.Errorf("%s %q: name phone access before the pairing code", rel, heading)
 			}

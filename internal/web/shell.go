@@ -282,7 +282,7 @@ func (s *Server) handleSetupShell(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "bad body: "+err.Error())
 		return
 	}
-	if err := onboard.UpsertEnvFile(s.deps.Setup.EnvPath, map[string]string{"SHEEPDOG_WEB_SHELL": strconv.FormatBool(req.Enable)}); err != nil {
+	if err := onboard.UpsertEnvFile(s.deps.Setup.EnvPath, map[string]string{"AVA_VOICE_WEB_SHELL": strconv.FormatBool(req.Enable)}); err != nil {
 		writeError(w, http.StatusInternalServerError, err.Error())
 		return
 	}

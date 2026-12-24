@@ -35,7 +35,7 @@ func TestSimFaultsHitTheirTurns(t *testing.T) {
 	}
 	var heard []string
 	for _, l := range run.Transcript {
-		if l.Who == "sheepdog" {
+		if l.Who == "ava-voice" {
 			heard = append(heard, l.Text)
 		}
 	}

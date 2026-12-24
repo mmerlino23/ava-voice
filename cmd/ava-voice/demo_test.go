@@ -21,7 +21,7 @@ import (
 )
 
 func TestDemoRefuses(t *testing.T) {
-	for _, k := range []string{"GEMINI_API_KEY", "GEMINI_API_KEY_1", "OPENAI_API_KEY", "SHEEPDOG_GEMINI_BACKEND"} {
+	for _, k := range []string{"GEMINI_API_KEY", "GEMINI_API_KEY_1", "OPENAI_API_KEY", "AVA_VOICE_GEMINI_BACKEND"} {
 		t.Setenv(k, "")
 	}
 	dir := t.TempDir()
@@ -71,7 +71,7 @@ func TestHasVoiceKey(t *testing.T) {
 // without a key but for env, until it said how to end it.
 func startTestDemo(t *testing.T, env map[string]string, args ...string) (base, home string, out *syncBuffer, stop func() int) {
 	t.Helper()
-	for _, k := range []string{"GEMINI_API_KEY", "GEMINI_API_KEY_1", "OPENAI_API_KEY", "SHEEPDOG_GEMINI_BACKEND", "SHEEPDOG_VOICE_ENABLED", "SHEEPDOG_VOICE_PROVIDER", "SHEEPDOG_BRAIN_PROVIDER"} {
+	for _, k := range []string{"GEMINI_API_KEY", "GEMINI_API_KEY_1", "OPENAI_API_KEY", "AVA_VOICE_GEMINI_BACKEND", "AVA_VOICE_VOICE_ENABLED", "AVA_VOICE_VOICE_PROVIDER", "AVA_VOICE_BRAIN_PROVIDER"} {
 		t.Setenv(k, "") // restored at the end
 		_ = os.Unsetenv(k)
 	}

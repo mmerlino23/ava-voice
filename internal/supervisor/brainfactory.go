@@ -64,7 +64,7 @@ func (h brainHost) roster() brainRoster {
 	heads := h.projectHeads()
 	r := brainRoster{heads: map[string]factory.ProjectHead{}, coordinators: map[string]state.Agent{}}
 	r.listed = slices.DeleteFunc(rows, func(row state.Agent) bool {
-		return row.Labels["sheepdog.project"] != "" || slices.ContainsFunc(heads, func(p factory.ProjectHead) bool {
+		return row.Labels["ava-voice.project"] != "" || slices.ContainsFunc(heads, func(p factory.ProjectHead) bool {
 			return p.CoordinatorPane == row.PaneID
 		})
 	})
@@ -93,8 +93,8 @@ func projectRow(p factory.ProjectHead) state.Agent {
 
 func blockedCoordinator(p factory.ProjectHead, row state.Agent) bool {
 	return p.State == "running" && row.PaneID != "" && p.CoordinatorPane == row.PaneID &&
-		row.State == herdr.StateBlocked && cmp.Or(row.Labels["sheepdog.project"], p.ID) == p.ID &&
-		cmp.Or(row.Labels["sheepdog.role"], flow.RoleCoordinator) == flow.RoleCoordinator
+		row.State == herdr.StateBlocked && cmp.Or(row.Labels["ava-voice.project"], p.ID) == p.ID &&
+		cmp.Or(row.Labels["ava-voice.role"], flow.RoleCoordinator) == flow.RoleCoordinator
 }
 
 func (h brainHost) projectHeads() []factory.ProjectHead {

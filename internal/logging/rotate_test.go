@@ -9,7 +9,7 @@ import (
 )
 
 func TestRotatingFileRotatesBySizeAndKeepsMaxFiles(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "logs", "sheepdog.log")
+	path := filepath.Join(t.TempDir(), "logs", "ava-voice.log")
 	r, err := OpenRotating(path, 200, 2)
 	if err != nil {
 		t.Fatal(err)

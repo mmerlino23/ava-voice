@@ -70,7 +70,7 @@ func TestDocFacts(t *testing.T) {
 	// Finding #4, #6, #7: docs/quick-start.md and docs/models.md.
 	qsDoc := read("docs/quick-start.md")
 	mustContain("docs/quick-start.md", qsDoc, "Free trial")
-	mustNotContain("docs/quick-start.md", qsDoc, "install.sh | sh\nsheepdog setup")
+	mustNotContain("docs/quick-start.md", qsDoc, "install.sh | sh\nava-voice setup")
 
 	modDoc := read("docs/models.md")
 	mustContain("docs/models.md", modDoc, "Free trial")

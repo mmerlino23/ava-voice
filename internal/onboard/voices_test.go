@@ -30,7 +30,7 @@ func TestVoiceNamesAndValidation(t *testing.T) {
 	}
 	for m, want := range map[string]bool{
 		"gemini-3.8-live": true, "gemini-live-1": true, "gpt-live-1": true, "models/gemini-x_1.2": true,
-		"": false, "a model": false, "x\nSHEEPDOG_WEB_BIND=0.0.0.0": false, `x"y`: false, "-x": false, strings.Repeat("a", 101): false,
+		"": false, "a model": false, "x\nAVA_VOICE_WEB_BIND=0.0.0.0": false, `x"y`: false, "-x": false, strings.Repeat("a", 101): false,
 	} {
 		if ValidModelName(m) != want {
 			t.Errorf("ValidModelName(%q) = %v", m, !want)

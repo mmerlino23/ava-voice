@@ -78,7 +78,7 @@ func filesStatus(err error) (status int, reason, message string) {
 	case errors.Is(err, files.ErrHomeRoot):
 		return http.StatusForbidden, "home_root", "home folder cannot be browsed"
 	case errors.Is(err, files.ErrPrivateRoot):
-		return http.StatusForbidden, "private_root", "sheepdog data folder cannot be browsed"
+		return http.StatusForbidden, "private_root", "ava-voice data folder cannot be browsed"
 	case errors.Is(err, files.ErrSensitive):
 		return http.StatusForbidden, "sensitive", "hidden for safety"
 	case errors.Is(err, files.ErrNotFile):

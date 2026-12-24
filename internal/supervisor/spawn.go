@@ -281,7 +281,7 @@ func spaceDir(snap herdr.Snapshot, id string) (spawnDir, error) {
 		}
 	}
 	if first.PaneID == "" && remote != "" {
-		return spawnDir{}, fmt.Errorf("the space %s is on %s; Sheepdog cannot start an agent there yet", label, remote)
+		return spawnDir{}, fmt.Errorf("the space %s is on %s; Ava Voice cannot start an agent there yet", label, remote)
 	}
 	if first.PaneID == "" {
 		return spawnDir{}, fmt.Errorf("%w: %s", ErrNoSuchSpace, id)
@@ -719,7 +719,7 @@ func (s *Supervisor) userDirError(reason, dir string, err error) error {
 	if s.cfg.OpenFolder != "" {
 		how = "To use it, run this in a terminal on your computer, then try again: " + s.cfg.OpenFolder + " '" + strings.ReplaceAll(dir, "'", `'\''`) + "'"
 	}
-	return fmt.Errorf("%w: Sheepdog starts agents only inside your project folders or in a folder that is open in herdr, and %s is neither. %s", brain.ErrNotPermitted, dir, how)
+	return fmt.Errorf("%w: Ava Voice starts agents only inside your project folders or in a folder that is open in herdr, and %s is neither. %s", brain.ErrNotPermitted, dir, how)
 }
 
 // expandHome trims dir and turns a leading ~ into the home folder.

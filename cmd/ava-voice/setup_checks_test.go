@@ -29,7 +29,7 @@ func TestSetupRefusesATakenPort(t *testing.T) {
 			t.Setenv("DEEPSEEK_API_KEY", "sk-deepseek-test-0123456789")
 			srv := httptest.NewServer(http.NotFoundHandler()) // another program
 			t.Cleanup(srv.Close)
-			t.Setenv("SHEEPDOG_WEB_PORT", srv.URL[strings.LastIndex(srv.URL, ":")+1:])
+			t.Setenv("AVA_VOICE_WEB_PORT", srv.URL[strings.LastIndex(srv.URL, ":")+1:])
 			origDisplay, origOpen := hasDisplay, openBrowser
 			t.Cleanup(func() { hasDisplay, openBrowser = origDisplay, origOpen })
 			hasDisplay = func() bool { return true }
@@ -56,15 +56,15 @@ func TestSetupTurnsOffOnATakenPort(t *testing.T) {
 			t.Setenv("DEEPSEEK_API_KEY", "sk-deepseek-test-0123456789")
 			srv := httptest.NewServer(http.NotFoundHandler())
 			t.Cleanup(srv.Close)
-			t.Setenv("SHEEPDOG_WEB_PORT", srv.URL[strings.LastIndex(srv.URL, ":")+1:])
+			t.Setenv("AVA_VOICE_WEB_PORT", srv.URL[strings.LastIndex(srv.URL, ":")+1:])
 			cfg := filepath.Join(dir, "config.toml")
 			if err := os.WriteFile(cfg, nil, 0o600); err != nil {
 				t.Fatal(err)
 			}
 			var out, errb strings.Builder
 			code := runSetup(context.Background(), []string{"--non-interactive", "--config", cfg, flag, "off"}, strings.NewReader(""), &out, &errb)
-			started := strings.Contains(strings.Join(*calls, "\n"), "start sheepdog")
-			if code != 0 || started || !strings.Contains(out.String(), "Not starting sheepdog: another program has its port.") {
+			started := strings.Contains(strings.Join(*calls, "\n"), "start ava-voice")
+			if code != 0 || started || !strings.Contains(out.String(), "Not starting ava-voice: another program has its port.") {
 				t.Errorf("exit %d, calls %q\n%s\n%s", code, *calls, out.String(), errb.String())
 			}
 		})
@@ -98,7 +98,7 @@ func TestLifecycleSaysConfigIsIgnored(t *testing.T) {
 					runs = theirs
 				}
 				home, _ := serviceHome()
-				spec := service.Spec{OS: runtimeGOOS, Home: home, Binary: "/usr/local/bin/sheepdog", EnvFile: filepath.Join(dir, ".env"), ConfigPath: runs}
+				spec := service.Spec{OS: runtimeGOOS, Home: home, Binary: "/usr/local/bin/ava-voice", EnvFile: filepath.Join(dir, ".env"), ConfigPath: runs}
 				unit, err := spec.Render()
 				if err := errors.Join(err, os.MkdirAll(filepath.Dir(spec.UnitPath()), 0o755), os.WriteFile(spec.UnitPath(), unit, 0o644)); err != nil {
 					t.Fatal(err)

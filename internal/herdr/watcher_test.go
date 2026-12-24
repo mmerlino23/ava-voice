@@ -76,13 +76,13 @@ func expectTransition(t *testing.T, ch <-chan herdr.Transition, from, to herdr.S
 
 func TestWatcherBootstrapAndImmediateStates(t *testing.T) {
 	srv := herdrtest.New(t)
-	srv.SetWorkspace(herdr.WorkspaceInfo{WorkspaceID: "w5", Label: "sheepdog-recon"})
+	srv.SetWorkspace(herdr.WorkspaceInfo{WorkspaceID: "w5", Label: "ava-voice-recon"})
 	srv.SetAgent(codexAgent())
 	w, _, _ := startWatcher(t, srv, time.Hour, 1)
 	ch := w.Transitions()
 
 	tr := expectTransition(t, ch, "", herdr.StateIdle)
-	if tr.PaneID != "w5:p1" || tr.Agent != "codex" || tr.Name != "recon" || tr.WorkspaceLabel != "sheepdog-recon" || tr.Source != "snapshot" {
+	if tr.PaneID != "w5:p1" || tr.Agent != "codex" || tr.Name != "recon" || tr.WorkspaceLabel != "ava-voice-recon" || tr.Source != "snapshot" {
 		t.Errorf("bootstrap transition = %+v", tr)
 	}
 
@@ -320,7 +320,7 @@ func TestWatcherFreshAgentAfterReleaseStartsUnknown(t *testing.T) {
 // edges are reported as they happened.
 func TestWatcherReplayFixture(t *testing.T) {
 	srv := herdrtest.New(t)
-	srv.SetWorkspace(herdr.WorkspaceInfo{WorkspaceID: "w5", Label: "sheepdog-recon"})
+	srv.SetWorkspace(herdr.WorkspaceInfo{WorkspaceID: "w5", Label: "ava-voice-recon"})
 	srv.SetAgent(herdr.AgentInfo{PaneID: "w5:p1", WorkspaceID: "w5", Status: herdr.StateUnknown})
 	w, log, _ := startWatcher(t, srv, time.Hour, 1)
 	ch := w.Transitions()
@@ -383,7 +383,7 @@ func TestWatcherInjectAfterStopDoesNotBlock(t *testing.T) {
 // but does get its subscription; a changed state is a normal transition.
 func TestWatcherKnownPanesReconciledBySnapshot(t *testing.T) {
 	srv := herdrtest.New(t)
-	srv.SetWorkspace(herdr.WorkspaceInfo{WorkspaceID: "w5", Label: "sheepdog-recon"})
+	srv.SetWorkspace(herdr.WorkspaceInfo{WorkspaceID: "w5", Label: "ava-voice-recon"})
 	srv.SetAgent(codexAgent()) // w5:p1 idle
 	c, log := newClient(t, srv)
 	w := herdr.NewWatcher(c, herdr.WatcherConfig{
@@ -413,7 +413,7 @@ func TestWatcherKnownPanesReconciledBySnapshot(t *testing.T) {
 // (the daemon watchdog's herdr probe).
 func TestWatcherLastBeat(t *testing.T) {
 	srv := herdrtest.New(t)
-	srv.SetWorkspace(herdr.WorkspaceInfo{WorkspaceID: "w5", Label: "sheepdog-recon"})
+	srv.SetWorkspace(herdr.WorkspaceInfo{WorkspaceID: "w5", Label: "ava-voice-recon"})
 	srv.SetAgent(codexAgent())
 	w, _, _ := startWatcher(t, srv, time.Hour, 1)
 	ch := w.Transitions()

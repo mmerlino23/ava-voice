@@ -109,7 +109,7 @@ func TestReportNeverContainsSecrets(t *testing.T) {
 				t.Errorf("part of %s leaked into the report", k)
 			}
 		}
-		for _, want := range []string{"## sheepdog diagnostic report", "### Versions", "### Doctor", "### Status", "### Runtime log", "names only): ", "OPENAI_API_KEY", "VERTEX_PROJECT", "[REDACTED]", "voice.connect_error", "the gateway does not answer", "gateway_key is damaged", "no plan can be sent, shown or started: " + filepath.Join(data, "plans.json")} {
+		for _, want := range []string{"## ava-voice diagnostic report", "### Versions", "### Doctor", "### Status", "### Runtime log", "names only): ", "OPENAI_API_KEY", "VERTEX_PROJECT", "[REDACTED]", "voice.connect_error", "the gateway does not answer", "gateway_key is damaged", "no plan can be sent, shown or started: " + filepath.Join(data, "plans.json")} {
 			if !strings.Contains(report, want) {
 				t.Errorf("report lacks %q", want)
 			}
@@ -161,7 +161,7 @@ func TestReportIncludesServicePATHAndEnvOverrideChecks(t *testing.T) {
 	}
 	t.Setenv("HOME", home)
 	t.Setenv("HC_SESSION", "custom-session")
-	t.Setenv("SHEEPDOG_ASSISTANTS_GATEWAY_URL", "") // else doctor asks the real one
+	t.Setenv("AVA_VOICE_ASSISTANTS_GATEWAY_URL", "") // else doctor asks the real one
 
 	old := onboardEndpoints
 	onboardEndpoints = func() onboard.Endpoints {
@@ -200,10 +200,10 @@ func TestUpdate(t *testing.T) {
 	oldDir := updateDataDir
 	t.Cleanup(func() { updateDataDir = oldDir })
 	updateDataDir = func() string { return cache }
-	osExecutable = func() (string, error) { return "/opt/homebrew/Cellar/sheepdog/0.1.0/bin/sheepdog", nil }
+	osExecutable = func() (string, error) { return "/opt/homebrew/Cellar/ava-voice/0.1.0/bin/ava-voice", nil }
 	version = "v0.1.0"
 	// Never the user's daemon on the default port, never the real brew.
-	t.Setenv("SHEEPDOG_WEB_PORT", fmt.Sprint(freePort(t)))
+	t.Setenv("AVA_VOICE_WEB_PORT", fmt.Sprint(freePort(t)))
 	brewLog := fakeUpdateTools(t, "v0.2.0")
 
 	status, body = 404, `{"message":"Not Found"}`
@@ -213,7 +213,7 @@ func TestUpdate(t *testing.T) {
 	}
 	status, body = 200, `[{"tag_name":"ios-v9.0.0","html_url":"https://example/ios"},{"tag_name":"v0.2.0","html_url":"https://github.com/kccarlos/herdr-sheepdog/releases/tag/v0.2.0"}]`
 	code, out, _ = runCLI("update")
-	if code != 0 || !strings.Contains(out, "Installing sheepdog v0.2.0 (you have v0.1.0)") || !strings.Contains(out, "sheepdog v0.2.0 is installed; the daemon is not running") {
+	if code != 0 || !strings.Contains(out, "Installing ava-voice v0.2.0 (you have v0.1.0)") || !strings.Contains(out, "ava-voice v0.2.0 is installed; the daemon is not running") {
 		t.Errorf("newer: exit %d %q", code, out)
 	}
 	if b, _ := os.ReadFile(brewLog); !strings.HasPrefix(string(b), "brew update\nbrew upgrade kccarlos/tap/sheepdog\n") {
@@ -233,16 +233,16 @@ func TestDetectInstallAndUpgradeSteps(t *testing.T) {
 	plugin := t.TempDir()
 	_ = os.MkdirAll(filepath.Join(plugin, "bin"), 0o755)
 	_ = os.WriteFile(filepath.Join(plugin, "herdr-plugin.toml"), nil, 0o644)
-	_ = os.WriteFile(filepath.Join(plugin, "bin", "sheepdog"), nil, 0o755)
-	if m := detectInstall(filepath.Join(plugin, "bin", "sheepdog")); m.Kind != "herdr plugin" || upgradeSteps(m)[0] != "herdr plugin update kccarlos.sheepdog" {
+	_ = os.WriteFile(filepath.Join(plugin, "bin", "ava-voice"), nil, 0o755)
+	if m := detectInstall(filepath.Join(plugin, "bin", "ava-voice")); m.Kind != "herdr plugin" || upgradeSteps(m)[0] != "herdr plugin update kccarlos.sheepdog" {
 		t.Errorf("plugin: %+v", m)
 	}
-	if m := detectInstall("/opt/homebrew/Cellar/sheepdog/0.1.0/bin/sheepdog"); m.Kind != "homebrew" {
+	if m := detectInstall("/opt/homebrew/Cellar/ava-voice/0.1.0/bin/ava-voice"); m.Kind != "homebrew" {
 		t.Errorf("brew: %+v", m)
 	}
 	home := t.TempDir()
 	t.Setenv("HOME", home)
-	defaultBinary := detectInstall(filepath.Join(home, ".local", "bin", "sheepdog"))
+	defaultBinary := detectInstall(filepath.Join(home, ".local", "bin", "ava-voice"))
 	wantCommand := "curl -fsSL " + installScriptURL + " | sh"
 	if defaultBinary.Kind != "binary" || upgradeCommand(defaultBinary) != wantCommand {
 		t.Errorf("default binary: %+v, command %q", defaultBinary, upgradeCommand(defaultBinary))
@@ -250,8 +250,8 @@ func TestDetectInstallAndUpgradeSteps(t *testing.T) {
 	if steps := upgradeSteps(defaultBinary); len(steps) != 1 || steps[0] != wantCommand {
 		t.Errorf("default binary steps: %q", steps)
 	}
-	customBinary := detectInstall(filepath.Join(home, "opt", "bin", "sheepdog"))
-	wantCommand = "SHEEPDOG_INSTALL_DIR=" + filepath.Join(home, "opt", "bin") + " " + wantCommand
+	customBinary := detectInstall(filepath.Join(home, "opt", "bin", "ava-voice"))
+	wantCommand = "AVA_VOICE_INSTALL_DIR=" + filepath.Join(home, "opt", "bin") + " " + wantCommand
 	if got := upgradeCommand(customBinary); got != wantCommand {
 		t.Errorf("custom binary command = %q, want %q", got, wantCommand)
 	}

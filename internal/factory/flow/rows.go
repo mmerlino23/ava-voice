@@ -460,9 +460,9 @@ func n5Why(taskID string, acts []Act, fk string) string {
 	}
 	cmd := fmt.Sprintf("task retry %s --why \"<why>\"", taskID)
 	if words != "" {
-		return fmt.Sprintf("%s failed (%s): %s; run `sheepdog factory %s`", fk, cls, words, cmd)
+		return fmt.Sprintf("%s failed (%s): %s; run `ava-voice factory %s`", fk, cls, words, cmd)
 	}
-	return fmt.Sprintf("%s failed (%s); run `sheepdog factory %s`", fk, cls, cmd)
+	return fmt.Sprintf("%s failed (%s); run `ava-voice factory %s`", fk, cls, cmd)
 }
 
 // TaskRows is the task table in design.md section 4's order, using EnsureRun
@@ -492,7 +492,7 @@ var TaskRows = []Row[In]{
 		return say("parked")(in)
 	}},
 	{ID: "N4", WaitsOn: "the coordinator", Stage: "blocked_or_failed", When: func(in In) bool { return prClosed(in) && !parkedStopExhausted(in) }, Then: func(in In) Decision {
-		return say(fmt.Sprintf("the PR was closed without merging (never reopened; run `sheepdog factory task retry %s --why \"<why>\"` to start a new attempt)", in.Task.ID), once(in.acts(), key(AskWake, "pr_closed")))(in)
+		return say(fmt.Sprintf("the PR was closed without merging (never reopened; run `ava-voice factory task retry %s --why \"<why>\"` to start a new attempt)", in.Task.ID), once(in.acts(), key(AskWake, "pr_closed")))(in)
 	}},
 	{ID: "N5", WaitsOn: "the coordinator", Stage: "blocked_or_failed", When: func(in In) bool { return n5Key(in) != "" }, Then: func(in In) Decision {
 		fk := n5Key(in)
@@ -754,7 +754,7 @@ func mergeLeftOpen(in In, why string) Decision {
 	if a == nil || a.Result != "done" || in.Now.Sub(a.At) < checksGrace(in) {
 		return say(why)(in)
 	}
-	return say(fmt.Sprintf("a merge was asked for H and the PR is still open past checks_grace_minutes: check it on GitHub (in a merge queue it can take longer: leave it there); to ask again, run `sheepdog factory task retry %s --why \"<why>\"`", in.Task.ID),
+	return say(fmt.Sprintf("a merge was asked for H and the PR is still open past checks_grace_minutes: check it on GitHub (in a merge queue it can take longer: leave it there); to ask again, run `ava-voice factory task retry %s --why \"<why>\"`", in.Task.ID),
 		once(SinceRetry(in.acts()), key(AskWake, "merge_open", h)))(in)
 }
 
@@ -763,7 +763,7 @@ func pushPRDecision(in In, wait bool, why string) Decision {
 		return Decision{Why: "GitHub did not answer: wait for a snapshot", Hold: true}
 	}
 	if in.Facts.PR.OtherBase != "" {
-		return say(fmt.Sprintf("PR #%d targets base %q instead of the project base: waiting (run `sheepdog factory task retry %s --why \"<why>\"` to start a new attempt)",
+		return say(fmt.Sprintf("PR #%d targets base %q instead of the project base: waiting (run `ava-voice factory task retry %s --why \"<why>\"` to start a new attempt)",
 			in.Facts.PR.Number, in.Facts.PR.OtherBase, in.Task.ID), once(SinceRetry(in.acts()), key(AskWake, "pr_other_base", in.Facts.PR.Number, in.Facts.PR.OtherBase)))(in)
 	}
 	return say(why, ensure(in, key(AskPushPR, headH(in))))(in)
@@ -798,7 +798,7 @@ func N7Why(in In, wake bool) string {
 		msg = fmt.Sprintf("worktree tip %s diverged from H %s — restore branch %s (never rebase or force-push)", in.Facts.Tip, h, branch)
 	}
 	if wake {
-		return fmt.Sprintf("%s and still holds after the worker's turn: run `sheepdog factory task say %s --why \"<message>\"` then `sheepdog factory task retry %s --why \"<why>\"`", msg, in.Task.ID, in.Task.ID)
+		return fmt.Sprintf("%s and still holds after the worker's turn: run `ava-voice factory task say %s --why \"<message>\"` then `ava-voice factory task retry %s --why \"<why>\"`", msg, in.Task.ID, in.Task.ID)
 	}
 	return msg
 }

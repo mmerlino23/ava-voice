@@ -31,7 +31,7 @@ import (
 func lastCoordStartupPrompt(t *testing.T, runs []hc.RunParams) string {
 	t.Helper()
 	for i := len(runs) - 1; i >= 0; i-- {
-		if runs[i].Labels["sheepdog.role"] == flow.RoleCoordinator && len(runs[i].Argv) > 0 {
+		if runs[i].Labels["ava-voice.role"] == flow.RoleCoordinator && len(runs[i].Argv) > 0 {
 			return strings.TrimPrefix(runs[i].Argv[len(runs[i].Argv)-1], "-i=")
 		}
 	}

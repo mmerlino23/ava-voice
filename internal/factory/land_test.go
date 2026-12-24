@@ -43,9 +43,9 @@ func newLanding(t *testing.T) *landing {
 	srv := hctest.New(t)
 	l := &landing{t: t, srv: srv, client: hc.NewClient(srv.Path), paths: testPaths(t), log: &bytes.Buffer{}, revToks: map[string]string{}}
 	srv.OnRun = func(term hc.Terminal, p hc.RunParams) {
-		if p.Labels["sheepdog.role"] == flow.RoleReviewer {
+		if p.Labels["ava-voice.role"] == flow.RoleReviewer {
 			l.revMu.Lock()
-			l.revToks[term.Address] = p.Env["SHEEPDOG_RUN_TOKEN"]
+			l.revToks[term.Address] = p.Env["AVA_VOICE_RUN_TOKEN"]
 			l.revMu.Unlock()
 		}
 	}

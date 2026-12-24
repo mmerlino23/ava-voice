@@ -32,13 +32,13 @@ func TestMain(m *testing.M) {
 	// No doctor check may reach a sheepdog running on this machine.
 	onboard.DialPort = func(network, addr string, d time.Duration) (net.Conn, error) {
 		if strings.HasSuffix(addr, fmt.Sprintf(":%d", config.DefaultWebPort)) {
-			panic("a test dialled " + addr + ", the port a live sheepdog listens on: give its config a closed port")
+			panic("a test dialled " + addr + ", the port a live ava-voice listens on: give its config a closed port")
 		}
 		return net.DialTimeout(network, addr, d)
 	}
 	daemon.DialPort = func(ctx context.Context, network, addr string) (net.Conn, error) {
 		if strings.HasSuffix(addr, fmt.Sprintf(":%d", config.DefaultWebPort)) {
-			panic("a test probed " + addr + ", the port a live sheepdog listens on: give its config a closed port")
+			panic("a test probed " + addr + ", the port a live ava-voice listens on: give its config a closed port")
 		}
 		return (&net.Dialer{Timeout: 500 * time.Millisecond}).DialContext(ctx, network, addr)
 	}
@@ -46,14 +46,14 @@ func TestMain(m *testing.M) {
 	dial := web.DialContext
 	web.DialContext = func(ctx context.Context, network, addr string) (net.Conn, error) {
 		if host, _, _ := net.SplitHostPort(addr); host == config.GatewayHost(config.DefaultGatewayURL) {
-			panic("a test dialled the shared gateway, the default: set SHEEPDOG_ASSISTANTS_GATEWAY_URL to nothing")
+			panic("a test dialled the shared gateway, the default: set AVA_VOICE_ASSISTANTS_GATEWAY_URL to nothing")
 		}
 		return dial(ctx, network, addr)
 	}
 	configEnvPath = func() string { return "" }
 	daemonRestartWait = 0 // tests that call a closed port fail at once; postjson_retry_test.go sets its own
 	pinGoCaches()
-	home, err := os.MkdirTemp("", "sheepdog-test-home-")
+	home, err := os.MkdirTemp("", "ava-voice-test-home-")
 	if err != nil {
 		panic(err)
 	}
@@ -83,13 +83,13 @@ func TestMain(m *testing.M) {
 	// no test may see them.
 	for _, kv := range os.Environ() {
 		k, _, _ := strings.Cut(kv, "=")
-		if strings.HasPrefix(k, "SHEEPDOG_") || strings.HasSuffix(k, "_API_KEY") || strings.HasPrefix(k, "GEMINI_API_KEY") || strings.HasPrefix(k, "VERTEX_") {
+		if strings.HasPrefix(k, "AVA_VOICE_") || strings.HasSuffix(k, "_API_KEY") || strings.HasPrefix(k, "GEMINI_API_KEY") || strings.HasPrefix(k, "VERTEX_") {
 			_ = os.Unsetenv(k)
 		}
 	}
 	// The default push mode is the deployed shared relay: keep doctor and
 	// setup checks from calling it over the network.
-	_ = os.Setenv("SHEEPDOG_PUSH_MODE", "off")
+	_ = os.Setenv("AVA_VOICE_PUSH_MODE", "off")
 	// No test asks GitHub: the daily check points at a closed port.
 	releaseAPI = "http://127.0.0.1:9"
 	code := m.Run()

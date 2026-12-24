@@ -144,8 +144,8 @@ func (a *App) herdrOverride() string {
 	if a.opts.Herdr != HerdrSocket {
 		return "set by --herdr=" + a.opts.Herdr
 	}
-	if v, ok := os.LookupEnv("SHEEPDOG_HERDR_BACKEND"); ok && strings.TrimSpace(v) != "" && !slices.Contains(a.opts.EnvFileNames, "SHEEPDOG_HERDR_BACKEND") {
-		return "set by SHEEPDOG_HERDR_BACKEND in the environment"
+	if v, ok := os.LookupEnv("AVA_VOICE_HERDR_BACKEND"); ok && strings.TrimSpace(v) != "" && !slices.Contains(a.opts.EnvFileNames, "AVA_VOICE_HERDR_BACKEND") {
+		return "set by AVA_VOICE_HERDR_BACKEND in the environment"
 	}
 	return ""
 }

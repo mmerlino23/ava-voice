@@ -108,7 +108,7 @@ func TestPlanReviewSlotProbeExcludesUnreviewed(t *testing.T) {
 
 	wt1, br1, c1 := makeSlotWorktree(t, w.ctx, w.paths, w.repo, w.id, "T1", "t1.go")
 	writeOpenPRView(t, gh, 1, c1, pendingRollup)
-	w1, err := startRun(w.ctx, w.client, world.RunSpec{Name: "worker-t1-ci", Cwd: wt1, Argv: []string{"sh"}, Labels: map[string]string{"sheepdog.run": "run-w1"}})
+	w1, err := startRun(w.ctx, w.client, world.RunSpec{Name: "worker-t1-ci", Cwd: wt1, Argv: []string{"sh"}, Labels: map[string]string{"ava-voice.run": "run-w1"}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -116,7 +116,7 @@ func TestPlanReviewSlotProbeExcludesUnreviewed(t *testing.T) {
 
 	w.srv.Add(hc.Terminal{
 		Address: "plan-1", Name: planReviewerName(w.id, 1), State: "live",
-		Labels: map[string]string{"sheepdog.project": w.id, "sheepdog.role": flow.RolePlanReviewer, "sheepdog.run": "run-plan-1"},
+		Labels: map[string]string{"ava-voice.project": w.id, "ava-voice.role": flow.RolePlanReviewer, "ava-voice.run": "run-plan-1"},
 		Status: &hc.Status{App: "claude-code", State: "working"}, Reported: true,
 	})
 	inFlight := []flow.PlanReview{{N: 1, Tasks: []string{"T2"}, Started: w.now, Run: &flow.ReviewRun{Kind: flow.RoundPlan, Round: 1, RunID: "plan-1"}}}

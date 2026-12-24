@@ -232,9 +232,9 @@ func TestCoordinatorEvalFailure(t *testing.T) {
 }
 
 func TestCoordinatorEval(t *testing.T) {
-	out := os.Getenv("SHEEPDOG_COORDINATOR_EVAL")
+	out := os.Getenv("AVA_VOICE_COORDINATOR_EVAL")
 	if out == "" {
-		t.Skip("set SHEEPDOG_COORDINATOR_EVAL to a folder to run Claude on the coordinator's prompt")
+		t.Skip("set AVA_VOICE_COORDINATOR_EVAL to a folder to run Claude on the coordinator's prompt")
 	}
 	if err := os.MkdirAll(out, 0o700); err != nil {
 		t.Fatal(err)
@@ -246,7 +246,7 @@ func TestCoordinatorEval(t *testing.T) {
 	if err := os.WriteFile(results, []byte("case\trun\tresult\tusd\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	runs, _ := strconv.Atoi(os.Getenv("SHEEPDOG_COORDINATOR_EVAL_RUNS"))
+	runs, _ := strconv.Atoi(os.Getenv("AVA_VOICE_COORDINATOR_EVAL_RUNS"))
 	for i, c := range evalCases("", "") {
 		for n := range max(runs, 1) {
 			t.Run(fmt.Sprintf("%s-%d", c.name, n+1), func(t *testing.T) {
@@ -266,7 +266,7 @@ func TestCoordinatorEval(t *testing.T) {
 					t.Fatal(err)
 				}
 				defer func() { _ = raw.Close() }()
-				failure, cost := runCoordinator(t, root, evalCases(filepath.Join(root, "greet"), filepath.Join(root, "sheepdog"))[i], raw)
+				failure, cost := runCoordinator(t, root, evalCases(filepath.Join(root, "greet"), filepath.Join(root, "ava-voice"))[i], raw)
 				res, err := os.OpenFile(results, os.O_APPEND|os.O_WRONLY, 0o600)
 				if err != nil {
 					t.Fatal(err)
@@ -281,7 +281,7 @@ func TestCoordinatorEval(t *testing.T) {
 // evalSetup makes the throwaway repo and the stub sheepdog under root.
 func evalSetup(t *testing.T, root string) (repo, bin string) {
 	t.Helper()
-	repo, bin = filepath.Join(root, "greet"), filepath.Join(root, "sheepdog")
+	repo, bin = filepath.Join(root, "greet"), filepath.Join(root, "ava-voice")
 	script := `mkdir "$1" && cd "$1" && git init -qb main
 printf 'module example.com/greet\n\ngo 1.24\n' > go.mod
 printf 'package main\n\nimport "fmt"\n\nfunc main() { fmt.Println("hello") }\n' > main.go
@@ -318,14 +318,14 @@ func runCoordinator(t *testing.T, root string, c evalCase, raw io.Writer) (strin
 	// The coordinator's default model and effort, with no settings, CLAUDE.md or MCP
 	// servers of whoever runs this (asked on 2026-12-10, Claude saw no instruction file;
 	// with --setting-sources user it saw ~/.claude/CLAUDE.md). stdio sends permission questions here.
-	cmd := exec.CommandContext(ctx, claude, "-p", "--model", "opus", "--effort", "medium", "--max-budget-usd", cmp.Or(os.Getenv("SHEEPDOG_COORDINATOR_EVAL_USD"), "3"),
+	cmd := exec.CommandContext(ctx, claude, "-p", "--model", "opus", "--effort", "medium", "--max-budget-usd", cmp.Or(os.Getenv("AVA_VOICE_COORDINATOR_EVAL_USD"), "3"),
 		"--input-format", "stream-json", "--output-format", "stream-json", "--verbose", "--permission-prompt-tool", "stdio",
 		"--permission-mode", "acceptEdits", "--add-dir", root, "--allowedTools", "Bash("+bin+":*)", "--tools", "Bash,Read,Write,Edit,Glob,Grep,AskUserQuestion",
 		"--setting-sources", "", "--strict-mcp-config", "--disable-slash-commands", "--no-session-persistence")
 	// No run token or daemon socket, and no API key unless asked: the sign-in is the subscription's.
 	cmd.Dir, cmd.Env, cmd.Stderr = repo, []string{"HOME=" + os.Getenv("HOME"), "USER=" + os.Getenv("USER"), "PATH=/usr/bin:/bin",
 		"TMPDIR=" + root, "DISABLE_AUTOUPDATER=1", "CLAUDE_CODE_DISABLE_AUTO_MEMORY=1"}, raw
-	if key := os.Getenv("SHEEPDOG_COORDINATOR_EVAL_KEY"); key != "" {
+	if key := os.Getenv("AVA_VOICE_COORDINATOR_EVAL_KEY"); key != "" {
 		cmd.Env = append(cmd.Env, "ANTHROPIC_API_KEY="+key)
 	}
 	stdin, err := cmd.StdinPipe()

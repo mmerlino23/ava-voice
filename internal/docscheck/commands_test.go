@@ -48,7 +48,7 @@ type docCommand struct {
 // commandsIn returns every `sheepdog …` command a doc shows: lines of its
 // shell code blocks, and inline code spans that start with "sheepdog ".
 func commandsIn(file, md string) []docCommand {
-	md = strings.ReplaceAll(md, "~/.local/bin/sheepdog ", "sheepdog ")
+	md = strings.ReplaceAll(md, "~/.local/bin/ava-voice ", "ava-voice ")
 	var out []docCommand
 	var inline []string
 	add := func(line string, isInline bool) {
@@ -61,7 +61,7 @@ func commandsIn(file, md string) []docCommand {
 			for len(f) > 0 && envAssignRe.MatchString(f[0]) {
 				f = f[1:]
 			}
-			if len(f) > 0 && f[0] == "sheepdog" {
+			if len(f) > 0 && f[0] == "ava-voice" {
 				out = append(out, docCommand{file, strings.Join(f, " "), isInline})
 			}
 		}
@@ -91,7 +91,7 @@ func commandsIn(file, md string) []docCommand {
 		}
 	}
 	for _, m := range codeSpanRe.FindAllStringSubmatch(prose.String(), -1) {
-		if strings.HasPrefix(m[1], "sheepdog ") {
+		if strings.HasPrefix(m[1], "ava-voice ") {
 			inline = append(inline, strings.ReplaceAll(m[1], `\|`, "|"))
 		}
 	}
@@ -165,15 +165,15 @@ func sheepdogBinary(t testing.TB, root string) string {
 			return
 		}
 		binDir = dir
-		binPath = filepath.Join(dir, "sheepdog")
-		cmd := exec.Command("go", "build", "-o", binPath, "./cmd/sheepdog")
+		binPath = filepath.Join(dir, "ava-voice")
+		cmd := exec.Command("go", "build", "-o", binPath, "./cmd/ava-voice")
 		cmd.Dir = root
 		if out, err := cmd.CombinedOutput(); err != nil {
 			binErr = &buildError{string(out), err}
 		}
 	})
 	if binErr != nil {
-		t.Fatalf("building sheepdog: %v", binErr)
+		t.Fatalf("building ava-voice: %v", binErr)
 	}
 	return binPath
 }
@@ -214,9 +214,9 @@ func TestDocCommandsExist(t *testing.T) {
 		commands[m[1]] = true
 	}
 	if len(commands) < 15 {
-		t.Fatalf("parsed only %d commands from `sheepdog --help`:\n%s", len(commands), top)
+		t.Fatalf("parsed only %d commands from `ava-voice --help`:\n%s", len(commands), top)
 	}
-	if strings.Contains(top, "sheepdog dev") {
+	if strings.Contains(top, "ava-voice dev") {
 		commands["dev"] = true
 	}
 	helps := map[string]string{"": top}
@@ -249,10 +249,10 @@ func TestDocCommandsExist(t *testing.T) {
 		}
 	}
 	if len(site) < 8 {
-		t.Errorf("only %d sheepdog commands found on the website; is the extraction broken?", len(site))
+		t.Errorf("only %d ava-voice commands found on the website; is the extraction broken?", len(site))
 	}
 	if checked < 20 {
-		t.Errorf("only %d sheepdog commands found in the user docs; is the extraction broken?", checked)
+		t.Errorf("only %d ava-voice commands found in the user docs; is the extraction broken?", checked)
 	}
 	t.Logf("checked %d commands in the user docs against %d subcommands' --help", checked, len(helps)-1)
 }
@@ -273,7 +273,7 @@ func problemsIn(c docCommand, commands map[string]bool, helpOf func(sub string) 
 		if c.inline && c.file != "docs/commands.md" {
 			return nil
 		}
-		return []string{fmt.Sprintf("%s: `%s`: %q is not a sheepdog command (see `sheepdog --help`)", c.file, c.text, sub)}
+		return []string{fmt.Sprintf("%s: `%s`: %q is not a ava-voice command (see `ava-voice --help`)", c.file, c.text, sub)}
 	}
 	text := helpOf(sub)
 	var out []string
@@ -284,11 +284,11 @@ func problemsIn(c docCommand, commands map[string]bool, helpOf func(sub string) 
 				continue
 			}
 			if !regexp.MustCompile(`(^|[\s\[|(,])` + regexp.QuoteMeta(flag) + `($|[\s\]|),=<])`).MatchString(text) {
-				out = append(out, fmt.Sprintf("%s: `%s`: flag %s is not in `sheepdog %s --help`", c.file, c.text, flag, sub))
+				out = append(out, fmt.Sprintf("%s: `%s`: flag %s is not in `ava-voice %s --help`", c.file, c.text, flag, sub))
 			}
 		} else if i == 0 && wordRe.MatchString(tok) && sub != "" {
 			if !regexp.MustCompile(`\b` + tok + `\b`).MatchString(text) {
-				out = append(out, fmt.Sprintf("%s: `%s`: %q is not mentioned in `sheepdog %s --help`", c.file, c.text, tok, sub))
+				out = append(out, fmt.Sprintf("%s: `%s`: %q is not mentioned in `ava-voice %s --help`", c.file, c.text, tok, sub))
 			}
 		}
 	}
@@ -300,9 +300,9 @@ func problemsIn(c docCommand, commands map[string]bool, helpOf func(sub string) 
 func TestFlagMustBeInItsOwnHelp(t *testing.T) {
 	helps := map[string]string{
 		"":     "  logs   print the log (-f to follow)\n  stop   stop the daemon\n",
-		"stop": "usage: sheepdog stop [--config PATH]\n",
+		"stop": "usage: ava-voice stop [--config PATH]\n",
 	}
-	for text, want := range map[string]int{"sheepdog stop --config x": 0, "sheepdog stop -f": 1} {
+	for text, want := range map[string]int{"ava-voice stop --config x": 0, "ava-voice stop -f": 1} {
 		got := problemsIn(docCommand{file: "README.md", text: text}, map[string]bool{"stop": true}, func(sub string) string { return helps[sub] })
 		if len(got) != want {
 			t.Errorf("%s: problems %q, want %d", text, got, want)
@@ -312,12 +312,12 @@ func TestFlagMustBeInItsOwnHelp(t *testing.T) {
 
 // TestCommandExtraction pins how commands are pulled out of Markdown.
 func TestCommandExtraction(t *testing.T) {
-	md := "Run `sheepdog status --json` or `sheepdog logs -f` here.\n\n```sh\n$ GEMINI_API_KEY=k sheepdog demo --no-open  # note\nherdr plugin install x | tee y\nsheepdog doctor --report | pbcopy\n```\n\n```toml\nsheepdog nope\n```\n\nOutput: `sheepdog is not running`.\n"
+	md := "Run `ava-voice status --json` or `ava-voice logs -f` here.\n\n```sh\n$ GEMINI_API_KEY=k ava-voice demo --no-open  # note\nherdr plugin install x | tee y\nava-voice doctor --report | pbcopy\n```\n\n```toml\nava-voice nope\n```\n\nOutput: `ava-voice is not running`.\n"
 	var got []string
 	for _, c := range commandsIn("x.md", md) {
 		got = append(got, c.text)
 	}
-	want := []string{"sheepdog demo --no-open", "sheepdog doctor --report", "sheepdog status --json", "sheepdog logs -f", "sheepdog is not running"}
+	want := []string{"ava-voice demo --no-open", "ava-voice doctor --report", "ava-voice status --json", "ava-voice logs -f", "ava-voice is not running"}
 	if strings.Join(got, "|") != strings.Join(want, "|") {
 		t.Fatalf("got %q, want %q", got, want)
 	}

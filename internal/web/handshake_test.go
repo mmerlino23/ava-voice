@@ -13,7 +13,7 @@ import (
 	"github.com/kccarlos/herdr-sheepdog/internal/voice/wsproto"
 )
 
-var iosClient = wsproto.ClientInfo{Name: "sheepdog-ios", Version: "0.2.0 (12)", Platform: "ios"}
+var iosClient = wsproto.ClientInfo{Name: "ava-voice-ios", Version: "0.2.0 (12)", Platform: "ios"}
 
 // helloEvents returns the payloads of the web.client.hello events.
 func helloEvents(h *harness) []map[string]any {
@@ -74,7 +74,7 @@ func TestHandshakeClientReady(t *testing.T) {
 	}
 	ev := waitHello(t, h)
 	cl, _ := ev["client"].(map[string]any)
-	if ev["protocol"] != float64(1) || ev["accepted"] != true || cl["name"] != "sheepdog-ios" || cl["platform"] != "ios" || cl["version"] != "0.2.0 (12)" {
+	if ev["protocol"] != float64(1) || ev["accepted"] != true || cl["name"] != "ava-voice-ios" || cl["platform"] != "ios" || cl["version"] != "0.2.0 (12)" {
 		t.Fatalf("hello = %v", ev)
 	}
 	// The connection carries on as usual.

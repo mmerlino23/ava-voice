@@ -35,19 +35,19 @@ import (
 const defaultEnvFile = ".env"
 
 func printServeUsage(w io.Writer) {
-	fprintln(w, "usage: sheepdog serve [flags]")
+	fprintln(w, "usage: ava-voice serve [flags]")
 	fprintln(w, "")
 	fprintln(w, "Runs the daemon: herdr watcher, supervisor, voice session and the web server")
 	fprintln(w, "(/voice, /debug, /ws, /events) on 127.0.0.1. Exits cleanly on SIGINT/SIGTERM.")
 	fprintln(w, "")
 	fprintln(w, "flags:")
-	fprintln(w, "  --config PATH     config file (default ~/.config/sheepdog/config.toml)")
+	fprintln(w, "  --config PATH     config file (default ~/.config/ava-voice/config.toml)")
 	fprintln(w, "  --env-file PATH   load KEY=VALUE lines into the environment before config is")
-	fprintln(w, "                    read (default ./.env if it exists, else ~/.config/sheepdog/.env;")
+	fprintln(w, "                    read (default ./.env if it exists, else ~/.config/ava-voice/.env;")
 	fprintln(w, "                    no error if neither does;")
 	fprintln(w, "                    an explicitly given path that is missing is an error). Real")
 	fprintln(w, "                    env vars always win over the file; values are never logged.")
-	fprintln(w, "  --port N          web port (default from config: web.port / SHEEPDOG_WEB_PORT, 7777)")
+	fprintln(w, "  --port N          web port (default from config: web.port / AVA_VOICE_WEB_PORT, 7777)")
 	fprintln(w, "  --voice MODE      on | gemini | openai | fake | off (default on: the provider in the state")
 	fprintln(w, "                    file or voice.provider; gemini/openai force it for this run;")
 	fprintln(w, "                    off logs pushes as skipped; fake, with --dev, is a voice with no model")
@@ -65,11 +65,11 @@ func printServeUsage(w io.Writer) {
 	fprintln(w, "  --verbose         also print every event to stderr as JSON lines")
 	fprintln(w, "  --dev             serve testdata/audio/*.wav at /testdata/ so the voice page")
 	fprintln(w, "                    can use a fixture as its microphone (config: web.dev)")
-	fprintln(w, "  --background      run as a background daemon (what sheepdog start and the login")
+	fprintln(w, "  --background      run as a background daemon (what ava-voice start and the login")
 	fprintln(w, "                    service use): write only to the runtime log, not the terminal")
 	fprintln(w, "  --heard-echo      with --voice=off: report every spoken push and text-router")
 	fprintln(w, "                    answer back as heard, as a voice session would (harnesses")
-	fprintln(w, "                    that stand in for the user, e.g. sheepdog bench run)")
+	fprintln(w, "                    that stand in for the user, e.g. ava-voice bench run)")
 }
 
 // serveOpts are the parsed flags.
@@ -147,7 +147,7 @@ func loadServeEnvFileAt(path string, stderr io.Writer) (code int, ok bool, loade
 		// start` and the login service; before setup has written it, it
 		// is simply absent (a fresh install), not an error.
 		if explicit && path != configEnvPath() {
-			fprintf(stderr, "sheepdog: --env-file %s: %v\n", path, err)
+			fprintf(stderr, "ava-voice: --env-file %s: %v\n", path, err)
 			return 1, false, "", nil
 		}
 		return 0, true, "", nil // no default .env: not an error
@@ -155,7 +155,7 @@ func loadServeEnvFileAt(path string, stderr io.Writer) (code int, ok bool, loade
 	names, err := config.LoadEnvFileNames(path)
 	bindFromEnvFile = bindFromEnvFile || slices.Contains(names, webBindVar)
 	if err != nil {
-		fprintf(stderr, "sheepdog: %v\n", err)
+		fprintf(stderr, "ava-voice: %v\n", err)
 		return 1, false, "", names
 	}
 	if abs, err := filepath.Abs(path); err == nil {
@@ -178,14 +178,14 @@ func runServe(ctx context.Context, args []string, stdout, stderr io.Writer) int 
 	}
 	cfg, err := config.Load(o.configPath)
 	if err != nil {
-		fprintf(stderr, "sheepdog: %v\n", err)
+		fprintf(stderr, "ava-voice: %v\n", err)
 		return 1
 	}
 	applyDataDir(&cfg, o.dataDir)
 	applyPort(&cfg, o.port)
 	opts := app.Options{Voice: o.voice, Herdr: o.herdr, CLI: o.cli, Brain: o.brain, Dev: o.dev, HeardEcho: o.heardEcho, Version: version, EnvFileNames: envNames}
 	if err := app.Check(cfg, opts); err != nil {
-		fprintf(stderr, "sheepdog serve: %v\n", err)
+		fprintf(stderr, "ava-voice serve: %v\n", err)
 		return 2
 	}
 
@@ -206,7 +206,7 @@ func runServe(ctx context.Context, args []string, stdout, stderr io.Writer) int 
 	// log.level selects, secrets redacted, rotated by size.
 	rot, err := logging.OpenRotating(daemon.LogFile(cfg.DataDir), int64(cfg.Log.MaxSizeMB)<<20, cfg.Log.MaxFiles)
 	if err != nil {
-		fprintf(stderr, "sheepdog serve: runtime log: %v\n", err)
+		fprintf(stderr, "ava-voice serve: runtime log: %v\n", err)
 		return 1
 	}
 	defer func() { _ = rot.Close() }()
@@ -297,7 +297,7 @@ func runServe(ctx context.Context, args []string, stdout, stderr io.Writer) int 
 		})
 		a, err := app.Build(cfg, opts)
 		if err != nil {
-			fprintf(stderr, "sheepdog serve: %v\n", err)
+			fprintf(stderr, "ava-voice serve: %v\n", err)
 			return 2
 		}
 		if err := listenRetry(a, run > 0); err != nil {
@@ -307,7 +307,7 @@ func runServe(ctx context.Context, args []string, stdout, stderr io.Writer) int 
 					return 1
 				}
 			}
-			fprintf(stderr, "sheepdog serve: %v\n", err)
+			fprintf(stderr, "ava-voice serve: %v\n", err)
 			return 1
 		}
 		cur.Store(a)
@@ -324,10 +324,10 @@ func runServe(ctx context.Context, args []string, stdout, stderr io.Writer) int 
 		localURL := daemon.LocalURL(a.Config().Web.Bind, a.Port())
 		_ = lock.Write(daemon.Info{PID: os.Getpid(), URL: localURL, Version: version, StartedAt: startedAt, Background: o.background})
 		if run == 0 {
-			fprintf(stderr, "sheepdog serve %s: %s\n", version, a.Config())
-			fprintf(stdout, "sheepdog %s listening on %s (voice=%s herdr=%s cli=%s orchestrator=%s)\n", version, a.URL(), a.VoiceProvider(), o.herdr, o.cli, a.BrainMode())
+			fprintf(stderr, "ava-voice serve %s: %s\n", version, a.Config())
+			fprintf(stdout, "ava-voice %s listening on %s (voice=%s herdr=%s cli=%s orchestrator=%s)\n", version, a.URL(), a.VoiceProvider(), o.herdr, o.cli, a.BrainMode())
 		} else {
-			fprintf(stdout, "sheepdog reloaded its settings: listening on %s (voice=%s orchestrator=%s)\n", a.URL(), a.VoiceProvider(), a.BrainMode())
+			fprintf(stdout, "ava-voice reloaded its settings: listening on %s (voice=%s orchestrator=%s)\n", a.URL(), a.VoiceProvider(), a.BrainMode())
 		}
 		if !cfg.Web.IsLoopback() {
 			// web.bind is not loopback: print every non-loopback IPv4 of the
@@ -364,7 +364,7 @@ func runServe(ctx context.Context, args []string, stdout, stderr io.Writer) int 
 					return ""
 				},
 				trigger,
-				func(f string, a ...any) { fprintf(stderr, "sheepdog: "+f+"\n", a...) })
+				func(f string, a ...any) { fprintf(stderr, "ava-voice: "+f+"\n", a...) })
 		}
 
 		err = a.Run(ctx)
@@ -385,7 +385,7 @@ func runServe(ctx context.Context, args []string, stdout, stderr io.Writer) int 
 			// The exec failed: the new executable cannot start. Take the lock
 			// back and carry on with this one; the notice stays.
 			tracker.SetRestart(true, next, true)
-			tracker.SetInstall("failed", "could not start sheepdog "+next)
+			tracker.SetInstall("failed", "could not start ava-voice "+next)
 			_, _, _, opts.EnvFileNames = loadServeEnvFileAt(o.envFile, stderr)
 			if lock, err = daemon.Acquire(cfg.DataDir); err != nil {
 				fprintf(stderr, "%v\n", err)
@@ -401,10 +401,10 @@ func runServe(ctx context.Context, args []string, stdout, stderr io.Writer) int 
 			lock.Release()
 			herr := handOverToService(ctx, cfg, o)
 			if herr == nil {
-				fprintln(stdout, "sheepdog handed over to the login service; this process exits")
+				fprintln(stdout, "ava-voice handed over to the login service; this process exits")
 				return 0
 			}
-			fprintf(stderr, "sheepdog serve: the login service did not install (%v); carrying on here\n", herr)
+			fprintf(stderr, "ava-voice serve: the login service did not install (%v); carrying on here\n", herr)
 			if lock, err = daemon.Acquire(cfg.DataDir); err != nil {
 				fprintf(stderr, "%v\n", err)
 				return 1
@@ -418,14 +418,14 @@ func runServe(ctx context.Context, args []string, stdout, stderr io.Writer) int 
 				cfg = next
 				logw.SetRedactor(redact.ForConfig(cfg))
 				if err := app.Check(cfg, opts); err != nil {
-					fprintf(stderr, "sheepdog serve: the new settings do not start (%v); keeping the old ones\n", err)
+					fprintf(stderr, "ava-voice serve: the new settings do not start (%v); keeping the old ones\n", err)
 					cfg = a.Config()
 				}
 			}
 			continue
 		}
 		if err != nil && !errors.Is(err, app.ErrRestart) {
-			fprintf(stderr, "sheepdog serve: %v\n", err)
+			fprintf(stderr, "ava-voice serve: %v\n", err)
 			if errors.Is(err, gemini.ErrRateLimited) {
 				return 3
 			}
@@ -442,14 +442,14 @@ func runServe(ctx context.Context, args []string, stdout, stderr io.Writer) int 
 func recordEnvFile(dataDir, loaded string, haveKeys bool, stderr io.Writer) {
 	prev := daemon.ReadEnvRecord(dataDir)
 	if prev.HadKeys && !haveKeys && prev.Path != "" && prev.Path != loaded {
-		fprintf(stderr, "sheepdog: the previous run had its keys from %s, which this run did not load (%s): the daemon is in setup mode. Pass --env-file %s, or copy that file to %s (chmod 600)\n",
+		fprintf(stderr, "ava-voice: the previous run had its keys from %s, which this run did not load (%s): the daemon is in setup mode. Pass --env-file %s, or copy that file to %s (chmod 600)\n",
 			prev.Path, envFileProblem(prev.Path), prev.Path, config.DefaultEnvPath())
 	}
 	if loaded == "" && (!haveKeys || prev.HadKeys) || (!haveKeys && prev.HadKeys && prev.Path != loaded) {
 		return // keep the record of the run that had the keys
 	}
 	if err := daemon.WriteEnvRecord(dataDir, daemon.EnvRecord{Path: loaded, HadKeys: haveKeys, At: time.Now().UTC()}); err != nil {
-		fprintf(stderr, "sheepdog: could not record the env file: %v\n", err)
+		fprintf(stderr, "ava-voice: could not record the env file: %v\n", err)
 	}
 }
 
@@ -536,7 +536,7 @@ func reloadServeConfig(baseEnv []string, o serveOpts, stderr io.Writer) (config.
 	}
 	cfg, err := config.Load(o.configPath)
 	if err != nil {
-		fprintf(stderr, "sheepdog serve: reload: %v; keeping the old settings\n", err)
+		fprintf(stderr, "ava-voice serve: reload: %v; keeping the old settings\n", err)
 		return config.Config{}, names, false
 	}
 	applyDataDir(&cfg, o.dataDir)
@@ -582,9 +582,9 @@ func portBusyMessage(ctx context.Context, cfg config.Config, configPath string) 
 	}
 	switch st, h := daemon.ProbePort(ctx, cfg.Web.Bind, port); st {
 	case daemon.PortSheepdog:
-		return fmt.Sprintf("sheepdog is already running (%s, version %s; it has no pid file in %s: %s)", daemon.LocalURL(cfg.Web.Bind, port), h.Version, cfg.DataDir, startedElsewhere)
+		return fmt.Sprintf("ava-voice is already running (%s, version %s; it has no pid file in %s: %s)", daemon.LocalURL(cfg.Web.Bind, port), h.Version, cfg.DataDir, startedElsewhere)
 	case daemon.PortOther:
-		return fmt.Sprintf("port %d is in use by another program, so sheepdog cannot listen on %s.\nFind it with: lsof -nP -iTCP:%d -sTCP:LISTEN\nOr give sheepdog another port: %s", port, daemon.LocalURL(cfg.Web.Bind, port), port, otherPort(configPath, port))
+		return fmt.Sprintf("port %d is in use by another program, so ava-voice cannot listen on %s.\nFind it with: lsof -nP -iTCP:%d -sTCP:LISTEN\nOr give ava-voice another port: %s", port, daemon.LocalURL(cfg.Web.Bind, port), port, otherPort(configPath, port))
 	}
 	return ""
 }

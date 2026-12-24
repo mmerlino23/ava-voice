@@ -17,7 +17,7 @@ var (
 // that main.js reaches but the embed patterns leave out.
 func TestPanelEmbedsTransitiveImports(t *testing.T) {
 	seen := map[string]bool{}
-	queue := []string{"mods/sheepdog/main.js"}
+	queue := []string{"mods/ava-voice/main.js"}
 	for len(queue) > 0 {
 		file := queue[0]
 		queue = queue[1:]
@@ -52,7 +52,7 @@ func TestPanelLeavesOutTestsAndDocs(t *testing.T) {
 		if d.IsDir() {
 			return nil
 		}
-		if strings.HasSuffix(p, ".test.mjs") || strings.HasSuffix(p, "/README.md") || p == "mods/sheepdog/.gitignore" {
+		if strings.HasSuffix(p, ".test.mjs") || strings.HasSuffix(p, "/README.md") || p == "mods/ava-voice/.gitignore" {
 			t.Errorf("runtime panel unexpectedly embeds %s", p)
 		}
 		return nil
@@ -60,7 +60,7 @@ func TestPanelLeavesOutTestsAndDocs(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, p := range []string{"mods/sheepdog/main.js", "mods/sheepdog/mod.json", "mods/sheepdog/logo.svg"} {
+	for _, p := range []string{"mods/ava-voice/main.js", "mods/ava-voice/mod.json", "mods/ava-voice/logo.svg"} {
 		if _, err := fs.Stat(Panel, p); err != nil {
 			t.Errorf("runtime asset %s is not embedded: %v", p, err)
 		}

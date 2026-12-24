@@ -301,8 +301,8 @@ func TestEveryRunStartNamesModelAndEffort(t *testing.T) {
 	}
 	for idx, wantRole := range []string{flow.RoleCoordinator, flow.RoleWorker, flow.RoleReviewer, flow.RoleReviewer} {
 		p := (*runs)[idx]
-		if p.Labels["sheepdog.role"] != wantRole {
-			t.Fatalf("run %d role = %q, want %q", idx, p.Labels["sheepdog.role"], wantRole)
+		if p.Labels["ava-voice.role"] != wantRole {
+			t.Fatalf("run %d role = %q, want %q", idx, p.Labels["ava-voice.role"], wantRole)
 		}
 		if idx < 3 {
 			assertFlag(wantRole, p.Argv, "--model")

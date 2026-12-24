@@ -966,8 +966,8 @@ func TestBuildPortOverrideSetsConfigAndFactoryRunEnv(t *testing.T) {
 	if got := a.Config().String(); !strings.Contains(got, "web.port=18091") {
 		t.Errorf("Config().String() missing web.port=18091: %s", got)
 	}
-	if got := a.factory.RunEnv["SHEEPDOG_WEB_PORT"]; got != "18091" {
-		t.Errorf("factory.RunEnv[SHEEPDOG_WEB_PORT] = %q, want %q", got, "18091")
+	if got := a.factory.RunEnv["AVA_VOICE_WEB_PORT"]; got != "18091" {
+		t.Errorf("factory.RunEnv[AVA_VOICE_WEB_PORT] = %q, want %q", got, "18091")
 	}
 
 	// Ephemeral port (0): Listen() binds a free port and updates the same
@@ -998,8 +998,8 @@ func TestBuildPortOverrideSetsConfigAndFactoryRunEnv(t *testing.T) {
 	if b.Config().Web.Port != bound {
 		t.Errorf("ephemeral Config().Web.Port = %d, want %d", b.Config().Web.Port, bound)
 	}
-	if got := b.factory.RunEnv["SHEEPDOG_WEB_PORT"]; got != portStr {
-		t.Errorf("ephemeral factory.RunEnv[SHEEPDOG_WEB_PORT] = %q, want %q", got, portStr)
+	if got := b.factory.RunEnv["AVA_VOICE_WEB_PORT"]; got != portStr {
+		t.Errorf("ephemeral factory.RunEnv[AVA_VOICE_WEB_PORT] = %q, want %q", got, portStr)
 	}
 }
 

@@ -429,7 +429,7 @@ func TestAPIHelloPublic(t *testing.T) {
 	h := newHarness(t, harnessOpts{})
 	h.asRemote()
 	var hello HelloResponse
-	if code := h.getJSON("/api/hello", &hello); code != 200 || hello.Auth != "device" || hello.Name != "sheepdog" || hello.Computer == nil {
+	if code := h.getJSON("/api/hello", &hello); code != 200 || hello.Auth != "device" || hello.Name != "ava-voice" || hello.Computer == nil {
 		t.Errorf("hello = %d %+v", code, hello)
 	}
 }

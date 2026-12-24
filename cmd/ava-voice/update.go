@@ -96,7 +96,7 @@ var errNoRelease = update.ErrNoRelease
 // SHEEPDOG_RELEASE_API replaces the API root (a test release server).
 func latestRelease(ctx context.Context) (release, error) {
 	api := releaseAPI
-	if v := os.Getenv("SHEEPDOG_RELEASE_API"); v != "" {
+	if v := os.Getenv("AVA_VOICE_RELEASE_API"); v != "" {
 		api = v
 	}
 	return update.Latest(ctx, releaseClient, api)
@@ -119,7 +119,7 @@ func upgradeCommand(m installMethod) string {
 		return command
 	}
 	if filepath.Clean(filepath.Dir(m.Path)) != filepath.Clean(filepath.Join(home, ".local", "bin")) {
-		command = "SHEEPDOG_INSTALL_DIR=" + filepath.Dir(m.Path) + " " + command
+		command = "AVA_VOICE_INSTALL_DIR=" + filepath.Dir(m.Path) + " " + command
 	}
 	return command
 }
@@ -131,10 +131,10 @@ func runUpdate(ctx context.Context, args []string, stdout, stderr io.Writer) int
 	fs := flag.NewFlagSet("update", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	fs.Usage = func() {
-		fprintln(stderr, "usage: sheepdog update")
+		fprintln(stderr, "usage: ava-voice update")
 		fprintln(stderr, "")
 		fprintln(stderr, "Checks the latest release on GitHub ("+releaseRepo+"), installs it the way this")
-		fprintln(stderr, "sheepdog was installed (installer, Homebrew, herdr plugin; Sheepdog.app too when")
+		fprintln(stderr, "ava-voice was installed (installer, Homebrew, herdr plugin; Ava Voice.app too when")
 		fprintln(stderr, "Homebrew installed it) and restarts a running daemon. A source checkout gets the steps.")
 	}
 	if err := fs.Parse(args); err != nil {
@@ -142,7 +142,7 @@ func runUpdate(ctx context.Context, args []string, stdout, stderr io.Writer) int
 	}
 	exe, _ := osExecutable()
 	m := detectInstall(exe)
-	fprintf(stdout, "sheepdog %s, installed as a %s (%s)\n", version, m.Kind, m.Path)
+	fprintf(stdout, "ava-voice %s, installed as a %s (%s)\n", version, m.Kind, m.Path)
 	r, err := latestRelease(ctx)
 	switch {
 	case errors.Is(err, errNoRelease):
@@ -164,20 +164,20 @@ func runUpdate(ctx context.Context, args []string, stdout, stderr io.Writer) int
 	case !okC:
 		fprintf(stdout, "The latest release is %s; this is a development build (%s), which cannot be compared.\n", r.TagName, version)
 	case okL && !update.Newer(latest, cur):
-		fprintf(stdout, "sheepdog %s is up to date (latest release %s).\n", version, r.TagName)
+		fprintf(stdout, "ava-voice %s is up to date (latest release %s).\n", version, r.TagName)
 		if m.Kind == "source" {
 			return 0
 		}
 		return finishUpdate(ctx, version, stdout, stderr)
 	case m.Kind != "source":
-		fprintf(stdout, "Installing sheepdog %s (you have %s)\n", r.TagName, version)
+		fprintf(stdout, "Installing ava-voice %s (you have %s)\n", r.TagName, version)
 		if err := update.Install(ctx, m.Kind, m.Path, r.TagName, stdout); err != nil {
 			fprintf(stderr, "Could not update: %v\n", err)
 			return 1
 		}
 		return finishUpdate(ctx, r.TagName, stdout, stderr)
 	default:
-		fprintf(stdout, "sheepdog %s is available (you have %s): %s\n", r.TagName, version, r.HTMLURL)
+		fprintf(stdout, "ava-voice %s is available (you have %s): %s\n", r.TagName, version, r.HTMLURL)
 	}
 	fprintln(stdout, "To upgrade:")
 	for _, s := range upgradeSteps(m) {
@@ -198,7 +198,7 @@ func finishUpdate(ctx context.Context, want string, stdout, stderr io.Writer) in
 	if !running {
 		exe, _ := osExecutable()
 		installed, _ := update.ProbeVersion(ctx, update.LaunchPath(os.Args[0], exe, exec.LookPath))
-		fprintf(stdout, "sheepdog %s is installed; the daemon is not running (sheepdog start).\n", update.VersionOf(installed))
+		fprintf(stdout, "ava-voice %s is installed; the daemon is not running (ava-voice start).\n", update.VersionOf(installed))
 		return 0
 	}
 	if h, err := daemon.GetHello(ctx, info.URL); err != nil || h.Version != want {
@@ -213,9 +213,9 @@ func finishUpdate(ctx context.Context, want string, stdout, stderr io.Writer) in
 		return 1
 	}
 	if h.Version != want {
-		fprintf(stderr, "sheepdog %s is still running, not %s; see sheepdog doctor.\n", h.Version, want)
+		fprintf(stderr, "ava-voice %s is still running, not %s; see ava-voice doctor.\n", h.Version, want)
 		return 1
 	}
-	fprintf(stdout, "sheepdog %s is running.\n", h.Version)
+	fprintf(stdout, "ava-voice %s is running.\n", h.Version)
 	return 0
 }

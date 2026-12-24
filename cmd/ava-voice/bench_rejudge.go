@@ -20,7 +20,7 @@ import (
 )
 
 func printBenchRejudgeUsage(w io.Writer) {
-	fprintln(w, "usage: sheepdog bench rejudge --from DIR [flags]")
+	fprintln(w, "usage: ava-voice bench rejudge --from DIR [flags]")
 	fprintln(w, "")
 	fprintln(w, "Ask every judge item of a finished campaign again with another judge (or a")
 	fprintln(w, "changed rubric), without running the conversations again: the criteria come")
@@ -77,18 +77,18 @@ func runBenchRejudge(ctx context.Context, args []string, stdout, stderr io.Write
 		return 2
 	}
 	if *from == "" {
-		fprintln(stderr, "sheepdog bench rejudge: --from is required")
+		fprintln(stderr, "ava-voice bench rejudge: --from is required")
 		return 2
 	}
 	if *envFile != "" {
 		if err := config.LoadEnvFile(*envFile); err != nil {
-			fprintf(stderr, "sheepdog bench rejudge: %v\n", err)
+			fprintf(stderr, "ava-voice bench rejudge: %v\n", err)
 			return 1
 		}
 	}
 	cfg, err := config.Load(*configPath)
 	if err != nil {
-		fprintf(stderr, "sheepdog bench rejudge: %v\n", err)
+		fprintf(stderr, "ava-voice bench rejudge: %v\n", err)
 		return 1
 	}
 	jk, jmod := judgeChoice(*judgeKind, *judgeModel)
@@ -97,7 +97,7 @@ func runBenchRejudge(ctx context.Context, args []string, stdout, stderr io.Write
 		err = fmt.Errorf("judge %q cannot rejudge", jk)
 	}
 	if err != nil {
-		fprintf(stderr, "sheepdog bench rejudge: judge: %v\n", err)
+		fprintf(stderr, "ava-voice bench rejudge: judge: %v\n", err)
 		return 1
 	}
 	meter := eval.NewMeter()
@@ -135,12 +135,12 @@ type rejudgeWhat struct {
 func rejudgeTier2(ctx context.Context, dir string, judge eval.Judge, id string, what rejudgeWhat, scen, sims, filter string, stderr io.Writer) int {
 	runs, err := bench.LoadRuns(dir)
 	if err != nil {
-		fprintf(stderr, "sheepdog bench rejudge: %v\n", err)
+		fprintf(stderr, "ava-voice bench rejudge: %v\n", err)
 		return 1
 	}
 	scs, err := bench.LoadScenarios(scen, sims)
 	if err != nil {
-		fprintf(stderr, "sheepdog bench rejudge: %v\n", err)
+		fprintf(stderr, "ava-voice bench rejudge: %v\n", err)
 		return 1
 	}
 	byID := map[string]bench.Scenario{}
@@ -169,7 +169,7 @@ func rejudgeTier2(ctx context.Context, dir string, judge eval.Judge, id string, 
 		}
 		if needMain {
 			if err := bench.Rejudge(ctx, judge, sc, r); err != nil {
-				fprintf(stderr, "sheepdog bench rejudge: %v\n", err)
+				fprintf(stderr, "ava-voice bench rejudge: %v\n", err)
 				if errors.Is(err, eval.ErrClaudeUsageLimit) || isUsageLimitText(err) {
 					return 1
 				}
@@ -186,7 +186,7 @@ func rejudgeTier2(ctx context.Context, dir string, judge eval.Judge, id string, 
 				err = bench.RescoreOrchestrator(ctx, judge, psc, r, evs)
 			}
 			if err != nil {
-				fprintf(stderr, "sheepdog bench rejudge: orchestrator: %v\n", err)
+				fprintf(stderr, "ava-voice bench rejudge: orchestrator: %v\n", err)
 				failed++
 			} else {
 				r.Judge = orchID
@@ -194,7 +194,7 @@ func rejudgeTier2(ctx context.Context, dir string, judge eval.Judge, id string, 
 		}
 		if needSeg {
 			if err := bench.RejudgeSegments(ctx, judge, sc, r); err != nil {
-				fprintf(stderr, "sheepdog bench rejudge: segments: %v\n", err)
+				fprintf(stderr, "ava-voice bench rejudge: segments: %v\n", err)
 				if errors.Is(err, eval.ErrClaudeUsageLimit) || isUsageLimitText(err) {
 					return 1
 				}
@@ -205,13 +205,13 @@ func rejudgeTier2(ctx context.Context, dir string, judge eval.Judge, id string, 
 		}
 		b, _ := json.MarshalIndent(r, "", "  ")
 		if err := os.WriteFile(filepath.Join(dir, "runs", fmt.Sprintf("%s.r%d.json", r.Scenario, r.Repeat)), b, 0o644); err != nil {
-			fprintf(stderr, "sheepdog bench rejudge: %v\n", err)
+			fprintf(stderr, "ava-voice bench rejudge: %v\n", err)
 			return 1
 		}
 		fprintf(stderr, "rejudged %s r%d: %s\n", r.Scenario, r.Repeat, r.Status)
 	}
 	if failed > 0 {
-		fprintf(stderr, "sheepdog bench rejudge: %d runs not rejudged (run again to retry them)\n", failed)
+		fprintf(stderr, "ava-voice bench rejudge: %d runs not rejudged (run again to retry them)\n", failed)
 		return 1
 	}
 	return 0
@@ -231,12 +231,12 @@ func rejudgeTier3(ctx context.Context, dir string, judge eval.Judge, id, files, 
 		err = json.Unmarshal(b, &recs)
 	}
 	if err != nil {
-		fprintf(stderr, "sheepdog bench rejudge: %v\n", err)
+		fprintf(stderr, "ava-voice bench rejudge: %v\n", err)
 		return 1
 	}
 	scs, err := tier3.LoadGlob(files, "")
 	if err != nil {
-		fprintf(stderr, "sheepdog bench rejudge: %v\n", err)
+		fprintf(stderr, "ava-voice bench rejudge: %v\n", err)
 		return 1
 	}
 	byID := map[string]tier3.Scenario{}
@@ -251,7 +251,7 @@ func rejudgeTier3(ctx context.Context, dir string, judge eval.Judge, id, files, 
 			continue
 		}
 		if err := tier3.RejudgeSegments(ctx, judge, sc, r); err != nil {
-			fprintf(stderr, "sheepdog bench rejudge: segments: %v\n", err)
+			fprintf(stderr, "ava-voice bench rejudge: segments: %v\n", err)
 			if errors.Is(err, eval.ErrClaudeUsageLimit) || isUsageLimitText(err) {
 				return 1
 			}
@@ -264,13 +264,13 @@ func rejudgeTier3(ctx context.Context, dir string, judge eval.Judge, id, files, 
 		r.SegmentJudge = id
 		out, _ := json.MarshalIndent(recs, "", "  ")
 		if err := os.WriteFile(path, out, 0o644); err != nil {
-			fprintf(stderr, "sheepdog bench rejudge: %v\n", err)
+			fprintf(stderr, "ava-voice bench rejudge: %v\n", err)
 			return 1
 		}
 		fprintf(stderr, "rejudged %s r%d: %d segments\n", r.Scenario, r.Repeat, len(r.Segments))
 	}
 	if failed > 0 {
-		fprintf(stderr, "sheepdog bench rejudge: %d runs not rejudged (run again to retry them)\n", failed)
+		fprintf(stderr, "ava-voice bench rejudge: %d runs not rejudged (run again to retry them)\n", failed)
 		return 1
 	}
 	return 0
@@ -280,17 +280,17 @@ func rejudgeTier1(ctx context.Context, dir string, judge eval.Judge, id string, 
 	path := filepath.Join(dir, "report.json")
 	b, err := os.ReadFile(path)
 	if err != nil {
-		fprintf(stderr, "sheepdog bench rejudge: %s: no runs/ and no report.json\n", dir)
+		fprintf(stderr, "ava-voice bench rejudge: %s: no runs/ and no report.json\n", dir)
 		return 1
 	}
 	var rep eval.CampaignReport
 	if err := json.Unmarshal(b, &rep); err != nil {
-		fprintf(stderr, "sheepdog bench rejudge: %v\n", err)
+		fprintf(stderr, "ava-voice bench rejudge: %v\n", err)
 		return 1
 	}
 	scs, err := loadSimScenarios(sims, "")
 	if err != nil {
-		fprintf(stderr, "sheepdog bench rejudge: %v\n", err)
+		fprintf(stderr, "ava-voice bench rejudge: %v\n", err)
 		return 1
 	}
 	byID := map[string]eval.SimScenario{}
@@ -326,7 +326,7 @@ func rejudgeTier1(ctx context.Context, dir string, judge eval.Judge, id string, 
 			continue
 		}
 		stop := func(err error) bool {
-			fprintf(stderr, "sheepdog bench rejudge: %v\n", err)
+			fprintf(stderr, "ava-voice bench rejudge: %v\n", err)
 			if errors.Is(err, eval.ErrClaudeUsageLimit) || isUsageLimitText(err) {
 				_ = write()
 				return true
@@ -360,13 +360,13 @@ func rejudgeTier1(ctx context.Context, dir string, judge eval.Judge, id string, 
 			}
 		}
 		if err := write(); err != nil {
-			fprintf(stderr, "sheepdog bench rejudge: %v\n", err)
+			fprintf(stderr, "ava-voice bench rejudge: %v\n", err)
 			return 1
 		}
 		fprintf(stderr, "rejudged %s r%d: %s\n", r.Scenario, r.Repeat, r.Status)
 	}
 	if failed > 0 {
-		fprintf(stderr, "sheepdog bench rejudge: %d runs not rejudged (run again to retry them)\n", failed)
+		fprintf(stderr, "ava-voice bench rejudge: %d runs not rejudged (run again to retry them)\n", failed)
 		return 1
 	}
 	return 0

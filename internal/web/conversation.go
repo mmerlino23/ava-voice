@@ -272,7 +272,7 @@ func (b *convoBuilder) add(ev eventlog.Event) {
 			last.ID, last.TS, last.Version = ev.ID, ev.TS, p.Version
 			break
 		}
-		it := b.push(ev, "notice", "Sheepdog started.")
+		it := b.push(ev, "notice", "Ava Voice started.")
 		it.Subkind, it.Version = "start", p.Version
 	case "conversation.reset":
 		b.closeAll()

@@ -87,7 +87,7 @@ func TestLatestOverHTTP(t *testing.T) {
 
 func TestComputeSkipsDevAndPseudoVersions(t *testing.T) {
 	c := Cache{Tag: "v1.0.0", URL: "u"}
-	if s := Compute("v0.9.0", c, "brew upgrade sheepdog"); !s.Available || s.Latest != "v1.0.0" || s.How != "brew upgrade sheepdog" {
+	if s := Compute("v0.9.0", c, "brew upgrade ava-voice"); !s.Available || s.Latest != "v1.0.0" || s.How != "brew upgrade ava-voice" {
 		t.Errorf("older: %+v", s)
 	}
 	for _, cur := range []string{"v1.0.0", "v1.1.0", "dev", "v0.0.0-20260101-abc", "abc1234-dirty"} {
@@ -126,7 +126,7 @@ func TestCacheAndNoticeOncePerDay(t *testing.T) {
 
 func TestRunChecksOnceThenUsesFreshCache(t *testing.T) {
 	dir := t.TempDir()
-	tr := NewTracker(dir, "v0.1.0", "brew upgrade sheepdog", true)
+	tr := NewTracker(dir, "v0.1.0", "brew upgrade ava-voice", true)
 	var calls atomic.Int32
 	fetch := func(context.Context) (Release, error) { //nolint:unparam // a stub that always succeeds
 		calls.Add(1)
@@ -186,10 +186,10 @@ func writeExe(t *testing.T, path, body string) {
 
 func TestWatchDetectsSymlinkRetargetAndInPlaceReplace(t *testing.T) {
 	dir := t.TempDir()
-	v1 := filepath.Join(dir, "Cellar", "1", "sheepdog")
-	v2 := filepath.Join(dir, "Cellar", "2", "sheepdog")
+	v1 := filepath.Join(dir, "Cellar", "1", "ava-voice")
+	v2 := filepath.Join(dir, "Cellar", "2", "ava-voice")
 	writeExe(t, v1, "one")
-	link := filepath.Join(dir, "bin", "sheepdog")
+	link := filepath.Join(dir, "bin", "ava-voice")
 	_ = os.MkdirAll(filepath.Dir(link), 0o755)
 	if err := os.Symlink(v1, link); err != nil {
 		t.Fatal(err)
@@ -216,7 +216,7 @@ func TestWatchDetectsSymlinkRetargetAndInPlaceReplace(t *testing.T) {
 	}
 
 	// In-place replacement of a plain file (new inode, new mtime).
-	plain := filepath.Join(dir, "plain", "sheepdog")
+	plain := filepath.Join(dir, "plain", "ava-voice")
 	writeExe(t, plain, "a")
 	w2, _ := NewWatch(plain)
 	tmp := plain + ".new"
@@ -232,20 +232,20 @@ func TestWatchDetectsSymlinkRetargetAndInPlaceReplace(t *testing.T) {
 }
 
 func TestLaunchPath(t *testing.T) {
-	look := func(string) (string, error) { return "/opt/homebrew/bin/sheepdog", nil }
-	if got := LaunchPath("sheepdog", "/real/exe", look); got != "/opt/homebrew/bin/sheepdog" {
+	look := func(string) (string, error) { return "/opt/homebrew/bin/ava-voice", nil }
+	if got := LaunchPath("ava-voice", "/real/exe", look); got != "/opt/homebrew/bin/ava-voice" {
 		t.Errorf("PATH lookup: %q", got)
 	}
-	if got := LaunchPath("/home/u/.local/bin/sheepdog", "/real/exe", look); got != "/home/u/.local/bin/sheepdog" {
+	if got := LaunchPath("/home/u/.local/bin/ava-voice", "/real/exe", look); got != "/home/u/.local/bin/ava-voice" {
 		t.Errorf("absolute: %q", got)
 	}
-	if got := LaunchPath("sheepdog", "/real/exe", func(string) (string, error) { return "", errors.New("no") }); got != "/real/exe" {
+	if got := LaunchPath("ava-voice", "/real/exe", func(string) (string, error) { return "", errors.New("no") }); got != "/real/exe" {
 		t.Errorf("fallback: %q", got)
 	}
 }
 
 func TestVersionOfAndRecord(t *testing.T) {
-	if VersionOf("sheepdog v1.2.3 (commit abc, built now)") != "v1.2.3" || VersionOf("garbage") != "" {
+	if VersionOf("ava-voice v1.2.3 (commit abc, built now)") != "v1.2.3" || VersionOf("garbage") != "" {
 		t.Error("VersionOf")
 	}
 	dir := t.TempDir()
@@ -271,18 +271,18 @@ type restarterFixture struct {
 
 func newRestarterFixture(t *testing.T, auto bool) restarterFixture {
 	t.Helper()
-	exe := filepath.Join(t.TempDir(), "sheepdog")
+	exe := filepath.Join(t.TempDir(), "ava-voice")
 	writeExe(t, exe, "old")
 	w, err := NewWatch(exe)
 	if err != nil {
 		t.Fatal(err)
 	}
-	idle, probe := "", "sheepdog v0.2.0 (commit b, built d)"
+	idle, probe := "", "ava-voice v0.2.0 (commit b, built d)"
 	var triggers []string
 	f := restarterFixture{idle: &idle, triggers: &triggers, probeLn: &probe}
 	f.r = &Restarter{
 		Watch: w, Tracker: NewTracker(t.TempDir(), "v0.1.0", "", auto), Auto: auto,
-		Running:   "sheepdog v0.1.0 (commit a, built d)",
+		Running:   "ava-voice v0.1.0 (commit a, built d)",
 		Probe:     func(context.Context, string) (string, error) { return probe, nil },
 		Idle:      func() string { return idle },
 		Attempted: func(string) bool { return false },

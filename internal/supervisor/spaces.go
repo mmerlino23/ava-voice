@@ -457,7 +457,7 @@ func (s *Supervisor) CloseSpace(ctx context.Context, id string) (string, error) 
 		return refuse("busy", &ReasonError{Reason: ReasonBusy, Err: fmt.Errorf("%w: %s is still working or waiting for an answer in %s; stop it or answer it first", ErrSpaceBusy, who, sp.Name)})
 	}
 	if s.ownPaneIn(sp) {
-		return refuse("own pane", fmt.Errorf("%w: sheepdog itself runs in %s; close it on your computer", brain.ErrNotPermitted, sp.Name))
+		return refuse("own pane", fmt.Errorf("%w: ava-voice itself runs in %s; close it on your computer", brain.ErrNotPermitted, sp.Name))
 	}
 	if err := h.CloseWorkspace(ctx, id); err != nil {
 		var he *herdr.Error
@@ -596,7 +596,7 @@ func (s *Supervisor) RemoveWorktree(ctx context.Context, id string, force bool) 
 		return refuse("busy", &ReasonError{Reason: ReasonBusy, Err: fmt.Errorf("%w: %s is still working or waiting for an answer in %s", ErrSpaceBusy, who, sp.Name)})
 	}
 	if s.ownPaneIn(sp) {
-		return refuse("own pane", fmt.Errorf("%w: sheepdog itself runs in %s", brain.ErrNotPermitted, sp.Name))
+		return refuse("own pane", fmt.Errorf("%w: ava-voice itself runs in %s", brain.ErrNotPermitted, sp.Name))
 	}
 	if !force {
 		dirty, err := gitDirty(ctx, sp.Path)

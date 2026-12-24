@@ -72,7 +72,7 @@ func Check(c config.Config) (out []onboard.Result) {
 	_, list := readJSON(filepath.Join(c.DataDir, "assistants.json"), new(book))
 	for _, err := range []error{key, list} {
 		if err != nil {
-			out = append(out, onboard.Result{Name: "assistants", Status: onboard.Fail, Detail: err.Error(), Fix: "restore the file, or delete it, restart sheepdog and connect your assistants again"})
+			out = append(out, onboard.Result{Name: "assistants", Status: onboard.Fail, Detail: err.Error(), Fix: "restore the file, or delete it, restart ava-voice and connect your assistants again"})
 		}
 	}
 	return out

@@ -121,7 +121,7 @@ func claudeReadOnlyArgv(model, effort, bin, subcmd, findingsPath string) []strin
 	if trimmed == "" {
 		return nil
 	}
-	bin = cmp.Or(bin, "sheepdog")
+	bin = cmp.Or(bin, "ava-voice")
 	tools := reviewerTools + " Bash(" + bin + " factory report " + subcmd + ":*) Edit(//" + trimmed + ")"
 	return []string{"env", "DISABLE_AUTOUPDATER=1", "claude", "--model", model, "--effort", effort, "--permission-mode", "dontAsk", "--allowedTools=" + tools}
 }
@@ -315,7 +315,7 @@ func StopRun(ctx context.Context, client *hc.Client, id string) error {
 }
 
 func matchesRunTerminal(t hc.Terminal, label string, createdMS uint64) bool {
-	return (label == "" || t.Labels["sheepdog.run"] == label) && (createdMS == 0 || t.CreatedMS == createdMS)
+	return (label == "" || t.Labels["ava-voice.run"] == label) && (createdMS == 0 || t.CreatedMS == createdMS)
 }
 
 // StopLabeledRun checks the run label and creation time before stopping a terminal.
@@ -666,7 +666,7 @@ func ObserveRun(ctx context.Context, client *hc.Client, rec flow.RunRecord, opti
 		return []flow.RunEvent{{Kind: flow.EvLost}}, nil
 	}
 	t, err := client.Get(ctx, rec.Address)
-	if errors.Is(err, hc.ErrNotFound) || (err == nil && ((rec.ID != "" && t.Labels["sheepdog.run"] != rec.ID) || (rec.CreatedMS != 0 && t.CreatedMS != 0 && t.CreatedMS != rec.CreatedMS))) {
+	if errors.Is(err, hc.ErrNotFound) || (err == nil && ((rec.ID != "" && t.Labels["ava-voice.run"] != rec.ID) || (rec.CreatedMS != 0 && t.CreatedMS != 0 && t.CreatedMS != rec.CreatedMS))) {
 		return []flow.RunEvent{{Kind: flow.EvLost}}, nil
 	} else if err != nil {
 		return nil, err
@@ -751,7 +751,7 @@ func ObserveRun(ctx context.Context, client *hc.Client, rec flow.RunRecord, opti
 		}
 	}
 	// An empty hash marks an unavailable screen; this tick cannot prove the run stayed quiet.
-	tick := flow.RunEvent{Kind: flow.EvTick, Screen: cls, ScreenHash: hash, LimitLine: limitLine, Tail: tail, Model: t.Labels["sheepdog.model"]}
+	tick := flow.RunEvent{Kind: flow.EvTick, Screen: cls, ScreenHash: hash, LimitLine: limitLine, Tail: tail, Model: t.Labels["ava-voice.model"]}
 	if rec.Role == flow.RoleCoordinator {
 		evidence := clean
 		if infer && opts.PendingWake && (rec.State == flow.PhaseIdle || rec.Status == "idle" || codexStatus == "idle") {
@@ -900,7 +900,7 @@ func (g *Git) RepoProject(ctx context.Context, folder string, init bool) (string
 	if err != nil {
 		return "", "", fmt.Errorf("read git project folder %s: %w", folder, err)
 	}
-	id, err := g.gitCmd(ctx, root, "config", "--local", "--get", "sheepdog.projectId")
+	id, err := g.gitCmd(ctx, root, "config", "--local", "--get", "ava-voice.projectId")
 	if err != nil && !gitExit(err, 1) {
 		return "", "", err
 	}
@@ -910,7 +910,7 @@ func (g *Git) RepoProject(ctx context.Context, folder string, init bool) (string
 	}
 	if id == "" && init {
 		id = "proj-" + randID()
-		_, err = g.gitCmd(ctx, root, "config", "--local", "sheepdog.projectId", id)
+		_, err = g.gitCmd(ctx, root, "config", "--local", "ava-voice.projectId", id)
 	}
 	return root, id, err
 }
@@ -1212,7 +1212,7 @@ func (g *Git) attrSourceHonoured(ctx context.Context, dir string) (bool, error) 
 		return cached > 0, nil
 	}
 	_, err := g.run(ctx, dir, "git", []string{"check-attr", "linguist-generated", "--", "."}, map[string]string{
-		"GIT_TERMINAL_PROMPT": "0", "GIT_ASKPASS": "", "GIT_ATTR_SOURCE": "refs/sheepdog/none",
+		"GIT_TERMINAL_PROMPT": "0", "GIT_ASKPASS": "", "GIT_ATTR_SOURCE": "refs/ava-voice/none",
 	})
 	if code, ok := gitExitCode(err); err != nil && (!ok || code != 128) {
 		if ok {

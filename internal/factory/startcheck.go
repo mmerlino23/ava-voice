@@ -323,13 +323,13 @@ func checkChecksRead(ctx context.Context, o DoctorOptions, r startRepo) onboard.
 		reason := cleanReason(firstNonEmpty(c.Stderr, c.Stdout, errText(c.Err), "no answer"))
 		switch why, unknown := authProbeUnknown(c); {
 		case unknown:
-			return resWarn(name, read.what+" of "+r.slug+" "+why, "run: sheepdog factory doctor again")
+			return resWarn(name, read.what+" of "+r.slug+" "+why, "run: ava-voice factory doctor again")
 		case cmdOK(c):
 			continue
 		case world.GHDenied(c.Stderr + "\n" + c.Stdout):
 			return withCommand(resFail(name, "gh cannot read "+read.what+" of "+r.slug+": "+reason, fix), "gh auth login")
 		default:
-			return resWarn(name, "could not read "+read.what+" of "+r.slug+": "+reason, "run: sheepdog factory doctor again")
+			return resWarn(name, "could not read "+read.what+" of "+r.slug+": "+reason, "run: ava-voice factory doctor again")
 		}
 	}
 	return resOK(name, "gh can read the checks state and workflow runs of "+r.slug)

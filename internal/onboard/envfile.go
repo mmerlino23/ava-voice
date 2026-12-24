@@ -187,7 +187,7 @@ func SetPhoneAccess(envPath string, enable bool) error {
 	if enable {
 		bind = PhoneBind
 	}
-	return UpsertEnvFile(envPath, map[string]string{"SHEEPDOG_WEB_BIND": bind})
+	return UpsertEnvFile(envPath, map[string]string{"AVA_VOICE_WEB_BIND": bind})
 }
 
 // SetVertexConfig writes project and, when not empty, location into the

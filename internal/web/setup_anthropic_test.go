@@ -162,12 +162,12 @@ func TestSetupSaveAnthropic(t *testing.T) {
 	noKeyIn(t, "save", body)
 	f.waitRestart(t)
 	env, _ := onboard.ReadEnvFile(f.env)
-	if env["ANTHROPIC_API_KEY"] != antGoodKey || env["SHEEPDOG_BRAIN_PROVIDER"] != "anthropic" {
-		t.Errorf("env file: key saved %v, provider %q", env["ANTHROPIC_API_KEY"] == antGoodKey, env["SHEEPDOG_BRAIN_PROVIDER"])
+	if env["ANTHROPIC_API_KEY"] != antGoodKey || env["AVA_VOICE_BRAIN_PROVIDER"] != "anthropic" {
+		t.Errorf("env file: key saved %v, provider %q", env["ANTHROPIC_API_KEY"] == antGoodKey, env["AVA_VOICE_BRAIN_PROVIDER"])
 	}
 	// The default is not a pick: written down, it would hold this person on
 	// today's default after the next one.
-	if m, ok := env["SHEEPDOG_BRAIN_MODEL"]; ok {
+	if m, ok := env["AVA_VOICE_BRAIN_MODEL"]; ok {
 		t.Errorf("the default model was saved as a pick: %q", m)
 	}
 	// The daemon starts with that orchestrator.
@@ -188,8 +188,8 @@ func TestSetupSaveAnthropic(t *testing.T) {
 	if code != 200 || !strings.Contains(body, "keeping the saved key") {
 		t.Fatalf("keep the key: %d %s", code, body)
 	}
-	if env, _ = onboard.ReadEnvFile(f.env); env["SHEEPDOG_BRAIN_MODEL"] != "claude-sonnet-5-5" {
-		t.Errorf("model = %q", env["SHEEPDOG_BRAIN_MODEL"])
+	if env, _ = onboard.ReadEnvFile(f.env); env["AVA_VOICE_BRAIN_MODEL"] != "claude-sonnet-5-5" {
+		t.Errorf("model = %q", env["AVA_VOICE_BRAIN_MODEL"])
 	}
 }
 
@@ -209,7 +209,7 @@ func TestSetupSaveAnthropicRefusals(t *testing.T) {
 		t.Errorf("bad model: %d %s", code, body)
 	}
 	if _, err := os.Stat(f.env); err == nil {
-		if env, _ := onboard.ReadEnvFile(f.env); env["ANTHROPIC_API_KEY"] != "" || env["SHEEPDOG_BRAIN_PROVIDER"] != "" {
+		if env, _ := onboard.ReadEnvFile(f.env); env["ANTHROPIC_API_KEY"] != "" || env["AVA_VOICE_BRAIN_PROVIDER"] != "" {
 			t.Error("a refused save wrote the env file")
 		}
 	}

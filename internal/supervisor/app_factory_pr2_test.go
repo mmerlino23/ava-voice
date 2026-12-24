@@ -40,7 +40,7 @@ func setupFactoryRailHarness(t *testing.T, m *braintest.Model) *harness {
 
 func addBlockedCoordinator(t *testing.T, h *harness, pane, name string) {
 	t.Helper()
-	labels := map[string]string{"sheepdog.project": "proj-notes", "sheepdog.role": flow.RoleCoordinator}
+	labels := map[string]string{"ava-voice.project": "proj-notes", "ava-voice.role": flow.RoleCoordinator}
 	h.srv.SetWorkspace(herdr.WorkspaceInfo{WorkspaceID: "ws-notes", Label: "notes"})
 	h.srv.SetAgent(herdr.AgentInfo{PaneID: pane, WorkspaceID: "ws-notes", Agent: "claude", Name: name, Status: herdr.StateWorking, Cwd: "/work/notes", Labels: labels})
 	h.srv.SetScreen(pane, fixture(t, "codex-approval-prompt.screen.txt"))
@@ -108,7 +108,7 @@ func TestFactoryPaneRefusedBySharedRailOnUserAndOrchestratorRoutes(t *testing.T)
 		wantDenied(t, "brain.Close(unlab)", func() (string, error) {
 			return h.sup.closeAgent(ctx, brain.CloseRequest{PaneID: "hc:coord-unlabeled", ProtectedOK: true})
 		})
-		wLabels := map[string]string{"sheepdog.project": "proj-notes", "sheepdog.role": flow.RoleWorker}
+		wLabels := map[string]string{"ava-voice.project": "proj-notes", "ava-voice.role": flow.RoleWorker}
 		h.srv.SetAgent(herdr.AgentInfo{PaneID: "hc:coord-live", Agent: "claude", Status: herdr.StateWorking})
 		h.srv.SetAgent(herdr.AgentInfo{PaneID: "hc:worker-live", Agent: "codex", Status: herdr.StateWorking, Labels: wLabels})
 		wantDenied(t, "brain.Int(coord-live)", func() (string, error) { return brainHost{h.sup}.Interrupt(ctx, "hc:coord-live") })

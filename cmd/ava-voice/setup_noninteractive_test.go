@@ -33,12 +33,12 @@ func setupNIEnv(t *testing.T) (dir string, calls *[]string) {
 	noOnboardKeys(t)
 	_, calls = fakeService(t)
 	origExe, origOS := osExecutable, runtimeGOOS
-	osExecutable = func() (string, error) { return "/usr/local/bin/sheepdog", nil }
+	osExecutable = func() (string, error) { return "/usr/local/bin/ava-voice", nil }
 	runtimeGOOS = "linux" // systemd: the fake service answers at once (launchd's install waits for the job)
 	t.Cleanup(func() { osExecutable, runtimeGOOS = origExe, origOS })
-	unsetEnv(t, "GEMINI_API_KEY", "DEEPSEEK_API_KEY", "SHEEPDOG_BRAIN_MODEL", "SHEEPDOG_HERDR_BACKEND", "SHEEPDOG_WEB_BIND", "SHEEPDOG_BRAIN_PROVIDER", "SHEEPDOG_GEMINI_BACKEND", "SHEEPDOG_VOICE_PROVIDER", "SHEEPDOG_VOICE_ENABLED")
-	t.Setenv("SHEEPDOG_WEB_PORT", strconv.Itoa(freePort(t)))
-	t.Setenv("SHEEPDOG_DEEPSEEK_BASE_URL", api) // the fake, which rejects any DeepSeek key: none leaves this machine
+	unsetEnv(t, "GEMINI_API_KEY", "DEEPSEEK_API_KEY", "AVA_VOICE_BRAIN_MODEL", "AVA_VOICE_HERDR_BACKEND", "AVA_VOICE_WEB_BIND", "AVA_VOICE_BRAIN_PROVIDER", "AVA_VOICE_GEMINI_BACKEND", "AVA_VOICE_VOICE_PROVIDER", "AVA_VOICE_VOICE_ENABLED")
+	t.Setenv("AVA_VOICE_WEB_PORT", strconv.Itoa(freePort(t)))
+	t.Setenv("AVA_VOICE_DEEPSEEK_BASE_URL", api) // the fake, which rejects any DeepSeek key: none leaves this machine
 	t.Setenv("PATH", t.TempDir())               // no herdr of this machine's
 	// Nor its running herdr-core, which answers on its default socket.
 	t.Setenv("HC_SOCKET", filepath.Join(t.TempDir(), "no-hc.sock"))
@@ -60,11 +60,11 @@ func TestSetupNonInteractive(t *testing.T) {
 	}
 	t.Setenv("PATH", bin)
 	cfgPath := filepath.Join(dir, "config.toml")
-	port := os.Getenv("SHEEPDOG_WEB_PORT")
+	port := os.Getenv("AVA_VOICE_WEB_PORT")
 	fakePhoneDaemon(t, filepath.Join(dir, ".env"), "") // the service's
 	var out, errb strings.Builder
 	code := runSetup(context.Background(), []string{"--non-interactive", "--config", cfgPath, "--card", "recommended", "--skip-validate", "--herdr", "hc", "--phone-access", "on", "--service", "on"}, strings.NewReader(""), &out, &errb)
-	t.Setenv("SHEEPDOG_WEB_PORT", port) // no daemon below
+	t.Setenv("AVA_VOICE_WEB_PORT", port) // no daemon below
 	if code != 0 {
 		t.Fatalf("exit %d\n%s\n%s", code, out.String(), errb.String())
 	}
@@ -72,8 +72,8 @@ func TestSetupNonInteractive(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if env["SHEEPDOG_HERDR_BACKEND"] != "hc" || env["SHEEPDOG_WEB_BIND"] != onboard.PhoneBind || env["GEMINI_API_KEY"] != initGeminiKey {
-		t.Errorf("env file: backend %q bind %q key saved %v", env["SHEEPDOG_HERDR_BACKEND"], env["SHEEPDOG_WEB_BIND"], env["GEMINI_API_KEY"] != "")
+	if env["AVA_VOICE_HERDR_BACKEND"] != "hc" || env["AVA_VOICE_WEB_BIND"] != onboard.PhoneBind || env["GEMINI_API_KEY"] != initGeminiKey {
+		t.Errorf("env file: backend %q bind %q key saved %v", env["AVA_VOICE_HERDR_BACKEND"], env["AVA_VOICE_WEB_BIND"], env["GEMINI_API_KEY"] != "")
 	}
 	if c := strings.Join(*calls, "\n"); !strings.Contains(c, "enable") && !strings.Contains(c, "bootstrap") {
 		t.Errorf("the login service was not installed: %v", *calls)
@@ -82,7 +82,7 @@ func TestSetupNonInteractive(t *testing.T) {
 	if strings.Contains(s+errb.String(), "no herdr-tui on PATH") {
 		t.Errorf("--herdr hc, but init checked herdr-tui:\n%s%s", s, errb.String())
 	}
-	for _, want := range []string{"will be saved without checking it", "Start at login: on.", "sheepdog doctor --json", "sheepdog pair"} {
+	for _, want := range []string{"will be saved without checking it", "Start at login: on.", "ava-voice doctor --json", "ava-voice pair"} {
 		if !strings.Contains(s, want) {
 			t.Errorf("missing %q in\n%s", want, s)
 		}
@@ -95,10 +95,10 @@ func TestSetupNonInteractive(t *testing.T) {
 		args       []string
 		bind, pair string
 	}{
-		{[]string{"--skip-validate", "--start=false"}, onboard.PhoneBind, "sheepdog pair"},
+		{[]string{"--skip-validate", "--start=false"}, onboard.PhoneBind, "ava-voice pair"},
 		{[]string{"--phone-access", "off", "--start=false", "--env-file", filepath.Join(dir, ".env")}, "127.0.0.1", ""},
 	} {
-		unsetEnv(t, "SHEEPDOG_WEB_BIND", "SHEEPDOG_BRAIN_PROVIDER", "SHEEPDOG_BRAIN_MODEL")
+		unsetEnv(t, "AVA_VOICE_WEB_BIND", "AVA_VOICE_BRAIN_PROVIDER", "AVA_VOICE_BRAIN_MODEL")
 		before := len(*calls)
 		out.Reset()
 		if code := runSetup(context.Background(), append([]string{"--non-interactive", "--config", cfgPath}, run.args...), strings.NewReader(""), &out, &errb); code != 0 {
@@ -106,8 +106,8 @@ func TestSetupNonInteractive(t *testing.T) {
 		}
 		env, _ = onboard.ReadEnvFile(filepath.Join(dir, ".env"))
 		s := out.String()
-		if env["SHEEPDOG_BRAIN_PROVIDER"] != "deepseek" || !strings.Contains(s, "Models: keeping") || env["SHEEPDOG_WEB_BIND"] != run.bind || len(*calls) != before || strings.Contains(s, "sheepdog pair") != (run.pair != "") {
-			t.Errorf("%v: brain %q bind %q service calls %v\n%s", run.args, env["SHEEPDOG_BRAIN_PROVIDER"], env["SHEEPDOG_WEB_BIND"], (*calls)[before:], s+errb.String())
+		if env["AVA_VOICE_BRAIN_PROVIDER"] != "deepseek" || !strings.Contains(s, "Models: keeping") || env["AVA_VOICE_WEB_BIND"] != run.bind || len(*calls) != before || strings.Contains(s, "ava-voice pair") != (run.pair != "") {
+			t.Errorf("%v: brain %q bind %q service calls %v\n%s", run.args, env["AVA_VOICE_BRAIN_PROVIDER"], env["AVA_VOICE_WEB_BIND"], (*calls)[before:], s+errb.String())
 		}
 	}
 	// --test-tools tests the models it writes: alone there are none.
@@ -124,9 +124,9 @@ func TestSetupNonInteractiveKeptModelsNeedTheirKeys(t *testing.T) {
 	for _, tc := range []struct {
 		name, card, drop, set, want string // want "": exit 0
 	}{
-		{"free, its gemini key missing", "free", "GEMINI_API_KEY", "", "sheepdog keys set gemini"},
-		{"recommended, its deepseek key missing", "recommended", "DEEPSEEK_API_KEY", "", "sheepdog keys set deepseek"},
-		{"recommended, its gemini key missing", "recommended", "GEMINI_API_KEY", "", "sheepdog keys set gemini"},
+		{"free, its gemini key missing", "free", "GEMINI_API_KEY", "", "ava-voice keys set gemini"},
+		{"recommended, its deepseek key missing", "recommended", "DEEPSEEK_API_KEY", "", "ava-voice keys set deepseek"},
+		{"recommended, its gemini key missing", "recommended", "GEMINI_API_KEY", "", "ava-voice keys set gemini"},
 		{"free, an unused deepseek key rejected", "free", "", "DEEPSEEK_API_KEY", ""},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -151,7 +151,7 @@ func TestSetupNonInteractiveKeptModelsNeedTheirKeys(t *testing.T) {
 			if err := os.WriteFile(envPath, []byte(strings.Join(kept, "\n")), 0o600); err != nil {
 				t.Fatal(err)
 			}
-			unsetEnv(t, "GEMINI_API_KEY", "DEEPSEEK_API_KEY", "SHEEPDOG_BRAIN_PROVIDER", "SHEEPDOG_BRAIN_MODEL")
+			unsetEnv(t, "GEMINI_API_KEY", "DEEPSEEK_API_KEY", "AVA_VOICE_BRAIN_PROVIDER", "AVA_VOICE_BRAIN_MODEL")
 			if tc.set != "" {
 				t.Setenv(tc.set, "sk-rejected-0123456789") // the fake key API rejects it
 			}
@@ -169,8 +169,8 @@ func TestSetupNonInteractiveKeptModelsNeedTheirKeys(t *testing.T) {
 // that choice and its model are kept too.
 func TestSetupNonInteractiveKeepsAChoiceSavedByThePage(t *testing.T) {
 	for _, tc := range []struct{ name, env, provider, model string }{
-		{"orchestrator", "SHEEPDOG_BRAIN_PROVIDER=deepseek\nSHEEPDOG_BRAIN_MODEL=deepseek-v4-pro\n", "deepseek", "deepseek-v4-pro"},
-		{"voice only", "SHEEPDOG_VOICE_PROVIDER=gemini\n", "", ""},
+		{"orchestrator", "AVA_VOICE_BRAIN_PROVIDER=deepseek\nAVA_VOICE_BRAIN_MODEL=deepseek-v4-pro\n", "deepseek", "deepseek-v4-pro"},
+		{"voice only", "AVA_VOICE_VOICE_PROVIDER=gemini\n", "", ""},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			dir, _ := setupNIEnv(t)
@@ -185,8 +185,8 @@ func TestSetupNonInteractiveKeepsAChoiceSavedByThePage(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if code != 0 || env["SHEEPDOG_BRAIN_PROVIDER"] != tc.provider || env["SHEEPDOG_BRAIN_MODEL"] != tc.model || !strings.Contains(out.String(), "Models: keeping "+envPath) {
-				t.Errorf("exit %d, orchestrator %q, model %q\n%s\n%s", code, env["SHEEPDOG_BRAIN_PROVIDER"], env["SHEEPDOG_BRAIN_MODEL"], out.String(), errb.String())
+			if code != 0 || env["AVA_VOICE_BRAIN_PROVIDER"] != tc.provider || env["AVA_VOICE_BRAIN_MODEL"] != tc.model || !strings.Contains(out.String(), "Models: keeping "+envPath) {
+				t.Errorf("exit %d, orchestrator %q, model %q\n%s\n%s", code, env["AVA_VOICE_BRAIN_PROVIDER"], env["AVA_VOICE_BRAIN_MODEL"], out.String(), errb.String())
 			}
 		})
 	}
@@ -212,7 +212,7 @@ func TestSetupNonInteractiveNoVoice(t *testing.T) {
 			var out, errb strings.Builder
 			code := runSetup(context.Background(), append([]string{"--non-interactive", "--config", cfgPath, "--start=false"}, tc.args...), strings.NewReader(""), &out, &errb)
 			env, _ := onboard.ReadEnvFile(filepath.Join(dir, ".env"))
-			if code != 0 || env["SHEEPDOG_VOICE_ENABLED"] != "false" || len(env) != 1 {
+			if code != 0 || env["AVA_VOICE_VOICE_ENABLED"] != "false" || len(env) != 1 {
 				t.Errorf("exit %d, saved %v\n%s\n%s", code, names(env), out.String(), errb.String())
 			}
 		})
@@ -223,7 +223,7 @@ func TestSetupNonInteractiveNoVoice(t *testing.T) {
 // must not turn off the voice of someone who has one: it stops as without a
 // key and saves nothing. --card none still turns it off, and says so.
 func TestSetupNonInteractiveKeepsAVoiceItCannotSee(t *testing.T) {
-	const wanted = "sheepdog keys set gemini"
+	const wanted = "ava-voice keys set gemini"
 	for _, tc := range []struct {
 		name, record, state string // the last daemon's record; what the running one answers
 		args                []string
@@ -239,7 +239,7 @@ func TestSetupNonInteractiveKeepsAVoiceItCannotSee(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			dir, _ := setupNIEnv(t)
-			t.Setenv("SHEEPDOG_DATA_DIR", dir)
+			t.Setenv("AVA_VOICE_DATA_DIR", dir)
 			if tc.record != "" {
 				if err := os.WriteFile(daemon.EnvRecordFile(dir), []byte(tc.record), 0o600); err != nil {
 					t.Fatal(err)
@@ -248,13 +248,13 @@ func TestSetupNonInteractiveKeepsAVoiceItCannotSee(t *testing.T) {
 			if tc.state != "" {
 				srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 					if r.URL.Path == "/api/hello" {
-						_, _ = io.WriteString(w, `{"name":"sheepdog"}`)
+						_, _ = io.WriteString(w, `{"name":"ava-voice"}`)
 						return
 					}
 					_, _ = io.WriteString(w, tc.state)
 				}))
 				defer srv.Close()
-				t.Setenv("SHEEPDOG_WEB_PORT", srv.URL[strings.LastIndex(srv.URL, ":")+1:])
+				t.Setenv("AVA_VOICE_WEB_PORT", srv.URL[strings.LastIndex(srv.URL, ":")+1:])
 			}
 			envPath := filepath.Join(dir, ".env")
 			var out, errb strings.Builder
@@ -268,7 +268,7 @@ func TestSetupNonInteractiveKeepsAVoiceItCannotSee(t *testing.T) {
 				return
 			}
 			off := strings.Contains(out.String(), "this turns the voice off") && strings.Contains(out.String(), "The orchestrator is off")
-			if code != 0 || env["SHEEPDOG_VOICE_ENABLED"] != "false" || off != (tc.args != nil) {
+			if code != 0 || env["AVA_VOICE_VOICE_ENABLED"] != "false" || off != (tc.args != nil) {
 				t.Errorf("exit %d, saved %v, says what goes off %v\n%s\n%s", code, names(env), off, out.String(), errb.String())
 			}
 		})
@@ -282,7 +282,7 @@ func TestSetupNonInteractiveMissingKey(t *testing.T) {
 	cfgPath := filepath.Join(dir, "config.toml")
 	var out, errb strings.Builder
 	code := runSetup(context.Background(), []string{"--non-interactive", "--card", "free", "--config", cfgPath, "--start=false"}, strings.NewReader(""), &out, &errb)
-	if code == 0 || !strings.Contains(errb.String(), "sheepdog keys set gemini") || strings.Contains(out.String(), "Gemini API key:") {
+	if code == 0 || !strings.Contains(errb.String(), "ava-voice keys set gemini") || strings.Contains(out.String(), "Gemini API key:") {
 		t.Errorf("exit %d\n%s\n%s", code, out.String(), errb.String())
 	}
 	if _, err := os.Stat(cfgPath); err == nil {
@@ -324,8 +324,8 @@ func TestSetupNonInteractivePhoneAccessAlone(t *testing.T) {
 			var out, errb strings.Builder
 			args := append([]string{"--non-interactive", "--phone-access", "off", "--config", cfgPath, "--start=false"}, tc.args...)
 			code := runSetup(context.Background(), args, strings.NewReader(""), &out, &errb)
-			if env, _ := onboard.ReadEnvFile(envPath); code != 0 || env["SHEEPDOG_BRAIN_PROVIDER"] != "" || !strings.Contains(out.String(), "saved as off in "+envPath) {
-				t.Errorf("exit %d, brain %q\n%s\n%s", code, env["SHEEPDOG_BRAIN_PROVIDER"], out.String(), errb.String())
+			if env, _ := onboard.ReadEnvFile(envPath); code != 0 || env["AVA_VOICE_BRAIN_PROVIDER"] != "" || !strings.Contains(out.String(), "saved as off in "+envPath) {
+				t.Errorf("exit %d, brain %q\n%s\n%s", code, env["AVA_VOICE_BRAIN_PROVIDER"], out.String(), errb.String())
 			}
 			orig := spawnDetached
 			t.Cleanup(func() { spawnDetached = orig })
@@ -337,8 +337,8 @@ func TestSetupNonInteractivePhoneAccessAlone(t *testing.T) {
 				return nil, errors.New("not started in this test")
 			}
 			runStart(context.Background(), []string{"--config", cfgPath}, io.Discard, io.Discard)
-			if env, _ := onboard.ReadEnvFile(next); env["SHEEPDOG_WEB_BIND"] != "127.0.0.1" {
-				t.Errorf("the next start reads %s with bind %q", next, env["SHEEPDOG_WEB_BIND"])
+			if env, _ := onboard.ReadEnvFile(next); env["AVA_VOICE_WEB_BIND"] != "127.0.0.1" {
+				t.Errorf("the next start reads %s with bind %q", next, env["AVA_VOICE_WEB_BIND"])
 			}
 		})
 	}
@@ -357,13 +357,13 @@ func fakePhoneDaemon(t *testing.T, envFile, bind string) (posts *atomic.Int32, r
 	var on atomic.Bool
 	load := func(bind string) {
 		env, _ := onboard.ReadEnvFile(envFile)
-		on.Store(cmp.Or(bind, env["SHEEPDOG_WEB_BIND"]) == onboard.PhoneBind)
+		on.Store(cmp.Or(bind, env["AVA_VOICE_WEB_BIND"]) == onboard.PhoneBind)
 	}
 	load(bind)
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/api/hello":
-			_, _ = io.WriteString(w, `{"name":"sheepdog"}`)
+			_, _ = io.WriteString(w, `{"name":"ava-voice"}`)
 		case "/api/setup/phone":
 			b, _ := io.ReadAll(r.Body)
 			if err := onboard.SetPhoneAccess(envFile, string(b) == `{"enable":true}`); err != nil {
@@ -379,7 +379,7 @@ func fakePhoneDaemon(t *testing.T, envFile, bind string) (posts *atomic.Int32, r
 		}
 	}))
 	t.Cleanup(srv.Close)
-	t.Setenv("SHEEPDOG_WEB_PORT", srv.URL[strings.LastIndex(srv.URL, ":")+1:])
+	t.Setenv("AVA_VOICE_WEB_PORT", srv.URL[strings.LastIndex(srv.URL, ":")+1:])
 	return posts, func() { load("") }
 }
 
@@ -403,7 +403,7 @@ func runUnderService(t *testing.T, dir string, restart func()) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = old.Process.Kill(); _ = old.Wait() })
-	info := daemon.Info{PID: old.Process.Pid, URL: "http://127.0.0.1:" + os.Getenv("SHEEPDOG_WEB_PORT")}
+	info := daemon.Info{PID: old.Process.Pid, URL: "http://127.0.0.1:" + os.Getenv("AVA_VOICE_WEB_PORT")}
 	if err := lock.Write(info); err != nil {
 		t.Fatal(err)
 	}
@@ -430,7 +430,7 @@ func TestSetupPhoneAccessIsWhatTheDaemonSays(t *testing.T) {
 		stillOn    string // the reason in the failure; "" when it is off
 	}{
 		{name: "another env file", posts: 1},
-		{name: "the environment wins", bind: onboard.PhoneBind, posts: 1, stillOn: "SHEEPDOG_WEB_BIND set where sheepdog is started"},
+		{name: "the environment wins", bind: onboard.PhoneBind, posts: 1, stillOn: "AVA_VOICE_WEB_BIND set where ava-voice is started"},
 		{name: "only the running daemon has the bind", bind: onboard.PhoneBind, service: true, posts: 1},
 		{name: "not restarted", args: []string{"--start=false"}, stillOn: "without --start=false"},
 	} {
@@ -483,7 +483,7 @@ func TestSetupChoiceFlagsNeedNonInteractive(t *testing.T) {
 func TestPromptWithoutATerminal(t *testing.T) {
 	p := newPrompter(strings.NewReader(""), &strings.Builder{})
 	_, err := p.readLine()
-	if err == nil || !strings.Contains(err.Error(), "no terminal to ask in") || !strings.Contains(err.Error(), "sheepdog setup --non-interactive") {
+	if err == nil || !strings.Contains(err.Error(), "no terminal to ask in") || !strings.Contains(err.Error(), "ava-voice setup --non-interactive") {
 		t.Errorf("err = %v", err)
 	}
 }
@@ -530,7 +530,7 @@ func TestSetupWithoutATerminalStopsBeforeTheMenu(t *testing.T) {
 				t.Fatal(err)
 			}
 			cfgPath, envPath := filepath.Join(dir, "config.toml"), filepath.Join(dir, "keys.env")
-			want := "run sheepdog setup --non-interactive --config '" + cfgPath + "' --env-file '" + envPath + "' ("
+			want := "run ava-voice setup --non-interactive --config '" + cfgPath + "' --env-file '" + envPath + "' ("
 			in := tc.stdin(t)
 			defer func() { _ = in.Close() }()
 			var out, errb strings.Builder

@@ -125,7 +125,7 @@ type Client struct {
 // microphone, player and ping loops.
 func Dial(ctx context.Context, o Options) (*Client, error) {
 	if o.Client.Name == "" {
-		o.Client = wsproto.ClientInfo{Name: "sheepdog-bench", Version: "tier2", Platform: "bench"}
+		o.Client = wsproto.ClientInfo{Name: "ava-voice-bench", Version: "tier2", Platform: "bench"}
 	}
 	if o.Grace <= 0 {
 		o.Grace = 700 * time.Millisecond

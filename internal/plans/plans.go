@@ -203,7 +203,7 @@ func Open(dataDir string, blocked func(folder string) error) (*Store, error) {
 func Check(dataDir string) []onboard.Result {
 	if _, err := Open(dataDir, nil); err != nil {
 		return []onboard.Result{{Name: "plans", Status: onboard.Warn, Detail: "no plan can be sent, shown or started: " + strings.TrimPrefix(err.Error(), "factory: "),
-			Fix: "move " + filepath.Join(dataDir, "plans.json") + " away, then run sheepdog restart; Sheepdog then forgets the plans in it"}}
+			Fix: "move " + filepath.Join(dataDir, "plans.json") + " away, then run ava-voice restart; Ava Voice then forgets the plans in it"}}
 	}
 	return nil
 }
@@ -260,7 +260,7 @@ func (s *Store) Propose(d Draft) (Plan, error) {
 	}
 	switch {
 	case open >= maxWaiting:
-		return Plan{}, refuse("too_many", "%d plans already wait in Sheepdog. Start or decline one there first.", open)
+		return Plan{}, refuse("too_many", "%d plans already wait in Ava Voice. Start or decline one there first.", open)
 	case recent >= maxPerHour:
 		return Plan{}, refuse("too_many", "At most %d plans an hour. Try again later.", maxPerHour)
 	}
@@ -346,7 +346,7 @@ func (s *Store) Start(id string, c Choice, run func(Plan) (Result, error)) (Plan
 	case c.Fingerprint != cur[i].Fingerprint():
 		return Plan{}, refuse("plan_changed", "This is not the text on your screen. Open the plan again.")
 	case cur[i].State == Starting && !c.Again:
-		return Plan{}, refuse("start_unclear", "Sheepdog stopped while this plan was starting. Look whether it runs before you press Start again.")
+		return Plan{}, refuse("start_unclear", "Ava Voice stopped while this plan was starting. Look whether it runs before you press Start again.")
 	}
 	before := cur[i]
 	cur[i].State, cur[i].As, cur[i].ChangedAt = Starting, c.As, time.Now()

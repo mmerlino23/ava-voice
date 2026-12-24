@@ -110,7 +110,7 @@ func TestStartsAtOnceMakeOneProject(t *testing.T) {
 		var held atomic.Bool
 		srv := hctest.New(t)
 		srv.OnExec = func(p hc.ExecParams) (hc.ExecResult, error) {
-			if slices.Contains(p.Argv, "sheepdog.projectId") && !slices.Contains(p.Argv, "--get") && held.CompareAndSwap(false, true) {
+			if slices.Contains(p.Argv, "ava-voice.projectId") && !slices.Contains(p.Argv, "--get") && held.CompareAndSwap(false, true) {
 				if eng.idMu.TryLock() { // nothing keeps the second out: it runs to its end here
 					eng.idMu.Unlock()
 					second <- start("B")

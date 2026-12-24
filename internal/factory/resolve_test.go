@@ -286,7 +286,7 @@ func TestReviewerLaunchFallsBackFromSignedOutCandidate(t *testing.T) {
 	rev := flow.OpenAttempt(st.Tasks[0]).Review
 	last := (*runs)[len(*runs)-1]
 	if rev == nil || rev.Run.CLI != "claude" || rev.Run.Model != "haiku" || rev.Retries != 0 ||
-		last.Labels["sheepdog.role"] != flow.RoleReviewer || argValue(last.Argv, "--model") != "haiku" || argValue(last.Argv, "--effort") != "high" {
+		last.Labels["ava-voice.role"] != flow.RoleReviewer || argValue(last.Argv, "--model") != "haiku" || argValue(last.Argv, "--effort") != "high" {
 		t.Fatalf("fallback review = %+v, terminal labels = %v", rev, last.Labels)
 	}
 }

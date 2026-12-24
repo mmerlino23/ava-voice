@@ -296,7 +296,7 @@ func main() {
 	wait(`document.querySelector('#start-grid') && document.querySelector('#start-grid').children.length > 0`)
 	time.Sleep(time.Second)
 	// Nothing real on screen: the page shows the private daemon's paths.
-	eval(`document.querySelectorAll('code').forEach((e) => { e.textContent = e.textContent.replace(/\/tmp\/[^ ]*\/\.config\/sheepdog/, '~/.config/sheepdog'); })`)
+	eval(`document.querySelectorAll('code').forEach((e) => { e.textContent = e.textContent.replace(/\/tmp\/[^ ]*\/\.config\/ava-voice/, '~/.config/ava-voice'); })`)
 	eval(`const st = document.createElement('style'); st.textContent = '#addresses { display: none }'; document.head.appendChild(st)`)
 	time.Sleep(300 * time.Millisecond)
 	shot("1-first", "top", 760)
@@ -317,7 +317,7 @@ func main() {
 	wait(shown + ` === 'Phone,row-phone'`)
 	shot("3-pair", "#row-phone", 760)
 	eval(`document.querySelector('#back').click()`)
-	wait(shown + `.startsWith('How do you want to use Sheepdog?,form-first,row-models,row-phone,') && document.activeElement.id === 'phone-show'`)
+	wait(shown + `.startsWith('How do you want to use Ava Voice?,form-first,row-models,row-phone,') && document.activeElement.id === 'phone-show'`)
 	var bg struct {
 		Result struct{ Result struct{ Value string } }
 	}

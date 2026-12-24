@@ -76,7 +76,7 @@ func TestFactoryLifecycleRailNoBypassAndConsistentErrors(t *testing.T) {
 		h.addAgent("hc:coord-1", "coord", "claude", herdr.StateWorking)
 		h.srv.SetAgent(herdr.AgentInfo{
 			PaneID: "hc:coord-1", Agent: "claude", Name: "coord", Status: herdr.StateWorking,
-			Labels: map[string]string{"sheepdog.project": "proj-notes", "sheepdog.role": flow.RoleCoordinator},
+			Labels: map[string]string{"ava-voice.project": "proj-notes", "ava-voice.role": flow.RoleCoordinator},
 		})
 		if _, err := h.sup.UserRename(ctx, "hc:coord-1", "oops"); !errors.Is(err, brain.ErrNotPermitted) {
 			t.Errorf("UserRename(Factory==nil, herdr-labeled) = %v, want ErrNotPermitted", err)

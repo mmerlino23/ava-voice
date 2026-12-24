@@ -338,7 +338,7 @@ func TestRemoteTerminalIsNotLocalPhoneShell(t *testing.T) {
 	b, srv := newBackend(t)
 	ctx := testContext(t)
 	remote := liveTerminal("box/t4", "zsh")
-	remote.Labels = map[string]string{"sheepdog": "shell", "herdr.space": "s-remote", "herdr.tab": "a"}
+	remote.Labels = map[string]string{"ava-voice": "shell", "herdr.space": "s-remote", "herdr.tab": "a"}
 	srv.Add(remote)
 
 	snap, err := b.Snapshot(ctx)

@@ -12,11 +12,11 @@ import (
 )
 
 func printLogsUsage(w io.Writer) {
-	fprintln(w, "usage: sheepdog logs [-f] [-n N] [--config PATH]")
+	fprintln(w, "usage: ava-voice logs [-f] [-n N] [--config PATH]")
 	fprintln(w, "")
-	fprintln(w, "Prints the end of the runtime log, <data_dir>/logs/sheepdog.log")
-	fprintln(w, "(~/.local/share/sheepdog/logs/sheepdog.log by default). Secrets are redacted")
-	fprintln(w, "before they are written. Rotated at log.max_size_mb into sheepdog.log.1 ….")
+	fprintln(w, "Prints the end of the runtime log, <data_dir>/logs/ava-voice.log")
+	fprintln(w, "(~/.local/share/ava-voice/logs/ava-voice.log by default). Secrets are redacted")
+	fprintln(w, "before they are written. Rotated at log.max_size_mb into ava-voice.log.1 ….")
 	fprintln(w, "")
 	fprintln(w, "  -n N   lines to print (default 100)")
 	fprintln(w, "  -f     keep printing new lines until Ctrl-C")
@@ -46,9 +46,9 @@ func runLogs(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	}
 	path := daemon.LogFile(l.cfg.DataDir)
 	if _, err := os.Stat(path); err != nil {
-		fprintf(stderr, "No log yet: %s does not exist, so sheepdog has not run here yet.\n", path)
+		fprintf(stderr, "No log yet: %s does not exist, so ava-voice has not run here yet.\n", path)
 		if !*follow {
-			fprintln(stderr, "Start it with: sheepdog start")
+			fprintln(stderr, "Start it with: ava-voice start")
 			return 0
 		}
 		fprintln(stderr, "Waiting for it to appear (Ctrl-C to stop)…")

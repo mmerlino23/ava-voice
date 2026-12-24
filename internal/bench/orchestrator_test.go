@@ -12,7 +12,7 @@ import (
 // TestOrchestratorTranscript: the user's lines and the orchestrator's
 // answers and spoken pushes in time order, silent context left out.
 func TestOrchestratorTranscript(t *testing.T) {
-	r := Run{Transcript: []eval.SimLine{{AtMS: 100, Who: "ceo", Text: "status?"}, {AtMS: 900, Who: "sheepdog", Text: "voice words"}}}
+	r := Run{Transcript: []eval.SimLine{{AtMS: 100, Who: "ceo", Text: "status?"}, {AtMS: 900, Who: "ava-voice", Text: "voice words"}}}
 	evs := []voiceclient.Event{
 		{AtMS: 50, Type: "voice.push", Payload: map[string]any{"text": "focus context", "scheduling_sent": "silent"}},
 		{AtMS: 800, Type: "voice.tool_result", Payload: map[string]any{"spoken": "Two are busy.", "detail": "tests-codex runs 412 tests.", "options": []any{"Approve", "Wait"}}},

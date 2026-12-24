@@ -19,7 +19,7 @@ func main() {
 }
 
 func run() error {
-	ignore, err := os.ReadFile("mods/sheepdog/.gitignore")
+	ignore, err := os.ReadFile("mods/ava-voice/.gitignore")
 	if err != nil {
 		return err
 	}

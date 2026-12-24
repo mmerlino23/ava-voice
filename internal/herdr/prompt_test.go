@@ -471,7 +471,7 @@ func TestSummarySpeaksOnlyPlainCommandWords(t *testing.T) {
 		"git push --force origin main":         "bench-codex asks to run git push.",
 		"./scripts/release.sh":                 "bench-codex asks to run a command.",
 		"npm run build":                        "bench-codex asks to run npm run build.",
-		"go run ./cmd/sheepdog eval --set all": "bench-codex asks to run go run.",
+		"go run ./cmd/ava-voice eval --set all": "bench-codex asks to run go run.",
 	}
 	for cmd, want := range cases {
 		if got := (herdr.Prompt{Command: cmd}).Summary("bench-codex"); got != want {

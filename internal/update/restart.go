@@ -134,7 +134,7 @@ func ProbeVersion(ctx context.Context, path string) (string, error) {
 // v1.2.3 (commit …)" gives "v1.2.3").
 func VersionOf(line string) string {
 	f := strings.Fields(line)
-	if len(f) >= 2 && f[0] == "sheepdog" {
+	if len(f) >= 2 && f[0] == "ava-voice" {
 		return f[1]
 	}
 	return ""
@@ -202,7 +202,7 @@ func (r *Restarter) Tick(ctx context.Context) (done bool) {
 		// Still being written, or broken: try again a few times, then
 		// only show the notice.
 		if r.probed++; r.probed >= 5 {
-			r.logf("update: the new sheepdog does not report its version (%v); not restarting into it", err)
+			r.logf("update: the new ava-voice does not report its version (%v); not restarting into it", err)
 			r.Tracker.SetRestart(true, "", true)
 			return true
 		}

@@ -22,7 +22,7 @@ func newPlanCLITestServer(t *testing.T, tok string) (execCLI func(...string) (in
 	t.Setenv("HOME", home)
 	t.Setenv("XDG_CONFIG_HOME", filepath.Join(home, ".config"))
 	t.Setenv("XDG_DATA_HOME", filepath.Join(home, ".local", "share"))
-	t.Setenv("SHEEPDOG_RUN_TOKEN", tok)
+	t.Setenv("AVA_VOICE_RUN_TOKEN", tok)
 	c := 0
 	var body struct {
 		Token, Verb string
@@ -38,7 +38,7 @@ func newPlanCLITestServer(t *testing.T, tok string) (execCLI func(...string) (in
 	}))
 	t.Cleanup(srv.Close)
 	_, port, _ := net.SplitHostPort(srv.Listener.Addr().String())
-	t.Setenv("SHEEPDOG_WEB_PORT", port)
+	t.Setenv("AVA_VOICE_WEB_PORT", port)
 	return func(args ...string) (int, string, string) {
 		c = 0
 		var out, errBuf bytes.Buffer

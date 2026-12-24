@@ -647,7 +647,7 @@ func TestQuotaLimitUsesOnlyAdapterUIArea(t *testing.T) {
 					t.Errorf("quoted output ended %s (%s): state=%q result=%q, want live run", tc.cli, phase, a.Run.State, a.Run.Result)
 				}
 				// Schedule a probe task on the same CLI to verify no cooldown was set.
-				tok := (*q.runs)[0].Env["SHEEPDOG_RUN_TOKEN"]
+				tok := (*q.runs)[0].Env["AVA_VOICE_RUN_TOKEN"]
 				req := ""
 				if tc.cli == "codex" {
 					req = `,"request":{"worker":[{"cli":"codex","model":"` + codexModel + `","effort":"medium"}]}`
@@ -765,7 +765,7 @@ func TestQuotaLimitUsesOnlyAdapterUIArea(t *testing.T) {
 				want = q.now.Add(poolMinutes * time.Minute)
 			}
 
-			tok := (*q.runs)[0].Env["SHEEPDOG_RUN_TOKEN"]
+			tok := (*q.runs)[0].Env["AVA_VOICE_RUN_TOKEN"]
 			if err := q.eng.Report(tok, "plan amend", []byte(`{"why":"probe reset","tasks":[`+poolTask("T2", req)+`]}`)); err != nil {
 				t.Fatal(err)
 			}
@@ -894,7 +894,7 @@ func TestQuotaResetParsingPastTimeAndBrackets(t *testing.T) {
 				t.Fatalf("fixture did not end with quota via R19: state=%q result=%q", a.Run.State, a.Run.Result)
 			}
 
-			tok := (*q.runs)[0].Env["SHEEPDOG_RUN_TOKEN"]
+			tok := (*q.runs)[0].Env["AVA_VOICE_RUN_TOKEN"]
 			if err := q.eng.Report(tok, "plan amend", []byte(`{"why":"probe parsed cooldown","tasks":[`+poolTask("T2", req)+`]}`)); err != nil {
 				t.Fatal(err)
 			}
@@ -963,7 +963,7 @@ func TestQuotaCooldownBlocksAcrossProjectsAndNeverShortens(t *testing.T) {
 
 	runsBeforeB := len(*q.runs)
 	q.eng.passProject(ctx, idB, false) // J7 for Project B (Codex coordinator)
-	coordBTok := (*q.runs)[runsBeforeB].Env["SHEEPDOG_RUN_TOKEN"]
+	coordBTok := (*q.runs)[runsBeforeB].Env["AVA_VOICE_RUN_TOKEN"]
 	if err := q.eng.Report(coordBTok, "plan apply", []byte(`{"tasks":[`+poolTask("B1", "")+`]}`)); err != nil {
 		t.Fatal(err)
 	}
@@ -1083,7 +1083,7 @@ func TestQuotaHandoffCarriesOutgoingChatAndUnknownGitReads(t *testing.T) {
 			t.Fatalf("replacement did not launch on codex: %+v", rep.Run)
 		}
 		prompt := q.last().Argv[len(q.last().Argv)-1]
-		handoff := strings.TrimSpace(strings.TrimSuffix(prompt, workerPrompt(workerTemplate, q.state().Tasks[0], rep, "sheepdog")))
+		handoff := strings.TrimSpace(strings.TrimSuffix(prompt, workerPrompt(workerTemplate, q.state().Tasks[0], rep, "ava-voice")))
 		for _, line := range []string{chatLine1, chatLine2} {
 			if !strings.Contains(handoff, line) {
 				t.Errorf("replacement handoff is missing outgoing chat line %q:\n%s", line, handoff)
@@ -1127,7 +1127,7 @@ func TestQuotaHandoffCarriesOutgoingChatAndUnknownGitReads(t *testing.T) {
 			t.Fatalf("replacement did not launch on codex: %+v", rep.Run)
 		}
 		prompt := q.last().Argv[len(q.last().Argv)-1]
-		handoff := strings.TrimSpace(strings.TrimSuffix(prompt, workerPrompt(workerTemplate, q.state().Tasks[0], rep, "sheepdog")))
+		handoff := strings.TrimSpace(strings.TrimSuffix(prompt, workerPrompt(workerTemplate, q.state().Tasks[0], rep, "ava-voice")))
 		for _, field := range []string{"- Branch commits: ", "- Uncommitted files: "} {
 			if strings.Contains(handoff, field+"none") {
 				t.Errorf("handoff rendered %q on failed git read:\n%s", field+"none", handoff)

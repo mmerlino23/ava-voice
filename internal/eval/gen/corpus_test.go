@@ -15,7 +15,7 @@ const dataDir = "../../../testdata/eval"
 
 // updating reports whether the golden corpus files should be rewritten
 // (SHEEPDOG_CORPUS_UPDATE=1) instead of compared.
-func updating() bool { return os.Getenv("SHEEPDOG_CORPUS_UPDATE") == "1" }
+func updating() bool { return os.Getenv("AVA_VOICE_CORPUS_UPDATE") == "1" }
 
 // TestExtractedCorpus regenerates testdata/eval/extracted/ from the real
 // event logs when asked (SHEEPDOG_CORPUS_UPDATE=1 and
@@ -23,13 +23,13 @@ func updating() bool { return os.Getenv("SHEEPDOG_CORPUS_UPDATE") == "1" }
 // personal names a worker's screen showed); the logs are the user's
 // own and not in the repository, so otherwise it is skipped.
 func TestExtractedCorpus(t *testing.T) {
-	dir := os.Getenv("SHEEPDOG_EVENTS_DIR")
+	dir := os.Getenv("AVA_VOICE_EVENTS_DIR")
 	if !updating() || dir == "" {
-		t.Skip("set SHEEPDOG_CORPUS_UPDATE=1 and SHEEPDOG_EVENTS_DIR to regenerate the extracted set")
+		t.Skip("set AVA_VOICE_CORPUS_UPDATE=1 and AVA_VOICE_EVENTS_DIR to regenerate the extracted set")
 	}
 	for _, day := range []string{"2026-09-23", "2026-09-24"} {
 		redact := eval.DefaultRedactions()
-		for _, w := range strings.Split(os.Getenv("SHEEPDOG_CORPUS_REDACT"), ",") {
+		for _, w := range strings.Split(os.Getenv("AVA_VOICE_CORPUS_REDACT"), ",") {
 			if w = strings.TrimSpace(w); w != "" {
 				redact = append(redact, w)
 			}
@@ -109,6 +109,6 @@ func compareFile[T any](t *testing.T, path string, cases []T) {
 		t.Fatal(err)
 	}
 	if !bytes.Equal(got, encode(t, cases)) {
-		t.Errorf("%s is out of date with gen.CorpusOptions; regenerate with SHEEPDOG_CORPUS_UPDATE=1 go test ./internal/eval/gen", path)
+		t.Errorf("%s is out of date with gen.CorpusOptions; regenerate with AVA_VOICE_CORPUS_UPDATE=1 go test ./internal/eval/gen", path)
 	}
 }

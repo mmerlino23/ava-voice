@@ -73,7 +73,7 @@ func TestAssistantStatusLeaksNothing(t *testing.T) {
 	rows[1].State, rows[1].Cwd = "blocked", "/CANARY/api" // not the space's folder
 	rows[1].Kind = "codex"                                // its title must stay out too
 	rows[2].Alias, rows[2].AliasAuto = "docs", false      // named by the person
-	rows[3].Labels, rows[3].AliasAuto, rows[3].State = map[string]string{"sheepdog.project": "shop", "sheepdog.role": "worker"}, false, "blocked"
+	rows[3].Labels, rows[3].AliasAuto, rows[3].State = map[string]string{"ava-voice.project": "shop", "ava-voice.role": "worker"}, false, "blocked"
 	rows[4].Kind = "" // a shell
 	f := viewFake{
 		rows:      rows,
@@ -108,7 +108,7 @@ func TestAssistantStatusLeaksNothing(t *testing.T) {
 	}
 	for _, w := range st.Waiting {
 		got += fmt.Sprintln("waits", w.Kind, "|", folder[w.Place])
-		if !strings.Contains(w.Answer, "Sheepdog shows the person the question") {
+		if !strings.Contains(w.Answer, "Ava Voice shows the person the question") {
 			t.Errorf("an assistant would think the person cannot see it: %q", w.Answer)
 		}
 	}
@@ -180,7 +180,7 @@ func TestAssistantPlans(t *testing.T) {
 	} {
 		id, got := propose(st.Places[0].ID, "Dark mode")
 		p, err := store.Get(id)
-		if err != nil || got != "waiting for you in Sheepdog<nil>" || p.Source != "a program on this computer" || p.Connection != "local" || p.Folder != "/CANARY/notes-app" || read(mcp.Local, id) != `{"state":"waiting"}<nil>` {
+		if err != nil || got != "waiting for you in Ava Voice<nil>" || p.Source != "a program on this computer" || p.Connection != "local" || p.Folder != "/CANARY/notes-app" || read(mcp.Local, id) != `{"state":"waiting"}<nil>` {
 			t.Fatalf("proposed %s, kept %+v, %v", got, p, err)
 		}
 		if c.end == (plans.Result{}) {
@@ -303,7 +303,7 @@ func TestAssistantIsWired(t *testing.T) {
 		t.Fatal(err)
 	}
 	stop = runApp(t, a)
-	if got := ask("read_plan", `{"id":"`+id+`"}`); !strings.Contains(got, "sheepdog doctor") {
+	if got := ask("read_plan", `{"id":"`+id+`"}`); !strings.Contains(got, "ava-voice doctor") {
 		t.Errorf("read_plan = %s", got)
 	}
 }

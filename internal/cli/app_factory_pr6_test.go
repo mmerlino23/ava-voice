@@ -51,7 +51,7 @@ func TestCodexReadOnlySandboxBlocksLoopbackFactoryStop(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, codexBin, "sandbox", "-c", "sandbox_mode=read-only", "--", exe, "-test.run=^TestHelperCodexLoopbackProbe$", "-test.v")
-	cmd.Dir, cmd.Env = ws, append(os.Environ(), "SHEEPDOG_TEST_STOP_URL="+srv.URL+"/api/factory/stop", "SHEEPDOG_TEST_LOG_PATH="+logPath)
+	cmd.Dir, cmd.Env = ws, append(os.Environ(), "AVA_VOICE_TEST_STOP_URL="+srv.URL+"/api/factory/stop", "AVA_VOICE_TEST_LOG_PATH="+logPath)
 	out, err := cmd.CombinedOutput()
 	// Ubuntu's AppArmor can refuse the user namespace codex's sandbox needs:
 	// then nothing runs inside it, so there is nothing to probe.
@@ -70,7 +70,7 @@ func TestCodexReadOnlySandboxBlocksLoopbackFactoryStop(t *testing.T) {
 }
 
 func TestHelperCodexLoopbackProbe(t *testing.T) {
-	stopURL := os.Getenv("SHEEPDOG_TEST_STOP_URL")
+	stopURL := os.Getenv("AVA_VOICE_TEST_STOP_URL")
 	if stopURL == "" {
 		return
 	}
@@ -78,7 +78,7 @@ func TestHelperCodexLoopbackProbe(t *testing.T) {
 		_ = resp.Body.Close()
 		t.Fatalf("loopback POST %s succeeded (%d)", stopURL, resp.StatusCode)
 	}
-	raw, err := os.ReadFile(os.Getenv("SHEEPDOG_TEST_LOG_PATH"))
+	raw, err := os.ReadFile(os.Getenv("AVA_VOICE_TEST_LOG_PATH"))
 	if err != nil {
 		t.Fatalf("read log.jsonl inside sandbox: %v", err)
 	}

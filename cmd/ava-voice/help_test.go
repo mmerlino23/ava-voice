@@ -34,7 +34,7 @@ func TestHelpNeverDialsTheDaemon(t *testing.T) {
 	}
 	home := t.TempDir()
 	t.Setenv("HOME", home)
-	dir := filepath.Join(home, ".config", "sheepdog")
+	dir := filepath.Join(home, ".config", "ava-voice")
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		t.Fatal(err)
 	}
@@ -56,7 +56,7 @@ func TestHelpNeverDialsTheDaemon(t *testing.T) {
 			// A connection is counted when the server accepts it, which the
 			// client's request (answered before cli returns) waits for.
 			if n := conns.Swap(0); n != 0 {
-				t.Errorf("sheepdog %s %s connected to the daemon %d times", name, help, n)
+				t.Errorf("ava-voice %s %s connected to the daemon %d times", name, help, n)
 			}
 		}
 	}

@@ -167,9 +167,9 @@ func (s Service) Fix(p AccountProblem) string {
 	switch p {
 	case ProblemInvalidKey:
 		if s.KeyVar == "" {
-			return fmt.Sprintf("check the credentials and project (%s), then restart sheepdog", where)
+			return fmt.Sprintf("check the credentials and project (%s), then restart ava-voice", where)
 		}
-		return fmt.Sprintf("put a valid key in %s with `sheepdog setup` (%s)", s.KeyVar, where)
+		return fmt.Sprintf("put a valid key in %s with `ava-voice setup` (%s)", s.KeyVar, where)
 	case ProblemQuota:
 		return fmt.Sprintf("wait for the quota to reset or raise it (%s)", where)
 	case ProblemBalance:
@@ -248,14 +248,14 @@ func newAccountAlert(role, provider string, s Service, p AccountProblem, backup 
 	switch p {
 	case ProblemInvalidKey:
 		if s.KeyVar == "" {
-			msg = fmt.Sprintf("%s refused sheepdog's credentials, so %s cannot use it.", s.Name, what)
-			en = fmt.Sprintf("%s refused my credentials, %s. Check the account, then restart sheepdog.", ear, cant)
-			zh = fmt.Sprintf("%s 拒绝了 sheepdog 的凭据，%s。请检查账户，然后重启 sheepdog。", ear, cantZh)
+			msg = fmt.Sprintf("%s refused ava-voice's credentials, so %s cannot use it.", s.Name, what)
+			en = fmt.Sprintf("%s refused my credentials, %s. Check the account, then restart ava-voice.", ear, cant)
+			zh = fmt.Sprintf("%s 拒绝了 ava-voice 的凭据，%s。请检查账户，然后重启 ava-voice。", ear, cantZh)
 			break
 		}
 		msg = fmt.Sprintf("%s rejected the API key, so %s cannot use it.", s.Name, what)
-		en = fmt.Sprintf("%s rejected my API key, %s. Put a valid key in the sheepdog config and restart sheepdog.", ear, cant)
-		zh = fmt.Sprintf("%s 拒绝了 API 密钥，%s。请在 sheepdog 配置里换一个有效的密钥，然后重启 sheepdog。", ear, cantZh)
+		en = fmt.Sprintf("%s rejected my API key, %s. Put a valid key in the ava-voice config and restart ava-voice.", ear, cant)
+		zh = fmt.Sprintf("%s 拒绝了 API 密钥，%s。请在 ava-voice 配置里换一个有效的密钥，然后重启 ava-voice。", ear, cantZh)
 	case ProblemQuota:
 		msg = fmt.Sprintf("%s says the quota is used up, so %s cannot use it.", s.Name, what)
 		en = fmt.Sprintf("%s says my quota is used up, %s. It works again when the quota resets or you raise it.", ear, cant)
@@ -279,8 +279,8 @@ func (a AccountAlert) untilReset(s Service, reset time.Time, backup bool) Accoun
 		at, atZh = "midnight", "午夜"
 	}
 	a.Message = fmt.Sprintf("The orchestrator's %s quota is used up until %s.", ear, at)
-	a.Fix = fmt.Sprintf("add a DeepSeek or Anthropic key with `sheepdog setup`, or turn on billing (%s)", s.Console)
-	next, nextZh := "To go on now, add a DeepSeek or Anthropic key in the sheepdog setup.", "想现在继续，请在 sheepdog 设置里添加 DeepSeek 或 Anthropic 的密钥。"
+	a.Fix = fmt.Sprintf("add a DeepSeek or Anthropic key with `ava-voice setup`, or turn on billing (%s)", s.Console)
+	next, nextZh := "To go on now, add a DeepSeek or Anthropic key in the ava-voice setup.", "想现在继续，请在 ava-voice 设置里添加 DeepSeek 或 Anthropic 的密钥。"
 	if backup {
 		next, nextZh = "A backup model answers until then.", "在那之前由备用模型回答。"
 	}

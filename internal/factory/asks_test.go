@@ -817,24 +817,24 @@ func TestTemplatesMentionReportAskAndAnswer(t *testing.T) {
 		{
 			ID:    "W-ask",
 			Role:  "worker",
-			Run:   []string{"sheepdog factory report ask"},
+			Run:   []string{"ava-voice factory report ask"},
 			Says:  []string{"--option", "--recommend"},
 			Never: []string{"AskUserQuestion"},
 		},
 		{
 			ID:   "W-ask-owner",
 			Role: "worker",
-			Run:  []string{"sheepdog factory report ask --kind <release|paid-key|delete|install|reset>"},
+			Run:  []string{"ava-voice factory report ask --kind <release|paid-key|delete|install|reset>"},
 		},
 		{
 			ID:   "C-answer",
 			Role: "coordinator",
-			Run:  []string{"sheepdog factory answer"},
+			Run:  []string{"ava-voice factory answer"},
 		},
 		{
 			ID:   "C-ask",
 			Role: "coordinator",
-			Run:  []string{"sheepdog factory ask"},
+			Run:  []string{"ava-voice factory ask"},
 		},
 	}
 	for _, s := range wantSituations {
@@ -1111,11 +1111,11 @@ func TestWorkerAnswerHeldWhenWorkerDiedOrHCDownBetweenPasses(t *testing.T) {
 		srv.OnRun = func(term hc.Terminal, p hc.RunParams) {
 			mu.Lock()
 			defer mu.Unlock()
-			switch p.Labels["sheepdog.role"] {
+			switch p.Labels["ava-voice.role"] {
 			case flow.RoleCoordinator:
-				coordTok = p.Env["SHEEPDOG_RUN_TOKEN"]
+				coordTok = p.Env["AVA_VOICE_RUN_TOKEN"]
 			case flow.RoleWorker:
-				workTok = p.Env["SHEEPDOG_RUN_TOKEN"]
+				workTok = p.Env["AVA_VOICE_RUN_TOKEN"]
 				workerID = term.Address
 			}
 		}
@@ -1358,10 +1358,10 @@ func newReviewerAskRig(t *testing.T, reviewRounds int) *reviewerAskRig {
 		if prev != nil {
 			prev(term, p)
 		}
-		if p.Labels["sheepdog.role"] == flow.RoleReviewer {
+		if p.Labels["ava-voice.role"] == flow.RoleReviewer {
 			rr.mu.Lock()
 			rr.revID = term.Address
-			rr.revTok = p.Env["SHEEPDOG_RUN_TOKEN"]
+			rr.revTok = p.Env["AVA_VOICE_RUN_TOKEN"]
 			rr.mu.Unlock()
 		}
 	}
@@ -1820,7 +1820,7 @@ func TestProofsStoreSafetyAndPersistence(t *testing.T) {
 		if err != nil {
 			t.Skip(err)
 		}
-		e := New(Paths{DataDir: filepath.Join(home, ".local", "share", "sheepdog")}, nil)
+		e := New(Paths{DataDir: filepath.Join(home, ".local", "share", "ava-voice")}, nil)
 		if _, err := e.MintProof("ask-1", "Yes", ProofInputTap, "dev-phone-1"); err == nil || !strings.Contains(err.Error(), "outside the temp dir") {
 			t.Fatalf("MintProof under real home = %v, want guardTestPath error", err)
 		}

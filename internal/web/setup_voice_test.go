@@ -157,7 +157,7 @@ func TestSetupSaveVoiceChoice(t *testing.T) {
 	for _, bad := range []string{
 		`{"voice":"gemini","voice_name":"Brian"}`,
 		`{"voice":"openai","openai_key":"` + voiceOpenAIKey + `","voice_name":"Puck"}`,
-		`{"voice":"gemini","voice_model":"gemini-3.8-live\nSHEEPDOG_WEB_BIND=0.0.0.0"}`,
+		`{"voice":"gemini","voice_model":"gemini-3.8-live\nAVA_VOICE_WEB_BIND=0.0.0.0"}`,
 		`{"voice":"gemini","voice_model":"a model"}`,
 	} {
 		code, body := f.post(t, "/api/setup/keys", bad)
@@ -174,10 +174,10 @@ func TestSetupSaveVoiceChoice(t *testing.T) {
 		t.Fatalf("gemini: %d %s", code, body)
 	}
 	env, _ := onboard.ReadEnvFile(f.env)
-	if env["SHEEPDOG_GEMINI_MODEL"] != "gemini-3.5-flash-live" || env["SHEEPDOG_GEMINI_VOICE"] != "Kore" || env["SHEEPDOG_GEMINI_BACKEND"] != "aistudio" || env["SHEEPDOG_VOICE_PROVIDER"] != "gemini" {
+	if env["AVA_VOICE_GEMINI_MODEL"] != "gemini-3.5-flash-live" || env["AVA_VOICE_GEMINI_VOICE"] != "Kore" || env["AVA_VOICE_GEMINI_BACKEND"] != "aistudio" || env["AVA_VOICE_VOICE_PROVIDER"] != "gemini" {
 		t.Errorf("gemini: env %v", keysOf(env))
 	}
-	if _, ok := env["SHEEPDOG_VOICE_OPENAI_VOICE"]; ok {
+	if _, ok := env["AVA_VOICE_VOICE_OPENAI_VOICE"]; ok {
 		t.Error("gemini wrote GPT-Live's voice")
 	}
 
@@ -186,21 +186,21 @@ func TestSetupSaveVoiceChoice(t *testing.T) {
 		t.Fatalf("openai: %d %s", code, body)
 	}
 	env, _ = onboard.ReadEnvFile(f.env)
-	if env["SHEEPDOG_VOICE_PROVIDER"] != "openai" || env["SHEEPDOG_VOICE_OPENAI_MODEL"] != "gpt-live-2" || env["SHEEPDOG_VOICE_OPENAI_VOICE"] != "cedar" || env["OPENAI_API_KEY"] != voiceOpenAIKey {
+	if env["AVA_VOICE_VOICE_PROVIDER"] != "openai" || env["AVA_VOICE_VOICE_OPENAI_MODEL"] != "gpt-live-2" || env["AVA_VOICE_VOICE_OPENAI_VOICE"] != "cedar" || env["OPENAI_API_KEY"] != voiceOpenAIKey {
 		t.Errorf("openai: env %v", keysOf(env))
 	}
-	if env["SHEEPDOG_GEMINI_VOICE"] != "Kore" {
+	if env["AVA_VOICE_GEMINI_VOICE"] != "Kore" {
 		t.Error("openai changed Gemini's voice")
 	}
 
 	// Empty choices keep what is saved.
 	code, _ = f.post(t, "/api/setup/keys", `{"voice":"gemini","orchestrator":"gemini"}`)
 	env, _ = onboard.ReadEnvFile(f.env)
-	if code != 200 || env["SHEEPDOG_GEMINI_VOICE"] != "Kore" || env["SHEEPDOG_VOICE_OPENAI_MODEL"] != "gpt-live-2" {
+	if code != 200 || env["AVA_VOICE_GEMINI_VOICE"] != "Kore" || env["AVA_VOICE_VOICE_OPENAI_MODEL"] != "gpt-live-2" {
 		t.Errorf("keep: %d env %v", code, keysOf(env))
 	}
 	logged := f.logged(t)
-	if !strings.Contains(logged, "SHEEPDOG_VOICE_OPENAI_VOICE") || strings.Contains(logged, voiceOpenAIKey) {
+	if !strings.Contains(logged, "AVA_VOICE_VOICE_OPENAI_VOICE") || strings.Contains(logged, voiceOpenAIKey) {
 		t.Error("the save is not logged, or the key is")
 	}
 }
@@ -232,7 +232,7 @@ func TestSetupSaveVertexVoiceModel(t *testing.T) {
 		t.Fatalf("save: %d %s", code, body)
 	}
 	env, _ := onboard.ReadEnvFile(f.env)
-	if env["SHEEPDOG_GEMINI_BACKEND"] != "vertex" || env["SHEEPDOG_GEMINI_MODEL"] != "gemini-3.8-live" || env["SHEEPDOG_GEMINI_VOICE"] != "Charon" {
+	if env["AVA_VOICE_GEMINI_BACKEND"] != "vertex" || env["AVA_VOICE_GEMINI_MODEL"] != "gemini-3.8-live" || env["AVA_VOICE_GEMINI_VOICE"] != "Charon" {
 		t.Errorf("env %v", keysOf(env))
 	}
 	mu.Lock()
@@ -290,7 +290,7 @@ func TestSetupSaveChecksVoiceModel(t *testing.T) {
 	if code != 422 || !strings.Contains(body, "pick another voice model") || !strings.Contains(body, "gemini voice model") || strings.Contains(body, goodKey) {
 		t.Errorf("failing model: %d %s", code, body)
 	}
-	if env, _ := onboard.ReadEnvFile(f.env); env["SHEEPDOG_GEMINI_MODEL"] == "gemini-bad-live" {
+	if env, _ := onboard.ReadEnvFile(f.env); env["AVA_VOICE_GEMINI_MODEL"] == "gemini-bad-live" {
 		t.Error("a model that failed its check was saved")
 	}
 	if code, body := f.post(t, "/api/setup/keys", `{"voice":"gemini","orchestrator":"gemini","voice_model":"gemini-4-live"}`); code != 200 {

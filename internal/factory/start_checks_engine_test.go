@@ -381,7 +381,7 @@ func TestEngineStartEnforcesJ1_KB_STA_18(t *testing.T) {
 		}
 	})
 
-	t.Run("row 12 order: refused start on new folder writes no sheepdog.projectId and no project dir", func(t *testing.T) {
+	t.Run("row 12 order: refused start on new folder writes no ava-voice.projectId and no project dir", func(t *testing.T) {
 		paths := testPaths(t)
 		repo := initGitRepo(t)
 		eng := newGitTestEngine(t, paths, nil)
@@ -398,9 +398,9 @@ func TestEngineStartEnforcesJ1_KB_STA_18(t *testing.T) {
 			t.Fatalf("Engine.Start = %v, want refusal with claude auth login", err)
 		}
 		// git config sheepdog.projectId must still be empty.
-		pidOut, _ := exec.Command("git", "-C", repo, "config", "--local", "--get", "sheepdog.projectId").Output()
+		pidOut, _ := exec.Command("git", "-C", repo, "config", "--local", "--get", "ava-voice.projectId").Output()
 		if got := strings.TrimSpace(string(pidOut)); got != "" {
-			t.Fatalf("refused start wrote sheepdog.projectId = %q, want empty", got)
+			t.Fatalf("refused start wrote ava-voice.projectId = %q, want empty", got)
 		}
 		// DataDir must have no project folder.
 		entries, rerr := os.ReadDir(filepath.Join(paths.DataDir, "factory", "projects"))
@@ -412,7 +412,7 @@ func TestEngineStartEnforcesJ1_KB_STA_18(t *testing.T) {
 	t.Run("J1d row 7: refused start on stopped project leaves state.json byte-identical and logs nothing", func(t *testing.T) {
 		paths := testPaths(t)
 		repo := initGitRepo(t)
-		if b, err := exec.Command("git", "-C", repo, "config", "--local", "sheepdog.projectId", "p-stopped").CombinedOutput(); err != nil {
+		if b, err := exec.Command("git", "-C", repo, "config", "--local", "ava-voice.projectId", "p-stopped").CombinedOutput(); err != nil {
 			t.Fatalf("git config projectId: %v: %s", err, b)
 		}
 		st := flow.State{
@@ -457,7 +457,7 @@ func TestEngineStartEnforcesJ1_KB_STA_18(t *testing.T) {
 	t.Run("J1d row 8: refused start on running J5-held project leaves goal, Started, alert and wakes unchanged", func(t *testing.T) {
 		paths := testPaths(t)
 		repo := initGitRepo(t)
-		if b, err := exec.Command("git", "-C", repo, "config", "--local", "sheepdog.projectId", "p-j5").CombinedOutput(); err != nil {
+		if b, err := exec.Command("git", "-C", repo, "config", "--local", "ava-voice.projectId", "p-j5").CombinedOutput(); err != nil {
 			t.Fatalf("git config projectId: %v: %s", err, b)
 		}
 		now := time.Date(2026, 11, 23, 7, 0, 0, 0, time.UTC)
@@ -524,7 +524,7 @@ func TestEngineStartEnforcesJ1_KB_STA_18(t *testing.T) {
 	t.Run("J1d row 9: J5-held project with second signed-in coordinator candidate passes and keeps agents_down alert", func(t *testing.T) {
 		paths := testPaths(t)
 		repo := initGitRepo(t)
-		if b, err := exec.Command("git", "-C", repo, "config", "--local", "sheepdog.projectId", "p-j5-fb").CombinedOutput(); err != nil {
+		if b, err := exec.Command("git", "-C", repo, "config", "--local", "ava-voice.projectId", "p-j5-fb").CombinedOutput(); err != nil {
 			t.Fatalf("git config projectId: %v: %s", err, b)
 		}
 		now := time.Date(2026, 11, 23, 7, 0, 0, 0, time.UTC)

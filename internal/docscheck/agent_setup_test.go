@@ -13,7 +13,7 @@ import (
 // (scripts/site/build.py stamp_guide), so a prompt that points at it never
 // needs an edit after a release and still installs the release the page
 // belongs to.
-const guideSiteURL = "https://sheepdog.top/docs/agent-setup.md"
+const guideSiteURL = "https://ava-voice.top/docs/agent-setup.md"
 
 // TestAgentSetupPrompt checks the copy-paste prompt in README.md: it points at
 // the website's copy of the guide. Not at main, whose guide changes with the
@@ -25,7 +25,7 @@ func TestAgentSetupPrompt(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(string(b), "Set up Sheepdog on this computer for me: "+guideSiteURL) {
+	if !strings.Contains(string(b), "Set up Ava Voice on this computer for me: "+guideSiteURL) {
 		t.Errorf("README.md has no agent-setup prompt pointing at %s", guideSiteURL)
 	}
 	re := regexp.MustCompile(`raw\.githubusercontent\.com/kccarlos/herdr-sheepdog/([^/\s]+)/docs/agent-setup\.md`)
@@ -60,8 +60,8 @@ func TestAgentSetupGuideRules(t *testing.T) {
 		}
 		if strings.HasPrefix(l, "curl ") && strings.Contains(l, "scripts/install.sh") {
 			installs++
-			if !strings.HasSuffix(l, "| SHEEPDOG_VERSION=$TAG SHEEPDOG_NO_SETUP=1 sh") {
-				t.Errorf("the installer line is not pinned to $TAG with SHEEPDOG_NO_SETUP=1: %q", l)
+			if !strings.HasSuffix(l, "| AVA_VOICE_VERSION=$TAG AVA_VOICE_NO_SETUP=1 sh") {
+				t.Errorf("the installer line is not pinned to $TAG with AVA_VOICE_NO_SETUP=1: %q", l)
 			}
 		}
 	}

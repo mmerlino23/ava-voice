@@ -255,7 +255,7 @@ func setupRetroRig(t *testing.T, retroCand flow.Candidate) (*agyRig, string, str
 		flow.RoleRetro:       {retroCand},
 	})
 	r.pass() // J7 coordinator
-	coordTok := (*r.runs)[0].Env["SHEEPDOG_RUN_TOKEN"]
+	coordTok := (*r.runs)[0].Env["AVA_VOICE_RUN_TOKEN"]
 	plan := `{"tasks":[{"id":"T1","estimate_lines":50,"title":"feat: retro target","brief":"Add calc.go handling all integers.",` + testScopeJSON + `,"outcomes":[{"text":"calc exists","proved_by":"manual: calc.go"}]}]}`
 	if err := r.eng.Report(coordTok, "plan apply", []byte(plan)); err != nil {
 		t.Fatalf("plan apply: %v", err)
@@ -263,7 +263,7 @@ func setupRetroRig(t *testing.T, retroCand flow.Candidate) (*agyRig, string, str
 	r.pass() // N11 worktree
 	r.pass() // N23 worker
 	wt := r.state().Tasks[0].Attempts[0].Worktree
-	workerTok := r.last().Env["SHEEPDOG_RUN_TOKEN"]
+	workerTok := r.last().Env["AVA_VOICE_RUN_TOKEN"]
 	if err := os.WriteFile(filepath.Join(wt, "calc.go"), []byte("package demo\nfunc Calc(n int) int { return n }\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -319,8 +319,8 @@ func TestRetroRunLaunchClaudeAndAgy(t *testing.T) {
 			t.Fatalf("a.Review.Run = %+v, want Role=%q", a.Review.Run, flow.RoleRetro)
 		}
 		runParams := r.last()
-		if runParams.Labels["sheepdog.role"] != flow.RoleRetro {
-			t.Errorf("terminal label sheepdog.role = %q, want %q", runParams.Labels["sheepdog.role"], flow.RoleRetro)
+		if runParams.Labels["ava-voice.role"] != flow.RoleRetro {
+			t.Errorf("terminal label ava-voice.role = %q, want %q", runParams.Labels["ava-voice.role"], flow.RoleRetro)
 		}
 		assertAgyFreshArgv(t, "retro", agyReviewModel, runParams,
 			"Do not modify, create or delete any files; read and run tests only",
@@ -347,7 +347,7 @@ func TestRetroRunLaunchClaudeAndAgy(t *testing.T) {
 
 	t.Run("claude retro launch uses ClaudeRetroArgv and report retro prompt", func(t *testing.T) {
 		r, c1, _ := setupRetroRig(t, flow.Candidate{CLI: "claude", Model: "opus", Effort: "high"})
-		r.eng.Bin = "/opt/bin/sheepdog"
+		r.eng.Bin = "/opt/bin/ava-voice"
 		runsBefore := len(*r.runs)
 		r.pass() // L11 -> N28 launches Claude retro
 
@@ -360,8 +360,8 @@ func TestRetroRunLaunchClaudeAndAgy(t *testing.T) {
 			t.Fatalf("expected claude retro argv, got %q", runParams.Argv)
 		}
 		prompt := runParams.Argv[len(runParams.Argv)-1]
-		if !strings.Contains(prompt, "/opt/bin/sheepdog factory report retro") || !strings.Contains(prompt, c1) {
-			t.Fatalf("claude retro prompt missing `/opt/bin/sheepdog factory report retro` or head %s:\n%s", c1, prompt)
+		if !strings.Contains(prompt, "/opt/bin/ava-voice factory report retro") || !strings.Contains(prompt, c1) {
+			t.Fatalf("claude retro prompt missing `/opt/bin/ava-voice factory report retro` or head %s:\n%s", c1, prompt)
 		}
 		if strings.Contains(prompt, "<report>") {
 			t.Errorf("claude retro prompt still contains <report>:\n%s", prompt)
@@ -378,8 +378,8 @@ func TestRetroRunLaunchClaudeAndAgy(t *testing.T) {
 				allowed = v
 			}
 		}
-		if !strings.Contains(allowed, "Bash(/opt/bin/sheepdog factory report retro:*)") {
-			t.Errorf("claude retro argv missing Bash(/opt/bin/sheepdog factory report retro:*):\n%s", allowed)
+		if !strings.Contains(allowed, "Bash(/opt/bin/ava-voice factory report retro:*)") {
+			t.Errorf("claude retro argv missing Bash(/opt/bin/ava-voice factory report retro:*):\n%s", allowed)
 		}
 		if strings.Contains(allowed, "report review") || strings.Contains(allowed, "Write(") {
 			t.Errorf("claude retro argv contains forbidden rule:\n%s", allowed)
@@ -587,7 +587,7 @@ func TestRetroAmendRequestAndAnswerAsk(t *testing.T) {
 		ctx := context.Background()
 		retroID, err := startRun(ctx, l.client, world.RunSpec{
 			Name: "rev-t1-ask", Cwd: l.wt, Argv: []string{"sh"},
-			Labels: map[string]string{"sheepdog.run": "run-retro-ask"},
+			Labels: map[string]string{"ava-voice.run": "run-retro-ask"},
 		})
 		if err != nil {
 			t.Fatal(err)
@@ -680,11 +680,11 @@ func TestRetroStartDoesNotAdoptLiveReviewerTerminal(t *testing.T) {
 		State:   "live",
 		Argv:    world.AgyArgv(agyReviewModel, "", ""),
 		Labels: map[string]string{
-			"sheepdog.project": r.id,
-			"sheepdog.role":    flow.RoleReviewer,
-			"sheepdog.task":    "T1",
-			"sheepdog.model":   agyReviewModel,
-			"sheepdog.effort":  "high",
+			"ava-voice.project": r.id,
+			"ava-voice.role":    flow.RoleReviewer,
+			"ava-voice.task":    "T1",
+			"ava-voice.model":   agyReviewModel,
+			"ava-voice.effort":  "high",
 		},
 	})
 	runsBefore := len(*r.runs)
@@ -696,7 +696,7 @@ func TestRetroStartDoesNotAdoptLiveReviewerTerminal(t *testing.T) {
 		t.Fatalf("expected active retro run, got Review=%+v", a.Review)
 	}
 	if a.Review.RunID == staleRevAddr {
-		t.Fatalf("AskStartRetro adopted live sheepdog.role=reviewer terminal %s instead of launching a fresh retro terminal", staleRevAddr)
+		t.Fatalf("AskStartRetro adopted live ava-voice.role=reviewer terminal %s instead of launching a fresh retro terminal", staleRevAddr)
 	}
 	if len(*r.runs) != runsBefore+1 {
 		t.Fatalf("runs = %d, want %d (fresh retro launch after rejecting opposite-role terminal)", len(*r.runs), runsBefore+1)
@@ -826,7 +826,7 @@ func TestFactoryRetroScriptMatchesRealRecapWakeKey(t *testing.T) {
 // and coordinators do not.
 func TestAgyReadOnlyRolesLaunchWithGitHubWriteBlock(t *testing.T) {
 	readOnly, work := world.AgyReviewerArgv(agyReviewModel), world.AgyArgv(agyReviewModel, "", "")
-	if !slices.Contains(readOnly, "GH_TOKEN=sheepdog-reviewer-no-token") || slices.Equal(readOnly, work) {
+	if !slices.Contains(readOnly, "GH_TOKEN=ava-voice-reviewer-no-token") || slices.Equal(readOnly, work) {
 		t.Fatalf("AgyReviewerArgv = %q, want the GitHub write block with the GH_TOKEN placeholder", readOnly)
 	}
 	for _, tc := range []struct {

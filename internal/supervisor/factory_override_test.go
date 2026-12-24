@@ -208,10 +208,10 @@ func TestFactoryAskAPNsNoOptions(t *testing.T) {
 			if aps["interruption-level"] != "time-sensitive" {
 				t.Fatalf("APNs interruption-level = %v, want time-sensitive", aps["interruption-level"])
 			}
-			sd, _ := payload["sheepdog"].(map[string]any)
+			sd, _ := payload["ava-voice"].(map[string]any)
 			wantPendingID := factoryAskPrefix + tc.ask.ID
 			if sd["pending_id"] != wantPendingID {
-				t.Fatalf("APNs sheepdog.pending_id = %v, want %q", sd["pending_id"], wantPendingID)
+				t.Fatalf("APNs ava-voice.pending_id = %v, want %q", sd["pending_id"], wantPendingID)
 			}
 		})
 	}

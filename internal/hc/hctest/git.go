@@ -70,7 +70,7 @@ func GitExec(p hc.ExecParams) (hc.ExecResult, error) {
 	prog := p.Argv[0]
 	switch p.Argv[0] {
 	case "/bin/sh":
-		if len(p.Argv) < 4 || p.Argv[1] != "-c" || p.Argv[3] != "sheepdog-project-path" {
+		if len(p.Argv) < 4 || p.Argv[1] != "-c" || p.Argv[3] != "ava-voice-project-path" {
 			return hc.ExecResult{}, fmt.Errorf("unexpected fixture shell request")
 		}
 	case "git":

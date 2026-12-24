@@ -80,7 +80,7 @@ func TestEvalSetAllOffline(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("code %d\n%s\n%s", code, lastLines(out.String(), 40), errb.String())
 	}
-	if os.Getenv("SHEEPDOG_SHOW_REPORT") != "" {
+	if os.Getenv("AVA_VOICE_SHOW_REPORT") != "" {
 		t.Log("\n" + out.String())
 	}
 	for _, want := range []string{
@@ -116,7 +116,7 @@ func TestEvalLiveDefaultJudgeFallsBackWithoutBackend(t *testing.T) {
 	var cfg config.Config
 	cfg.Gemini.APIKey = "k"
 	t.Setenv("PATH", t.TempDir())
-	t.Setenv("SHEEPDOG_JUDGE", "")
+	t.Setenv("AVA_VOICE_JUDGE", "")
 	m, err := evalLiveModels(evalOpts{live: true}, cfg, logging.NopLogger{})
 	if err != nil {
 		t.Fatal(err)
@@ -124,7 +124,7 @@ func TestEvalLiveDefaultJudgeFallsBackWithoutBackend(t *testing.T) {
 	if m.judge != nil || m.judgeNote == "" {
 		t.Fatalf("judge %v note %q", m.judge, m.judgeNote)
 	}
-	t.Setenv("SHEEPDOG_JUDGE", "vertex")
+	t.Setenv("AVA_VOICE_JUDGE", "vertex")
 	if m, err := evalLiveModels(evalOpts{live: true}, cfg, logging.NopLogger{}); err != nil || m.judge != nil || m.judgeNote == "" {
 		t.Fatalf("vertex default without credentials: judge %v note %q err %v", m.judge, m.judgeNote, err)
 	}

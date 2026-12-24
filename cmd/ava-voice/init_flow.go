@@ -31,9 +31,9 @@ import (
 var initPresets = onboard.Presets
 
 func printInitUsage(w io.Writer) {
-	fprintln(w, "usage: sheepdog init [flags]")
+	fprintln(w, "usage: ava-voice init [flags]")
 	fprintln(w, "")
-	fprintln(w, "Sets sheepdog up in the terminal, with the same choices as the setup page:")
+	fprintln(w, "Sets ava-voice up in the terminal, with the same choices as the setup page:")
 	fprintln(w, "a starting point (No voice for now, Free trial, DeepSeek, Claude Sonnet 5.6 or")
 	fprintln(w, "Custom),")
 	fprintln(w, "the voice (Gemini Live on AI Studio or Vertex AI, or GPT-Live) with its model")
@@ -44,7 +44,7 @@ func printInitUsage(w io.Writer) {
 	fprintln(w, "config.toml (both 0600). Keys are typed without echo and never printed.")
 	fprintln(w, "")
 	fprintln(w, "flags:")
-	fprintln(w, "  --config PATH          config file (default ~/.config/sheepdog/config.toml)")
+	fprintln(w, "  --config PATH          config file (default ~/.config/ava-voice/config.toml)")
 	fprintln(w, "  --env-file PATH        secret file (default .env next to the config file)")
 	fprintln(w, "  --non-interactive      ask nothing: keys come from the environment (GEMINI_API_KEY,")
 	fprintln(w, "                         ANTHROPIC_API_KEY, DEEPSEEK_API_KEY, OPENAI_API_KEY, VERTEX_API_KEY,")
@@ -122,14 +122,14 @@ func noTerminal(stdin io.Reader, cmd, configPath, envPath string, stderr io.Writ
 	if !ok || isTerminal(f) {
 		return false
 	}
-	instead := "sheepdog setup --non-interactive"
+	instead := "ava-voice setup --non-interactive"
 	if configPath != "" {
 		instead += " --config " + shellArg(configPath)
 	}
 	if envPath != "" {
 		instead += " --env-file " + shellArg(envPath)
 	}
-	fprintf(stderr, "sheepdog %s: no terminal to ask in: run this in your own terminal, or run %s (sheepdog agent-guide)\n", cmd, instead)
+	fprintf(stderr, "ava-voice %s: no terminal to ask in: run this in your own terminal, or run %s (ava-voice agent-guide)\n", cmd, instead)
 	return true
 }
 
@@ -217,7 +217,7 @@ func runInitOptions(ctx context.Context, o initOptions, in *prompter, stdout, st
 	}
 	in.nonInteractive = o.nonInteractive
 	if err := initRun(ctx, o, in, stdout); err != nil {
-		fprintf(stderr, "sheepdog init: %v\n", err)
+		fprintf(stderr, "ava-voice init: %v\n", err)
 		return 1
 	}
 	if !o.nonInteractive && !o.fromSetup {
@@ -240,34 +240,34 @@ func offerService(ctx context.Context, o initOptions, in *prompter, stdout, stde
 	}
 	spec, err := serviceSpec(o.configPath, o.envPath, "")
 	if err != nil {
-		fprintf(stderr, "sheepdog init: not offering the login service: %v\n", err)
+		fprintf(stderr, "ava-voice init: not offering the login service: %v\n", err)
 		return true
 	}
 	flags := pathFlags(o.configPath, o.envPath)
-	later := "sheepdog stop" + flags + " && sheepdog service install" + flags
+	later := "ava-voice stop" + flags + " && ava-voice service install" + flags
 	m := service.Manager{Spec: spec, Run: serviceRunner, Out: stdout}
 	if st, _ := m.Status(ctx); !strings.HasPrefix(st, "not installed") {
 		if !serviceOurs(m, cfgDataDir(o.configPath)) {
 			st = "for another config, so it is left alone: " + spec.UnitPath()
 		}
-		fprintln(stdout, "sheepdog init: the login service is already installed ("+st+")")
+		fprintln(stdout, "ava-voice init: the login service is already installed ("+st+")")
 		return false
 	}
 	if info, ok := daemon.Running(cfgDataDir(o.configPath)); ok && info.Background {
-		fprintln(stdout, "sheepdog init: Sheepdog is running in the background. To start it at login: "+later)
+		fprintln(stdout, "ava-voice init: Ava Voice is running in the background. To start it at login: "+later)
 		return false
 	}
 	fprintln(stdout, "")
 	fprintln(stdout, "Start at login (optional): this installs a background service (a launchd agent on macOS,")
-	fprintln(stdout, "a systemd user unit on Linux) that runs sheepdog whenever you log in and restarts it if it")
-	fprintln(stdout, "crashes. It does not need admin rights. Undo it any time with: sheepdog service uninstall")
+	fprintln(stdout, "a systemd user unit on Linux) that runs ava-voice whenever you log in and restarts it if it")
+	fprintln(stdout, "crashes. It does not need admin rights. Undo it any time with: ava-voice service uninstall")
 	yes, err := in.yesNo("Install it now?", true)
 	if err != nil || !yes {
-		fprintln(stdout, "sheepdog init: skipped. To start at login later: "+later)
+		fprintln(stdout, "ava-voice init: skipped. To start at login later: "+later)
 		return false
 	}
 	if code := runService(ctx, append([]string{"install"}, extra...), stdout, stderr); code != 0 {
-		fprintln(stderr, "sheepdog init: start at login was not set up (see above)")
+		fprintln(stderr, "ava-voice init: start at login was not set up (see above)")
 		return true
 	}
 	return false
@@ -319,13 +319,13 @@ func initRun(ctx context.Context, o initOptions, in *prompter, out io.Writer) er
 		}
 	}
 	// The env file overrides the config, as it does for the daemon.
-	if p := existing["SHEEPDOG_BRAIN_PROVIDER"]; p != "" && p != cur.Brain.Provider {
+	if p := existing["AVA_VOICE_BRAIN_PROVIDER"]; p != "" && p != cur.Brain.Provider {
 		cur.Brain.Provider = p
 		if !config.FileSetsBrainModel(o.configPath) {
 			cur.Brain.Model = config.DefaultModelFor(p)
 		}
 	}
-	cur.Brain.Model = onboard.OrDefault(existing["SHEEPDOG_BRAIN_MODEL"], cur.Brain.Model)
+	cur.Brain.Model = onboard.OrDefault(existing["AVA_VOICE_BRAIN_MODEL"], cur.Brain.Model)
 	cur.Voice.Enabled = seen.Voice.Enabled
 	f := &initFlow{noVoice: !cur.Voice.Enabled || newInstall(ctx, seen, existing, o.configPath), ctx: ctx, o: o, in: in, out: out, ep: onboardEndpoints(), presets: initPresets(), existing: existing, cur: cur,
 		keys: map[string]string{}, have: map[string]string{}}
@@ -334,9 +334,9 @@ func initRun(ctx context.Context, o initOptions, in *prompter, out io.Writer) er
 	hr := onboard.CheckHerdr(cur.Herdr)
 	_, tuiErr := exec.LookPath("herdr")
 	if _, hcErr := exec.LookPath("hc"); hr.Status != onboard.OK && o.nonInteractive && (tuiErr == nil || hcErr == nil) { // installed, not running: setup and doctor check it again
-		hr = onboard.Result{Name: "herdr", Status: onboard.Skip, Detail: "not running yet (sheepdog doctor checks it)"}
+		hr = onboard.Result{Name: "herdr", Status: onboard.Skip, Detail: "not running yet (ava-voice doctor checks it)"}
 	}
-	line := "sheepdog init: " + hr.Line()
+	line := "ava-voice init: " + hr.Line()
 	if noHerdr(cur) {
 		line = "No herdr yet. You can go on, and " + onboard.HerdrInstall + " later."
 	}
@@ -392,27 +392,27 @@ func initRun(ctx context.Context, o initOptions, in *prompter, out io.Writer) er
 	}
 	switch {
 	case newConfig:
-		fprintf(out, "sheepdog init: wrote %s (0600)\n", o.configPath)
+		fprintf(out, "ava-voice init: wrote %s (0600)\n", o.configPath)
 	case ch.Compat != nil || ch.VertexProject != "":
-		fprintf(out, "sheepdog init: updated %s\n", o.configPath)
+		fprintf(out, "ava-voice init: updated %s\n", o.configPath)
 	default:
-		fprintf(out, "sheepdog init: kept %s as it is\n", o.configPath)
+		fprintf(out, "ava-voice init: kept %s as it is\n", o.configPath)
 	}
-	fprintf(out, "sheepdog init: wrote %s (0600): %s\n", o.envPath, strings.Join(names, ", "))
+	fprintf(out, "ava-voice init: wrote %s (0600): %s\n", o.envPath, strings.Join(names, ", "))
 	if !o.fromSetup {
-		fprintf(out, "sheepdog init: next: sheepdog doctor%[1]s, then sheepdog start%[1]s, and open http://127.0.0.1:%[2]d/voice (sheepdog open%[1]s)\n", pathFlags(o.configPath, o.envPath), cur.Web.Port)
+		fprintf(out, "ava-voice init: next: ava-voice doctor%[1]s, then ava-voice start%[1]s, and open http://127.0.0.1:%[2]d/voice (ava-voice open%[1]s)\n", pathFlags(o.configPath, o.envPath), cur.Web.Port)
 	}
 	if voice == onboard.VoiceNone {
 		if !f.noVoice {
-			fprintln(out, "sheepdog init: this turns the voice off. The keys and models you saved stay.")
+			fprintln(out, "ava-voice init: this turns the voice off. The keys and models you saved stay.")
 		}
 		if line, on := orchestratorNow(seen); on || !f.noVoice {
-			fprintln(out, "sheepdog init: "+line)
+			fprintln(out, "ava-voice init: "+line)
 		}
-		fprintln(out, "sheepdog init: to add a voice later, run sheepdog setup again.")
+		fprintln(out, "ava-voice init: to add a voice later, run ava-voice setup again.")
 	}
 	if f.preset.ID == brain.ProviderGemini {
-		fprintln(out, "sheepdog init: "+onboard.TrialLine+": run sheepdog setup again.")
+		fprintln(out, "ava-voice init: "+onboard.TrialLine+": run ava-voice setup again.")
 	}
 	return nil
 }
@@ -464,8 +464,8 @@ func (f *initFlow) savedVoice() string {
 	if f.noVoice {
 		return onboard.VoiceNone
 	}
-	provider := onboard.OrDefault(f.existing["SHEEPDOG_VOICE_PROVIDER"], onboard.OrDefault(f.cur.Voice.Provider, onboard.VoiceGemini))
-	backend := onboard.OrDefault(f.existing["SHEEPDOG_GEMINI_BACKEND"], f.cur.Gemini.Backend)
+	provider := onboard.OrDefault(f.existing["AVA_VOICE_VOICE_PROVIDER"], onboard.OrDefault(f.cur.Voice.Provider, onboard.VoiceGemini))
+	backend := onboard.OrDefault(f.existing["AVA_VOICE_GEMINI_BACKEND"], f.cur.Gemini.Backend)
 	switch {
 	case provider == onboard.VoiceOpenAI:
 		return onboard.VoiceOpenAI
@@ -477,7 +477,7 @@ func (f *initFlow) savedVoice() string {
 
 // savedOrch is the orchestrator preset the saved setup uses.
 func (f *initFlow) savedOrch() string {
-	id, _ := onboard.PresetOf(f.presets, f.cur, onboard.OrDefault(f.existing["SHEEPDOG_BRAIN_PROVIDER"], f.cur.Brain.Provider))
+	id, _ := onboard.PresetOf(f.presets, f.cur, onboard.OrDefault(f.existing["AVA_VOICE_BRAIN_PROVIDER"], f.cur.Brain.Provider))
 	return id
 }
 

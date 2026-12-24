@@ -259,7 +259,7 @@ func (s *Server) handleHerdrBackend(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusConflict, name+" is not running")
 		return
 	}
-	if err := onboard.UpsertEnvFile(s.deps.Setup.EnvPath, map[string]string{"SHEEPDOG_HERDR_BACKEND": b}); err != nil {
+	if err := onboard.UpsertEnvFile(s.deps.Setup.EnvPath, map[string]string{"AVA_VOICE_HERDR_BACKEND": b}); err != nil {
 		writeError(w, http.StatusInternalServerError, err.Error())
 		return
 	}

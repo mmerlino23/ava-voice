@@ -30,7 +30,7 @@ const (
 	// Label is the launchd label and the plist's base name.
 	Label = "io.github.kccarlos.sheepdog"
 	// Unit is the systemd user unit's name.
-	Unit = "sheepdog.service"
+	Unit = "ava-voice.service"
 )
 
 // ErrUnsupported is returned on a system with neither launchd nor
@@ -177,7 +177,7 @@ func (s Spec) systemdUnit() []byte {
 		words = append(words, systemdQuote(a))
 	}
 	return []byte(`[Unit]
-Description=sheepdog: manage your Herdr agent swarm by voice
+Description=ava-voice: manage your Herdr agent swarm by voice
 After=network-online.target
 
 [Service]
@@ -308,7 +308,7 @@ func (m Manager) Install(ctx context.Context) error {
 		if err := m.restartDarwin(ctx, path); err != nil {
 			return rollback(err)
 		}
-		m.say("started %s (logs: sheepdog logs)", Label)
+		m.say("started %s (logs: ava-voice logs)", Label)
 		return nil
 	}
 	if out, err := m.Run(ctx, "systemctl", "--user", "daemon-reload"); err != nil {
@@ -325,7 +325,7 @@ func (m Manager) Install(ctx context.Context) error {
 		_, _ = m.Run(ctx, "systemctl", "--user", "daemon-reload")
 		return err
 	}
-	m.say("started %s (logs: sheepdog logs)", Unit)
+	m.say("started %s (logs: ava-voice logs)", Unit)
 	return nil
 }
 
@@ -379,7 +379,7 @@ func (m Manager) Status(ctx context.Context) (string, error) {
 	}
 	path := m.Spec.UnitPath()
 	if _, err := os.Stat(path); errors.Is(err, os.ErrNotExist) {
-		return "not installed (run: sheepdog service install)", nil
+		return "not installed (run: ava-voice service install)", nil
 	}
 	if m.Spec.OS == "darwin" {
 		out, err := m.Run(ctx, "launchctl", "print", m.domain()+"/"+Label)

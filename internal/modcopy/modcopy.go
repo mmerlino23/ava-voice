@@ -12,7 +12,7 @@ import (
 )
 
 // Root is the panel folder inside the embedded file system.
-const Root = "mods/sheepdog"
+const Root = "mods/ava-voice"
 
 // Variant is one mod made from the panel folder.
 type Variant struct {
@@ -30,17 +30,17 @@ var Panel = Variant{}
 // Factory is the software factory mod: the factory board alone, opened from
 // the command palette as a tab of its own; it docks nowhere.
 var Factory = Variant{
-	Mod:  "sheepdog-factory",
+	Mod:  "ava-voice-factory",
 	Role: "factory",
 	ModJSON: `{ "place": "none", "title": "Software factory", "focusable": true, "overlay": { "width": 720, "height": 680 },
-  "palette": [{ "title": "Software factory", "command": "tab.new", "args": { "mod": "sheepdog-factory", "name": "Factory" }, "words": "sheepdog factory board tasks graph projects" }] }
+  "palette": [{ "title": "Software factory", "command": "tab.new", "args": { "mod": "ava-voice-factory", "name": "Factory" }, "words": "ava-voice factory board tasks graph projects" }] }
 `,
 }
 
 // Name is the mod's folder name.
 func (v Variant) Name() string {
 	if v.Mod == "" {
-		return "sheepdog"
+		return "ava-voice"
 	}
 	return v.Mod
 }
@@ -49,7 +49,7 @@ func (v Variant) modJS(src []byte) []byte {
 	if v.Mod == "" {
 		return src
 	}
-	return []byte(fmt.Sprintf(`// Generated from mods/sheepdog by internal/modcopy (make sync-layout); do not edit.
+	return []byte(fmt.Sprintf(`// Generated from mods/ava-voice by internal/modcopy (make sync-layout); do not edit.
 export const MOD = %q;
 export const ROLE = %q;
 `, v.Mod, v.Role))

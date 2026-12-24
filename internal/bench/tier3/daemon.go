@@ -148,12 +148,12 @@ func StartDaemon(ctx context.Context, o DaemonOptions) (*Daemon, error) {
 	cmd := exec.Command(o.Bin, args...)
 	cmd.Dir = o.Dir
 	cmd.Env = append(scrubEnv(os.Environ()),
-		"SHEEPDOG_HERDR_SOCKET="+o.Socket,
-		"SHEEPDOG_DATA_DIR="+data,
-		"SHEEPDOG_STATE_PATH="+filepath.Join(o.Dir, "state.json"),
-		"SHEEPDOG_WEB_BIND=127.0.0.1",
-		"SHEEPDOG_CLI_PREFER=claude",
-		"SHEEPDOG_SUPERVISOR_PROJECT_ROOTS="+projectRoots(o),
+		"AVA_VOICE_HERDR_SOCKET="+o.Socket,
+		"AVA_VOICE_DATA_DIR="+data,
+		"AVA_VOICE_STATE_PATH="+filepath.Join(o.Dir, "state.json"),
+		"AVA_VOICE_WEB_BIND=127.0.0.1",
+		"AVA_VOICE_CLI_PREFER=claude",
+		"AVA_VOICE_SUPERVISOR_PROJECT_ROOTS="+projectRoots(o),
 	)
 	cmd.Stdout, cmd.Stderr = o.Log, o.Log
 	cmd.SysProcAttr = proc.NewGroup()
@@ -244,7 +244,7 @@ func scrubEnv(env []string) []string {
 	out := env[:0:0]
 	for _, e := range env {
 		k, _, _ := strings.Cut(e, "=")
-		if strings.HasPrefix(e, "SHEEPDOG_") || k == "GEMINI_API_KEY" || strings.HasPrefix(k, "GEMINI_API_KEY_") || k == "OPENAI_API_KEY" {
+		if strings.HasPrefix(e, "AVA_VOICE_") || k == "GEMINI_API_KEY" || strings.HasPrefix(k, "GEMINI_API_KEY_") || k == "OPENAI_API_KEY" {
 			continue
 		}
 		out = append(out, e)

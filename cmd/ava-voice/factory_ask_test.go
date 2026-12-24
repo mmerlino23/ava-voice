@@ -77,12 +77,12 @@ func TestFactoryReportAskAndAnswerCLIEndToEnd(t *testing.T) {
 	idleAt := uint64(time.Now().Add(-time.Minute).UnixMilli())
 	srv.Add(hc.Terminal{
 		Address: "coord-1", Name: "coord-1", State: "live", CreatedMS: 10, StatusMS: &idleAt,
-		Labels: map[string]string{"sheepdog.project": "proj-cli", "sheepdog.role": flow.RoleCoordinator, "sheepdog.run": "run-coord"},
+		Labels: map[string]string{"ava-voice.project": "proj-cli", "ava-voice.role": flow.RoleCoordinator, "ava-voice.run": "run-coord"},
 		Status: &hc.Status{App: "claude-code", State: "idle"},
 	})
 	srv.Add(hc.Terminal{
 		Address: "worker-1", Name: "worker-1", State: "live", CreatedMS: 20, StatusMS: &idleAt,
-		Labels: map[string]string{"sheepdog.project": "proj-cli", "sheepdog.role": flow.RoleWorker, "sheepdog.task": "T1", "sheepdog.run": "run-worker"},
+		Labels: map[string]string{"ava-voice.project": "proj-cli", "ava-voice.role": flow.RoleWorker, "ava-voice.task": "T1", "ava-voice.run": "run-worker"},
 		Status: &hc.Status{App: "claude-code", State: "idle"},
 	})
 
@@ -136,11 +136,11 @@ func TestFactoryReportAskAndAnswerCLIEndToEnd(t *testing.T) {
 	}))
 	t.Cleanup(httpSrv.Close)
 	_, port, _ := net.SplitHostPort(httpSrv.Listener.Addr().String())
-	t.Setenv("SHEEPDOG_WEB_PORT", port)
+	t.Setenv("AVA_VOICE_WEB_PORT", port)
 	t.Chdir(wt)
 
 	// 1. Committed worker runs `sheepdog factory report ask "<question>" --option ... --recommend ...`.
-	t.Setenv("SHEEPDOG_RUN_TOKEN", "tok-worker-cli")
+	t.Setenv("AVA_VOICE_RUN_TOKEN", "tok-worker-cli")
 	var out, errBuf bytes.Buffer
 	code := run(context.Background(), []string{
 		"factory", "report", "ask", "Keep cache in SQLite or Plain JSON?",
@@ -160,7 +160,7 @@ func TestFactoryReportAskAndAnswerCLIEndToEnd(t *testing.T) {
 	}
 
 	// 2. Coordinator runs `sheepdog factory answer <ask_id> "<option>" --why "<why>"`.
-	t.Setenv("SHEEPDOG_RUN_TOKEN", "tok-coord-cli")
+	t.Setenv("AVA_VOICE_RUN_TOKEN", "tok-coord-cli")
 	out.Reset()
 	errBuf.Reset()
 	code = run(context.Background(), []string{
@@ -216,7 +216,7 @@ func TestFactoryAskAndAnswerCLIFlagsAndRefusals(t *testing.T) {
 	}))
 	t.Cleanup(srv.Close)
 	_, port, _ := net.SplitHostPort(srv.Listener.Addr().String())
-	t.Setenv("SHEEPDOG_WEB_PORT", port)
+	t.Setenv("AVA_VOICE_WEB_PORT", port)
 
 	// Help text includes report ask, ask, answer, and their flags.
 	var out, errBuf bytes.Buffer
@@ -230,7 +230,7 @@ func TestFactoryAskAndAnswerCLIFlagsAndRefusals(t *testing.T) {
 	}
 
 	// Coordinator `factory ask` works with flags both before and after `<question>`.
-	t.Setenv("SHEEPDOG_RUN_TOKEN", "tok-coord")
+	t.Setenv("AVA_VOICE_RUN_TOKEN", "tok-coord")
 	for _, argv := range [][]string{
 		{"factory", "ask", "--kind", "release", "--task", "T1", "Tag v1.0.0?", "--option", "Yes, tag v1.0.0", "--option", "Not now", "--recommend", "Yes, tag v1.0.0"},
 		{"factory", "ask", "Tag v1.0.0?", "--kind", "release", "--task", "T1", "--option", "Yes, tag v1.0.0", "--option", "Not now", "--recommend", "Yes, tag v1.0.0"},
@@ -250,7 +250,7 @@ func TestFactoryAskAndAnswerCLIFlagsAndRefusals(t *testing.T) {
 	}
 
 	// Worker asking a gated kind exits 1 with the refusal reason on stderr.
-	t.Setenv("SHEEPDOG_RUN_TOKEN", "tok-worker")
+	t.Setenv("AVA_VOICE_RUN_TOKEN", "tok-worker")
 	out.Reset()
 	errBuf.Reset()
 	if code := run(context.Background(), []string{"factory", "ask", "--kind", "release", "Tag v1?", "--option", "Yes", "--option", "No", "--recommend", "Yes"}, &out, &errBuf); code != 1 || !strings.Contains(errBuf.String(), "kind_not_allowed") {
@@ -258,7 +258,7 @@ func TestFactoryAskAndAnswerCLIFlagsAndRefusals(t *testing.T) {
 	}
 
 	// Coordinator answering a gated ask exits 1 with proof_required on stderr.
-	t.Setenv("SHEEPDOG_RUN_TOKEN", "tok-coord")
+	t.Setenv("AVA_VOICE_RUN_TOKEN", "tok-coord")
 	out.Reset()
 	errBuf.Reset()
 	if code := run(context.Background(), []string{"factory", "answer", "ask-gated", "Yes"}, &out, &errBuf); code != 1 || !strings.Contains(errBuf.String(), "proof_required") {
@@ -327,12 +327,12 @@ func TestFactoryAnswerCLIWhenWorkerDiedBetweenPasses(t *testing.T) {
 	idleAt := uint64(time.Now().Add(-time.Minute).UnixMilli())
 	srv.Add(hc.Terminal{
 		Address: "coord-1", Name: "coord-1", State: "live", CreatedMS: 10, StatusMS: &idleAt,
-		Labels: map[string]string{"sheepdog.project": "proj-cli-dead", "sheepdog.role": flow.RoleCoordinator, "sheepdog.run": "run-coord"},
+		Labels: map[string]string{"ava-voice.project": "proj-cli-dead", "ava-voice.role": flow.RoleCoordinator, "ava-voice.run": "run-coord"},
 		Status: &hc.Status{App: "claude-code", State: "idle"},
 	})
 	srv.Add(hc.Terminal{
 		Address: "worker-1", Name: "worker-1", State: "live", CreatedMS: 20, StatusMS: &idleAt,
-		Labels: map[string]string{"sheepdog.project": "proj-cli-dead", "sheepdog.role": flow.RoleWorker, "sheepdog.task": "T1", "sheepdog.run": "run-worker"},
+		Labels: map[string]string{"ava-voice.project": "proj-cli-dead", "ava-voice.role": flow.RoleWorker, "ava-voice.task": "T1", "ava-voice.run": "run-worker"},
 		Status: &hc.Status{App: "claude-code", State: "idle"},
 	})
 
@@ -386,10 +386,10 @@ func TestFactoryAnswerCLIWhenWorkerDiedBetweenPasses(t *testing.T) {
 	}))
 	t.Cleanup(httpSrv.Close)
 	_, port, _ := net.SplitHostPort(httpSrv.Listener.Addr().String())
-	t.Setenv("SHEEPDOG_WEB_PORT", port)
+	t.Setenv("AVA_VOICE_WEB_PORT", port)
 	t.Chdir(wt)
 
-	t.Setenv("SHEEPDOG_RUN_TOKEN", "tok-worker-cli")
+	t.Setenv("AVA_VOICE_RUN_TOKEN", "tok-worker-cli")
 	var out, errBuf bytes.Buffer
 	code := run(context.Background(), []string{
 		"factory", "report", "ask", "Keep cache in SQLite or Plain JSON?",
@@ -409,7 +409,7 @@ func TestFactoryAnswerCLIWhenWorkerDiedBetweenPasses(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	t.Setenv("SHEEPDOG_RUN_TOKEN", "tok-coord-cli")
+	t.Setenv("AVA_VOICE_RUN_TOKEN", "tok-coord-cli")
 	out.Reset()
 	errBuf.Reset()
 	code = run(context.Background(), []string{
@@ -539,10 +539,10 @@ func TestFactoryAskOverrideCLITwoTasks(t *testing.T) {
 	}))
 	t.Cleanup(httpSrv.Close)
 	_, port, _ := net.SplitHostPort(httpSrv.Listener.Addr().String())
-	t.Setenv("SHEEPDOG_WEB_PORT", port)
+	t.Setenv("AVA_VOICE_WEB_PORT", port)
 
 	// Coordinator `sheepdog factory ask --kind override --task T1 --task T2` opens one ask naming both.
-	t.Setenv("SHEEPDOG_RUN_TOKEN", "tok-coord-ovr")
+	t.Setenv("AVA_VOICE_RUN_TOKEN", "tok-coord-ovr")
 	var out, errBuf bytes.Buffer
 	code := run(context.Background(), []string{
 		"factory", "ask", "--kind", "override", "--task", "T1", "--task", "T2",
@@ -570,7 +570,7 @@ func TestFactoryAskOverrideCLITwoTasks(t *testing.T) {
 	}
 
 	// Worker running `factory report ask --kind override --task T1` reaches the engine's kind_not_allowed refusal.
-	t.Setenv("SHEEPDOG_RUN_TOKEN", "tok-worker-ovr")
+	t.Setenv("AVA_VOICE_RUN_TOKEN", "tok-worker-ovr")
 	out.Reset()
 	errBuf.Reset()
 	code = run(context.Background(), []string{"factory", "report", "ask", "--kind", "override", "--task", "T1"}, &out, &errBuf)
@@ -579,7 +579,7 @@ func TestFactoryAskOverrideCLITwoTasks(t *testing.T) {
 	}
 
 	// Positional question with --kind override or multiple --task on non-override exits 2 without calling daemon.
-	t.Setenv("SHEEPDOG_RUN_TOKEN", "tok-coord-ovr")
+	t.Setenv("AVA_VOICE_RUN_TOKEN", "tok-coord-ovr")
 	before := calls
 	for _, bad := range [][]string{
 		{"factory", "ask", "--kind", "override", "--task", "T1", "extra question"},

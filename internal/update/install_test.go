@@ -40,7 +40,7 @@ func TestInstallRunsEveryCommandThroughTheRunner(t *testing.T) {
 		return exec.CommandContext(ctx, "/bin/sh", "-c", "exit 0")
 	}
 	t.Cleanup(func() { command = exec.CommandContext })
-	if err := Install(context.Background(), "homebrew", "/x/sheepdog", "v9.9.9", io.Discard); err != nil {
+	if err := Install(context.Background(), "homebrew", "/x/ava-voice", "v9.9.9", io.Discard); err != nil {
 		t.Fatal(err)
 	}
 	want := []string{"brew update", "brew upgrade kccarlos/tap/sheepdog"}
@@ -56,15 +56,15 @@ func TestInstallRunsEveryCommandThroughTheRunner(t *testing.T) {
 // checksums.txt (with sum, or the archive's real sha256 when sum is "").
 func fakeRelease(t *testing.T, tag, reports, sum string) {
 	t.Helper()
-	script := "#!/bin/sh\necho 'sheepdog " + reports + " (commit x, built y)'\n"
+	script := "#!/bin/sh\necho 'ava-voice " + reports + " (commit x, built y)'\n"
 	var buf bytes.Buffer
 	zw := gzip.NewWriter(&buf)
 	tw := tar.NewWriter(zw)
-	_ = tw.WriteHeader(&tar.Header{Name: "sheepdog", Mode: 0o755, Size: int64(len(script)), Typeflag: tar.TypeReg})
+	_ = tw.WriteHeader(&tar.Header{Name: "ava-voice", Mode: 0o755, Size: int64(len(script)), Typeflag: tar.TypeReg})
 	_, _ = tw.Write([]byte(script))
 	_ = tw.Close()
 	_ = zw.Close()
-	asset := "sheepdog_" + tag + "_" + runtime.GOOS + "_" + runtime.GOARCH + ".tar.gz"
+	asset := "ava-voice_" + tag + "_" + runtime.GOOS + "_" + runtime.GOARCH + ".tar.gz"
 	if sum == "" {
 		s := sha256.Sum256(buf.Bytes())
 		sum = hex.EncodeToString(s[:])
@@ -72,7 +72,7 @@ func fakeRelease(t *testing.T, tag, reports, sum string) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/download/" + tag + "/checksums.txt":
-			_, _ = io.WriteString(w, "0000  sheepdog_"+tag+"_other_arch.tar.gz\n"+sum+"  *"+asset+"\n")
+			_, _ = io.WriteString(w, "0000  ava-voice_"+tag+"_other_arch.tar.gz\n"+sum+"  *"+asset+"\n")
 		case "/download/" + tag + "/" + asset:
 			_, _ = w.Write(buf.Bytes())
 		default:
@@ -80,12 +80,12 @@ func fakeRelease(t *testing.T, tag, reports, sum string) {
 		}
 	}))
 	t.Cleanup(srv.Close)
-	t.Setenv("SHEEPDOG_RELEASE_URL", srv.URL+"/download/"+tag)
+	t.Setenv("AVA_VOICE_RELEASE_URL", srv.URL+"/download/"+tag)
 }
 
 func oldBinary(t *testing.T) string {
 	t.Helper()
-	exe := filepath.Join(t.TempDir(), "sheepdog")
+	exe := filepath.Join(t.TempDir(), "ava-voice")
 	if err := os.WriteFile(exe, []byte("old"), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -117,7 +117,7 @@ func TestInstallBinaryVerifiesAndReplaces(t *testing.T) {
 		t.Errorf("left files behind: %v", got)
 	}
 	if b, _ := os.ReadFile(log); len(b) != 0 {
-		t.Errorf("ran %s without Sheepdog.app installed", b)
+		t.Errorf("ran %s without Ava Voice.app installed", b)
 	}
 }
 
@@ -180,7 +180,7 @@ func TestInstallRunsTheInstallersTools(t *testing.T) {
 		{"herdr plugin", true, "herdr plugin update --yes kccarlos.sheepdog\n"},
 	} {
 		log := fakeTools(t, c.cask)
-		if err := Install(context.Background(), c.kind, "/x/sheepdog", "v9.9.9", io.Discard); err != nil {
+		if err := Install(context.Background(), c.kind, "/x/ava-voice", "v9.9.9", io.Discard); err != nil {
 			t.Fatalf("%s: %v", c.kind, err)
 		}
 		want := c.want
@@ -191,7 +191,7 @@ func TestInstallRunsTheInstallersTools(t *testing.T) {
 			t.Errorf("%s (cask %v) ran:\n%s\nwant:\n%s", c.kind, c.cask, b, want)
 		}
 	}
-	if err := Install(context.Background(), "source", "/x/sheepdog", "v9.9.9", io.Discard); err == nil {
+	if err := Install(context.Background(), "source", "/x/ava-voice", "v9.9.9", io.Discard); err == nil {
 		t.Error("a source checkout was installed")
 	}
 	if runtime.GOOS == "darwin" {
@@ -200,7 +200,7 @@ func TestInstallRunsTheInstallersTools(t *testing.T) {
 		fakeTools(t, true)
 		t.Setenv("FAKE_CASK_FAILS", "1")
 		var out bytes.Buffer
-		if err := Install(context.Background(), "herdr plugin", "/x/sheepdog", "v9.9.9", &out); err != nil || !strings.Contains(out.String(), "Sheepdog.app was not updated") {
+		if err := Install(context.Background(), "herdr plugin", "/x/ava-voice", "v9.9.9", &out); err != nil || !strings.Contains(out.String(), "Ava Voice.app was not updated") {
 			t.Errorf("cask failure: %v, %q", err, out.String())
 		}
 	}

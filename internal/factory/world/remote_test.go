@@ -41,7 +41,7 @@ func TestStopLabeledRunDoesNotSignalLocalPIDOrHangOnRemoteTerminal(t *testing.T)
 		CreatedMS: 100,
 		PID:       &localPID,
 		Cwd:       localDir,
-		Labels:    map[string]string{"sheepdog.project": "p1", "sheepdog.run": "run-1"},
+		Labels:    map[string]string{"ava-voice.project": "p1", "ava-voice.run": "run-1"},
 	})
 	client := hc.NewClient(srv.Path)
 	ctx := context.Background()
@@ -73,7 +73,7 @@ func TestSweepTerminalsIgnoresRemoteTerminals(t *testing.T) {
 		State:     "live",
 		CreatedMS: 100,
 		Cwd:       localDir,
-		Labels:    map[string]string{"sheepdog.project": "proj-1", "sheepdog.role": "worker"},
+		Labels:    map[string]string{"ava-voice.project": "proj-1", "ava-voice.role": "worker"},
 	})
 	client := hc.NewClient(srv.Path)
 
@@ -110,7 +110,7 @@ func TestObserveRunDoesNotProbeLocalPIDForRemoteTerminal(t *testing.T) {
 		CreatedMS: 100,
 		PID:       &localPID,
 		Cwd:       localDir,
-		Labels:    map[string]string{"sheepdog.run": "run-1"},
+		Labels:    map[string]string{"ava-voice.run": "run-1"},
 	})
 	client := hc.NewClient(srv.Path)
 

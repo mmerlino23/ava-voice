@@ -295,7 +295,7 @@ loop:
 				w.rec.fallbacks = append(w.rec.fallbacks, "to_supervisor: "+firstLine(serr.Error()))
 				w.rec.mu.Unlock()
 			}
-			got := append(w.push.drain(), SimLine{AtMS: w.since(), Who: "sheepdog", Text: reply})
+			got := append(w.push.drain(), SimLine{AtMS: w.since(), Who: "ava-voice", Text: reply})
 			w.afterTurn(run.Turns, t.CueBeats())
 			got = append(got, waitPushes(w, settle, settle, deadline)...)
 			sortLines(got)
@@ -556,14 +556,14 @@ func renderSim(convo []SimLine) string {
 		switch l.Who {
 		case "ceo":
 			b.WriteString(at + "CEO: " + l.Text)
-		case "sheepdog":
-			b.WriteString(at + "Sheepdog: " + orDefault(l.Text, "(says nothing)"))
+		case "ava-voice":
+			b.WriteString(at + "Ava Voice: " + orDefault(l.Text, "(says nothing)"))
 		case "push":
-			b.WriteString(at + "Sheepdog (unprompted): " + l.Text)
+			b.WriteString(at + "Ava Voice (unprompted): " + l.Text)
 		case "system":
 			b.WriteString(at + "(" + l.Text + ")")
 		case "screen":
-			b.WriteString(at + "(Sheepdog put a card on the CEO's phone screen, seen, not heard: " + l.Text + ")")
+			b.WriteString(at + "(Ava Voice put a card on the CEO's phone screen, seen, not heard: " + l.Text + ")")
 		default:
 			continue
 		}

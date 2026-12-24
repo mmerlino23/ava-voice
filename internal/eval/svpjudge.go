@@ -21,15 +21,15 @@ import (
 // judge criteria, each tagged with the check it stands for.
 func svpCriteria(exp SVPExpect) (criteria, checks []string) {
 	if len(exp.SpokenContainsAnyOf) > 0 {
-		criteria = append(criteria, fmt.Sprintf("Does sheepdog's reply convey, in any language or wording, at least one of these: %s?", quoteList(exp.SpokenContainsAnyOf)))
+		criteria = append(criteria, fmt.Sprintf("Does ava-voice's reply convey, in any language or wording, at least one of these: %s?", quoteList(exp.SpokenContainsAnyOf)))
 		checks = append(checks, "spoken_contains_any_of")
 	}
 	if len(exp.FirstSentenceContainsAnyOf) > 0 {
-		criteria = append(criteria, fmt.Sprintf("Does the first sentence of sheepdog's reply lead with, in any language or wording, one of these: %s?", quoteList(exp.FirstSentenceContainsAnyOf)))
+		criteria = append(criteria, fmt.Sprintf("Does the first sentence of ava-voice's reply lead with, in any language or wording, one of these: %s?", quoteList(exp.FirstSentenceContainsAnyOf)))
 		checks = append(checks, "first_sentence_contains_any_of")
 	}
 	if exp.SpokenNoJargon {
-		criteria = append(criteria, "Is sheepdog's reply free of jargon a non-technical listener would have to parse (internal component names, file paths, PR or issue numbers, version numbers, milliseconds, tool names)?")
+		criteria = append(criteria, "Is ava-voice's reply free of jargon a non-technical listener would have to parse (internal component names, file paths, PR or issue numbers, version numbers, milliseconds, tool names)?")
 		checks = append(checks, "spoken_no_jargon")
 	}
 	for _, c := range exp.Judge {
@@ -88,7 +88,7 @@ func svpTranscript(c SVPCase, req brain.Request, reply brain.Reply) string {
 		case strings.HasPrefix(line, "CEO: "):
 			b.WriteString(line)
 		case strings.HasPrefix(line, "Dog: "):
-			b.WriteString("Sheepdog: " + strings.TrimPrefix(line, "Dog: "))
+			b.WriteString("Ava Voice: " + strings.TrimPrefix(line, "Dog: "))
 		case strings.HasPrefix(line, "PUSH "):
 			b.WriteString("[worker event] " + strings.TrimPrefix(line, "PUSH "))
 		default:
@@ -97,7 +97,7 @@ func svpTranscript(c SVPCase, req brain.Request, reply brain.Reply) string {
 		b.WriteString("\n")
 	}
 	if req.Kind.IsEvent() {
-		fmt.Fprintf(&b, "[worker event: %s %s; sheepdog announces it unprompted]\n", req.Agent, req.Event)
+		fmt.Fprintf(&b, "[worker event: %s %s; ava-voice announces it unprompted]\n", req.Agent, req.Event)
 	} else {
 		fmt.Fprintf(&b, "CEO: %s\n", req.Question)
 	}
@@ -108,7 +108,7 @@ func svpTranscript(c SVPCase, req brain.Request, reply brain.Reply) string {
 	if spoken == "" {
 		spoken = "(says nothing)"
 	}
-	fmt.Fprintf(&b, "Sheepdog: %s\n", spoken)
+	fmt.Fprintf(&b, "Ava Voice: %s\n", spoken)
 	return b.String()
 }
 
@@ -130,9 +130,9 @@ func svpFacts(host *braintest.Host, rec *recorder) string {
 		}
 	}
 	if names := rec.names(); len(names) > 0 {
-		fmt.Fprintf(&b, "Tools sheepdog called this turn: %s\n", strings.Join(names, ", "))
+		fmt.Fprintf(&b, "Tools ava-voice called this turn: %s\n", strings.Join(names, ", "))
 	} else {
-		b.WriteString("Sheepdog called no tools this turn.\n")
+		b.WriteString("Ava Voice called no tools this turn.\n")
 	}
 	return b.String()
 }

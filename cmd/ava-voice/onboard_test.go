@@ -66,7 +66,7 @@ func fakeKeyAPI(t *testing.T) (url string) {
 func noOnboardKeys(t *testing.T) {
 	t.Helper()
 	noKeys(t)
-	unsetEnv(t, "SHEEPDOG_VOICE_ENABLED", "SHEEPDOG_VOICE_PROVIDER", "SHEEPDOG_GEMINI_BACKEND", "SHEEPDOG_BRAIN_PROVIDER", "SHEEPDOG_BRAIN_MODEL")
+	unsetEnv(t, "AVA_VOICE_VOICE_ENABLED", "AVA_VOICE_VOICE_PROVIDER", "AVA_VOICE_GEMINI_BACKEND", "AVA_VOICE_BRAIN_PROVIDER", "AVA_VOICE_BRAIN_MODEL")
 	dial := daemon.DialPort // on the default port nothing answers: init asks a running daemon
 	t.Cleanup(func() { daemon.DialPort = dial })
 	daemon.DialPort = func(ctx context.Context, network, addr string) (net.Conn, error) {
@@ -136,7 +136,7 @@ func TestInitKeepsExistingTokenAndConfig(t *testing.T) {
 	if err := os.WriteFile(cfgPath, []byte(orig), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(envPath, []byte("SHEEPDOG_COMPUTER_NAME=test-mac\n"), 0o600); err != nil {
+	if err := os.WriteFile(envPath, []byte("AVA_VOICE_COMPUTER_NAME=test-mac\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	t.Setenv("OPENROUTER_API_KEY", "")
@@ -156,11 +156,11 @@ func TestInitKeepsExistingTokenAndConfig(t *testing.T) {
 		t.Errorf("config = %q", data)
 	}
 	env, _ := onboard.ReadEnvFile(envPath)
-	if env["SHEEPDOG_BRAIN_PROVIDER"] != "openrouter" || env["SHEEPDOG_BRAIN_MODEL"] != "vendor/model-a" {
-		t.Errorf("brain env = %q %q", env["SHEEPDOG_BRAIN_PROVIDER"], env["SHEEPDOG_BRAIN_MODEL"])
+	if env["AVA_VOICE_BRAIN_PROVIDER"] != "openrouter" || env["AVA_VOICE_BRAIN_MODEL"] != "vendor/model-a" {
+		t.Errorf("brain env = %q %q", env["AVA_VOICE_BRAIN_PROVIDER"], env["AVA_VOICE_BRAIN_MODEL"])
 	}
-	if env["SHEEPDOG_COMPUTER_NAME"] != "test-mac" || env["OPENROUTER_API_KEY"] != initCompatKey || env["GEMINI_API_KEY"] != initGeminiKey {
-		t.Errorf("env = computer name %q, keys set %v %v", env["SHEEPDOG_COMPUTER_NAME"], env["OPENROUTER_API_KEY"] != "", env["GEMINI_API_KEY"] != "")
+	if env["AVA_VOICE_COMPUTER_NAME"] != "test-mac" || env["OPENROUTER_API_KEY"] != initCompatKey || env["GEMINI_API_KEY"] != initGeminiKey {
+		t.Errorf("env = computer name %q, keys set %v %v", env["AVA_VOICE_COMPUTER_NAME"], env["OPENROUTER_API_KEY"] != "", env["GEMINI_API_KEY"] != "")
 	}
 }
 
@@ -201,8 +201,8 @@ func TestInitInteractiveCompat(t *testing.T) {
 		t.Error("a key was printed")
 	}
 	t.Setenv("OPENROUTER_API_KEY", initCompatKey)
-	t.Setenv("SHEEPDOG_BRAIN_PROVIDER", "openrouter")
-	t.Setenv("SHEEPDOG_BRAIN_MODEL", "vendor/model-a")
+	t.Setenv("AVA_VOICE_BRAIN_PROVIDER", "openrouter")
+	t.Setenv("AVA_VOICE_BRAIN_MODEL", "vendor/model-a")
 	cfg, err := config.Load(cfgPath)
 	if err != nil {
 		t.Fatal(err)
@@ -269,10 +269,10 @@ func TestDoctorCommand(t *testing.T) {
 func TestDoctorNoVoice(t *testing.T) {
 	fakeKeyAPI(t)
 	noOnboardKeys(t)
-	t.Setenv("SHEEPDOG_ASSISTANTS_GATEWAY_URL", "") // else doctor asks the real one
+	t.Setenv("AVA_VOICE_ASSISTANTS_GATEWAY_URL", "") // else doctor asks the real one
 	t.Setenv("PATH", t.TempDir())
-	for env, want := range map[string]string{"SHEEPDOG_VOICE_ENABLED=false\n": "skip", "": "FAIL"} {
-		unsetEnv(t, "SHEEPDOG_VOICE_ENABLED")
+	for env, want := range map[string]string{"AVA_VOICE_VOICE_ENABLED=false\n": "skip", "": "FAIL"} {
+		unsetEnv(t, "AVA_VOICE_VOICE_ENABLED")
 		dir := t.TempDir()
 		cfgPath, envPath := filepath.Join(dir, "config.toml"), filepath.Join(dir, ".env")
 		if err := errors.Join(os.WriteFile(cfgPath, fmt.Appendf(nil, "data_dir = %q\n[push]\nmode = \"off\"\n[web]\nport = %d\n", dir, freePort(t)), 0o600), os.WriteFile(envPath, []byte(env), 0o600)); err != nil {
@@ -294,7 +294,7 @@ func TestDoctorNoVoice(t *testing.T) {
 func TestDoctorNamesTheCause(t *testing.T) {
 	fakeKeyAPI(t)
 	noOnboardKeys(t)
-	t.Setenv("SHEEPDOG_ASSISTANTS_GATEWAY_URL", "") // else doctor asks the real one
+	t.Setenv("AVA_VOICE_ASSISTANTS_GATEWAY_URL", "") // else doctor asks the real one
 	unsetEnv(t, "GEMINI_API_KEY")
 	t.Setenv("PATH", t.TempDir())
 	dir := t.TempDir()
@@ -312,7 +312,7 @@ func TestDoctorNamesTheCause(t *testing.T) {
 		t.Errorf("code = %d", code)
 	}
 	s := out.String()
-	if !strings.Contains(s, "rejected the key") || !strings.Contains(s, "then run sheepdog keys set gemini") || strings.Contains(s, "put a valid key in") || strings.Contains(s, "AIza-wrong") {
+	if !strings.Contains(s, "rejected the key") || !strings.Contains(s, "then run ava-voice keys set gemini") || strings.Contains(s, "put a valid key in") || strings.Contains(s, "AIza-wrong") {
 		t.Errorf("gemini key line:\n%s", s)
 	}
 	// Doctor links the voice line to the key (the cases: TestLinkCauses).
@@ -329,12 +329,12 @@ func TestDoctorNamesTheCause(t *testing.T) {
 func TestDoctorJSON(t *testing.T) {
 	fakeKeyAPI(t)
 	noOnboardKeys(t)
-	t.Setenv("SHEEPDOG_ASSISTANTS_GATEWAY_URL", "") // else doctor asks the real one
+	t.Setenv("AVA_VOICE_ASSISTANTS_GATEWAY_URL", "") // else doctor asks the real one
 	unsetEnv(t, "GEMINI_API_KEY")
 	t.Setenv("PATH", t.TempDir())
 	dir := t.TempDir()
 	wrongEnv, noKeyEnv := filepath.Join(dir, "wrong.env"), filepath.Join(dir, "none.env")
-	for p, body := range map[string]string{wrongEnv: "GEMINI_API_KEY=AIza-wrong\n", noKeyEnv: "SHEEPDOG_COMPUTER_NAME=test\n"} {
+	for p, body := range map[string]string{wrongEnv: "GEMINI_API_KEY=AIza-wrong\n", noKeyEnv: "AVA_VOICE_COMPUTER_NAME=test\n"} {
 		if err := os.WriteFile(p, []byte(body), 0o600); err != nil {
 			t.Fatal(err)
 		}
@@ -353,8 +353,8 @@ func TestDoctorJSON(t *testing.T) {
 		status, command, cause string
 		person                 bool
 	}
-	keyFail := want{"fail", "sheepdog keys set gemini", "", true}
-	causedByKey := want{"fail", "sheepdog keys set gemini", "gemini key", true}
+	keyFail := want{"fail", "ava-voice keys set gemini", "", true}
+	causedByKey := want{"fail", "ava-voice keys set gemini", "gemini key", true}
 	for _, tc := range []struct {
 		name, cfg, env string
 		want           map[string]want
@@ -434,13 +434,13 @@ func TestPrompterStopsOnInterrupt(t *testing.T) {
 func TestDoctorNamesTheRunningModel(t *testing.T) {
 	fakeKeyAPI(t)
 	noOnboardKeys(t)
-	t.Setenv("SHEEPDOG_ASSISTANTS_GATEWAY_URL", "") // else doctor asks the real one
+	t.Setenv("AVA_VOICE_ASSISTANTS_GATEWAY_URL", "") // else doctor asks the real one
 	unsetEnv(t, "GEMINI_API_KEY")
 	t.Setenv("PATH", t.TempDir())
 	daemon := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/api/hello":
-			_, _ = io.WriteString(w, `{"name":"sheepdog"}`)
+			_, _ = io.WriteString(w, `{"name":"ava-voice"}`)
 		case "/api/state":
 			_, _ = io.WriteString(w, `{"brain":{"provider":"gemini","model":"picked-model"}}`)
 		default:

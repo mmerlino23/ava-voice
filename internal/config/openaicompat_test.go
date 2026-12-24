@@ -87,7 +87,7 @@ func TestOpenAICompatExplicitModel(t *testing.T) {
 	if cfg.Brain.Model != "vendor/model-b" {
 		t.Errorf("file: brain.model = %q", cfg.Brain.Model)
 	}
-	cfg, err = load(writeConfig(t, compatTOML), envFrom(map[string]string{"SHEEPDOG_BRAIN_MODEL": "vendor/model-c"}))
+	cfg, err = load(writeConfig(t, compatTOML), envFrom(map[string]string{"AVA_VOICE_BRAIN_MODEL": "vendor/model-c"}))
 	if err != nil {
 		t.Fatal(err)
 	}

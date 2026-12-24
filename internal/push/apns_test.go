@@ -173,9 +173,9 @@ func TestNotifyPayloadHeadersAndJWT(t *testing.T) {
 	if aps["sound"] != "default" || aps["thread-id"] != "w1:p2" || aps["interruption-level"] != "time-sensitive" || aps["category"] != "APPROVAL" {
 		t.Errorf("aps = %v", aps)
 	}
-	sd := r.body["sheepdog"].(map[string]any)
+	sd := r.body["ava-voice"].(map[string]any)
 	if sd["kind"] != "approval" || sd["pane_id"] != "w1:p2" || sd["agent"] != "auth" || sd["pending_id"] != "pa-3" || sd["computer"] != "daemon-1" {
-		t.Errorf("sheepdog = %v", sd)
+		t.Errorf("ava-voice = %v", sd)
 	}
 	opts := sd["options"].([]any)
 	if len(opts) != 2 || opts[0].(map[string]any)["label"] != "Yes, proceed" || opts[0].(map[string]any)["index"] != float64(1) {
@@ -241,10 +241,10 @@ func TestPromisePayloadIsActiveAtPriority5(t *testing.T) {
 		t.Errorf("headers = %v", r.header)
 	}
 	aps := r.body["aps"].(map[string]any)
-	if aps["category"] != "AGENT" || aps["interruption-level"] != "active" || aps["alert"].(map[string]any)["title"] != "Sheepdog" {
+	if aps["category"] != "AGENT" || aps["interruption-level"] != "active" || aps["alert"].(map[string]any)["title"] != "Ava Voice" {
 		t.Errorf("aps = %v", aps)
 	}
-	if _, ok := r.body["sheepdog"].(map[string]any)["options"]; ok {
+	if _, ok := r.body["ava-voice"].(map[string]any)["options"]; ok {
 		t.Error("options on a non-approval push")
 	}
 }
@@ -276,7 +276,7 @@ func TestNoticeWithoutAPhone(t *testing.T) {
 	n.Agent, n.NeedsYou = "", true
 	s.Notify(n)
 	s.Notify(n)
-	want := []map[string]any{{"id": n.PendingID, "kind": KindApproval, "title": "Sheepdog", "text": n.Text, "pending_id": n.PendingID, "needs_you": true}}
+	want := []map[string]any{{"id": n.PendingID, "kind": KindApproval, "title": "Ava Voice", "text": n.Text, "pending_id": n.PendingID, "needs_you": true}}
 	if got := log.of("push.notice"); !reflect.DeepEqual(got, want) {
 		t.Errorf("push.notice = %v, want %v", got, want)
 	}
@@ -431,12 +431,12 @@ func TestNotificationWithoutOptionsHasNoApprovalCategory(t *testing.T) {
 	if aps["interruption-level"] != "time-sensitive" {
 		t.Fatalf("aps.interruption-level = %v, want time-sensitive", aps["interruption-level"])
 	}
-	sd := payload["sheepdog"].(map[string]any)
+	sd := payload["ava-voice"].(map[string]any)
 	if sd["pending_id"] != "fask-ovr-1" {
-		t.Fatalf("sheepdog.pending_id = %v, want fask-ovr-1", sd["pending_id"])
+		t.Fatalf("ava-voice.pending_id = %v, want fask-ovr-1", sd["pending_id"])
 	}
 	if _, hasOpts := sd["options"]; hasOpts {
-		t.Fatalf("sheepdog.options unexpectedly present: %v", sd["options"])
+		t.Fatalf("ava-voice.options unexpectedly present: %v", sd["options"])
 	}
 	if got := approval().Payload()["aps"].(map[string]any)["category"]; got != CategoryApproval {
 		t.Fatalf("approval() aps.category = %v, want %q", got, CategoryApproval)

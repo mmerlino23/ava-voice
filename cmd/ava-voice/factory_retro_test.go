@@ -25,7 +25,7 @@ func TestFactoryReportRetroCLI(t *testing.T) {
 	t.Setenv("HOME", home)
 	t.Setenv("XDG_CONFIG_HOME", filepath.Join(home, ".config"))
 	t.Setenv("XDG_DATA_HOME", filepath.Join(home, ".local", "share"))
-	t.Setenv("SHEEPDOG_RUN_TOKEN", "tok-retro-cli")
+	t.Setenv("AVA_VOICE_RUN_TOKEN", "tok-retro-cli")
 
 	var (
 		called   int
@@ -46,7 +46,7 @@ func TestFactoryReportRetroCLI(t *testing.T) {
 	}))
 	t.Cleanup(srv.Close)
 	_, port, _ := net.SplitHostPort(srv.Listener.Addr().String())
-	t.Setenv("SHEEPDOG_WEB_PORT", port)
+	t.Setenv("AVA_VOICE_WEB_PORT", port)
 
 	baseFlags := func(cause string, extra ...string) []string {
 		return append([]string{
@@ -272,7 +272,7 @@ func TestFactoryReportRetroCLI(t *testing.T) {
 		}
 		_, closedPort, _ := net.SplitHostPort(ln.Addr().String())
 		_ = ln.Close()
-		t.Setenv("SHEEPDOG_WEB_PORT", closedPort)
+		t.Setenv("AVA_VOICE_WEB_PORT", closedPort)
 
 		var out, errBuf bytes.Buffer
 		args := append([]string{"factory", "report", "retro", "ship"}, baseFlags("none")...)

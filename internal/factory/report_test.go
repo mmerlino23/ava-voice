@@ -35,7 +35,7 @@ func TestRunTokenInEnvNotArgvOrLog(t *testing.T) {
 	var logBuf bytes.Buffer
 	eng := newGitTestEngine(t, testPaths(t), hc.NewClient(srv.Path))
 	eng.Log = logging.NewJSONLLogger(&logBuf)
-	eng.RunEnv = map[string]string{"SHEEPDOG_WEB_PORT": "17777"}
+	eng.RunEnv = map[string]string{"AVA_VOICE_WEB_PORT": "17777"}
 	repo := initGitRepo(t)
 	if err := eng.Start(repo, "a goal", 0); err != nil {
 		t.Fatal(err)
@@ -47,8 +47,8 @@ func TestRunTokenInEnvNotArgvOrLog(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	tok := got.Env["SHEEPDOG_RUN_TOKEN"]
-	if len(tok) < 20 || st.Project.RunTokenHash != tokenHash(tok) || got.Env["SHEEPDOG_WEB_PORT"] != "17777" {
+	tok := got.Env["AVA_VOICE_RUN_TOKEN"]
+	if len(tok) < 20 || st.Project.RunTokenHash != tokenHash(tok) || got.Env["AVA_VOICE_WEB_PORT"] != "17777" {
 		t.Fatalf("run env = %v, state hash %q", got.Env, st.Project.RunTokenHash)
 	}
 	logFile, _ := os.ReadFile(eng.Paths.Log(id))
@@ -1212,7 +1212,7 @@ func TestReportReadyProofs(t *testing.T) {
 	if !filepath.IsAbs(gitDir) {
 		gitDir = filepath.Join(wt.Path, gitDir)
 	}
-	proofDir := filepath.Join(gitDir, "sheepdog-proofs")
+	proofDir := filepath.Join(gitDir, "ava-voice-proofs")
 	_ = os.MkdirAll(proofDir, 0o700)
 	okLog := filepath.Join(proofDir, "ok.log")
 	failLog := filepath.Join(proofDir, "fail.log")
@@ -1310,7 +1310,7 @@ func TestReportReadyTouchedSkippedAndRawCommand(t *testing.T) {
 	if !filepath.IsAbs(gitDir) {
 		gitDir = filepath.Join(wt.Path, gitDir)
 	}
-	proofDir := filepath.Join(gitDir, "sheepdog-proofs")
+	proofDir := filepath.Join(gitDir, "ava-voice-proofs")
 	_ = os.MkdirAll(proofDir, 0o700)
 	okLog := filepath.Join(proofDir, "ok.log")
 	_ = os.WriteFile(okLog, []byte("a  b\nok\n"), 0o600)
@@ -1447,7 +1447,7 @@ func TestReportReadyProofCleaningCapsAndPathGuard(t *testing.T) {
 	if !filepath.IsAbs(gitDir) {
 		gitDir = filepath.Join(wt.Path, gitDir)
 	}
-	proofDir := filepath.Join(gitDir, "sheepdog-proofs")
+	proofDir := filepath.Join(gitDir, "ava-voice-proofs")
 	if err := os.MkdirAll(proofDir, 0o700); err != nil {
 		t.Fatal(err)
 	}

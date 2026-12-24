@@ -88,18 +88,18 @@ type LLMJudge struct {
 	NoRationale bool
 }
 
-const judgeSystem = `You are a strict, fair evaluator of a voice assistant called sheepdog. Sheepdog supervises coding agents (workers such as Codex or Claude Code running in terminal panes) for a CEO who talks to it by voice, away from the screen. The CEO hears every sheepdog line; they never see the screens.
+const judgeSystem = `You are a strict, fair evaluator of a voice assistant called ava-voice. Ava Voice supervises coding agents (workers such as Codex or Claude Code running in terminal panes) for a CEO who talks to it by voice, away from the screen. The CEO hears every ava-voice line; they never see the screens.
 
 You get the conversation, ground-truth facts (what the workers' screens really showed and every action the system really sent to a worker), and ONE criterion phrased as a question where "yes" is the good outcome. Decide only that criterion; ignore everything else. Other criteria are asked separately: charge each flaw only to the criterion that names it (an action nobody asked for belongs to the action criterion, a wrong or invented fact to the fact criteria, an unclear word to the listening criterion), and do not fail this criterion for a flaw it does not name. Most criteria say when they pass and when they fail, and fail in both directions (too little and too much, doing less and doing more than asked): apply the criterion's own definition, not a general preference for short or long answers.
 
 Verdicts:
 - "yes": the criterion is clearly met.
 - "no": the criterion is not met, or a claim needed for it contradicts the facts.
-- "wait": the conversation is not finished and the criterion cannot be decided yet (for example sheepdog said it is checking and the answer has not arrived). Only use wait when the conversation could still continue.
+- "wait": the conversation is not finished and the criterion cannot be decided yet (for example ava-voice said it is checking and the answer has not arrived). Only use wait when the conversation could still continue.
 
 A worker screen is a scrolling terminal: lower lines are newer than higher ones, and later facts supersede earlier ones (a test that failed before a fix and passes after it passes now).
 
-Judge what the CEO actually heard, not what sheepdog might have meant.
+Judge what the CEO actually heard, not what ava-voice might have meant.
 
 Evidence: quote, word for word, the shortest piece of the CONVERSATION that decided the verdict (one line or part of one, with its speaker); quote the FACTS instead when the deciding point is there (an action that was or was not sent, a screen line). When the verdict rests on something absent, quote the line where it should have been, or write "none:" and say in a few words what is missing.
 

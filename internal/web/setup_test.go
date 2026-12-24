@@ -160,7 +160,7 @@ func TestSetupIsLoopbackOnly(t *testing.T) {
 		if w.Code != c.want {
 			t.Errorf("%s: %d, want %d (%s)", c.name, w.Code, c.want, w.Body.String())
 		}
-		if c.want == 403 && c.name != "rebinding host name" && !strings.Contains(c.name, "another origin") && !strings.Contains(w.Body.String(), "The setup page only opens on the computer sheepdog runs on") {
+		if c.want == 403 && c.name != "rebinding host name" && !strings.Contains(c.name, "another origin") && !strings.Contains(w.Body.String(), "The setup page only opens on the computer ava-voice runs on") {
 			t.Errorf("%s: body %q", c.name, w.Body.String())
 		}
 	}
@@ -203,7 +203,7 @@ func TestSetupKeysValidateSaveAndNeverEcho(t *testing.T) {
 		t.Fatalf("env file: %v %v", err, st)
 	}
 	env, _ := onboard.ReadEnvFile(f.env)
-	if env["GEMINI_API_KEY"] != goodKey || env["SHEEPDOG_VOICE_PROVIDER"] != "gemini" || env["SHEEPDOG_BRAIN_PROVIDER"] != "gemini" {
+	if env["GEMINI_API_KEY"] != goodKey || env["AVA_VOICE_VOICE_PROVIDER"] != "gemini" || env["AVA_VOICE_BRAIN_PROVIDER"] != "gemini" {
 		t.Errorf("env = %v", keysOf(env))
 	}
 	state := f.get(t, "/api/setup/state")
@@ -243,7 +243,7 @@ func TestSetupKeysKeepsTheSavedKey(t *testing.T) {
 	cfg.Gemini.APIKey = goodKey
 	cfg.DeepSeek.APIKey = "sk-saved"
 	f := newSetupFixture(t, cfg)
-	if err := onboard.UpsertEnvFile(f.env, map[string]string{"GEMINI_API_KEY": goodKey, "SHEEPDOG_BRAIN_PROVIDER": "deepseek", "SHEEPDOG_BRAIN_MODEL": "deepseek-flash", "OTHER": "kept"}); err != nil {
+	if err := onboard.UpsertEnvFile(f.env, map[string]string{"GEMINI_API_KEY": goodKey, "AVA_VOICE_BRAIN_PROVIDER": "deepseek", "AVA_VOICE_BRAIN_MODEL": "deepseek-flash", "OTHER": "kept"}); err != nil {
 		t.Fatal(err)
 	}
 	code, body := f.post(t, "/api/setup/keys", `{"gemini_key":"","orchestrator":"gemini"}`)
@@ -251,10 +251,10 @@ func TestSetupKeysKeepsTheSavedKey(t *testing.T) {
 		t.Fatalf("%d %s", code, body)
 	}
 	env, _ := onboard.ReadEnvFile(f.env)
-	if env["GEMINI_API_KEY"] != goodKey || env["SHEEPDOG_BRAIN_PROVIDER"] != "gemini" || env["OTHER"] != "kept" {
+	if env["GEMINI_API_KEY"] != goodKey || env["AVA_VOICE_BRAIN_PROVIDER"] != "gemini" || env["OTHER"] != "kept" {
 		t.Errorf("env = %v", keysOf(env))
 	}
-	if _, ok := env["SHEEPDOG_BRAIN_MODEL"]; ok {
+	if _, ok := env["AVA_VOICE_BRAIN_MODEL"]; ok {
 		t.Error("DeepSeek's model stayed behind")
 	}
 }
@@ -281,7 +281,7 @@ func TestSetupCompatAddsTheProvider(t *testing.T) {
 		t.Errorf("compat provider = %+v %v", c, ok)
 	}
 	env, _ := onboard.ReadEnvFile(f.env)
-	if env["SHEEPDOG_BRAIN_PROVIDER"] != "ollama" || env["SHEEPDOG_BRAIN_MODEL"] != "local-model" {
+	if env["AVA_VOICE_BRAIN_PROVIDER"] != "ollama" || env["AVA_VOICE_BRAIN_MODEL"] != "local-model" {
 		t.Errorf("env = %v", env)
 	}
 }
@@ -295,14 +295,14 @@ func TestSetupPhoneAccess(t *testing.T) {
 	}
 	f.waitRestart(t)
 	env, _ := onboard.ReadEnvFile(f.env)
-	if env["SHEEPDOG_WEB_BIND"] != "0.0.0.0" || len(env) != 1 {
+	if env["AVA_VOICE_WEB_BIND"] != "0.0.0.0" || len(env) != 1 {
 		t.Fatalf("env = %v", keysOf(env))
 	}
 	if code, _ := f.post(t, "/api/setup/phone", `{"enable":false}`); code != 200 {
 		t.Fatal("off")
 	}
 	env, _ = onboard.ReadEnvFile(f.env)
-	if env["SHEEPDOG_WEB_BIND"] != "127.0.0.1" {
+	if env["AVA_VOICE_WEB_BIND"] != "127.0.0.1" {
 		t.Errorf("off: %v", keysOf(env))
 	}
 }
@@ -421,8 +421,8 @@ func TestHerdrBackendSwitch(t *testing.T) {
 	if code, body := f.h.sendJSON(http.MethodPut, "/api/herdr/backend", map[string]any{"backend": "herdr"}, nil); code != http.StatusConflict || !strings.Contains(body, "herdr-tui is not running") {
 		t.Fatalf("unavailable backend = %d %s, want 409 not running", code, body)
 	}
-	f.h.srv.deps.HerdrOverride = "set by SHEEPDOG_HERDR_BACKEND in the environment"
-	if code, body := f.h.sendJSON(http.MethodPut, "/api/herdr/backend", map[string]any{"backend": "hc"}, nil); code != http.StatusConflict || !strings.Contains(body, "SHEEPDOG_HERDR_BACKEND") {
+	f.h.srv.deps.HerdrOverride = "set by AVA_VOICE_HERDR_BACKEND in the environment"
+	if code, body := f.h.sendJSON(http.MethodPut, "/api/herdr/backend", map[string]any{"backend": "hc"}, nil); code != http.StatusConflict || !strings.Contains(body, "AVA_VOICE_HERDR_BACKEND") {
 		t.Fatalf("overridden = %d %s, want 409 override reason", code, body)
 	}
 	f.h.srv.deps.HerdrOverride = ""
@@ -434,8 +434,8 @@ func TestHerdrBackendSwitch(t *testing.T) {
 		t.Errorf("restart reason = %q, want hc", reason)
 	}
 	data, err := os.ReadFile(f.env)
-	if err != nil || !strings.Contains(string(data), "SHEEPDOG_HERDR_BACKEND=hc") {
-		t.Errorf("env file = %q (%v), want SHEEPDOG_HERDR_BACKEND=hc", string(data), err)
+	if err != nil || !strings.Contains(string(data), "AVA_VOICE_HERDR_BACKEND=hc") {
+		t.Errorf("env file = %q (%v), want AVA_VOICE_HERDR_BACKEND=hc", string(data), err)
 	}
 }
 

@@ -60,7 +60,7 @@ func installHow() string {
 	if m := detectInstall(exe); m.Kind == "source" {
 		return upgradeCommand(m)
 	}
-	return "sheepdog update"
+	return "ava-voice update"
 }
 
 // startUpdateWatchers runs the daily check (when update.check is on) and
@@ -112,9 +112,9 @@ func installNow(ctx context.Context, tr *update.Tracker, trigger func(from, to s
 		switch {
 		case st.RestartPending:
 		case !st.Available:
-			return fmt.Errorf("sheepdog %s is up to date", version)
+			return fmt.Errorf("ava-voice %s is up to date", version)
 		case !st.CanInstall:
-			return fmt.Errorf("this sheepdog is a source checkout; update it with: %s", st.How)
+			return fmt.Errorf("this ava-voice is a source checkout; update it with: %s", st.How)
 		}
 		if !tr.SetInstall("installing", "") {
 			return errors.New("an update is already being installed")
@@ -131,7 +131,7 @@ func installNow(ctx context.Context, tr *update.Tracker, trigger func(from, to s
 				line, err = update.ProbeVersion(ctx, update.LaunchPath(os.Args[0], exe, exec.LookPath))
 			}
 			if err == nil && line == from {
-				err = errors.New("the installed sheepdog is still " + cur)
+				err = errors.New("the installed ava-voice is still " + cur)
 			}
 			if err == nil {
 				err = trigger(from, line)
@@ -182,7 +182,7 @@ func restartForUpdate(r updateRestart) (to string, code int, resumed bool) {
 	fromV, toV := update.VersionOf(r.from), update.VersionOf(r.to)
 	_ = update.WriteRecord(r.cfg.DataDir, update.Record{From: r.from, To: r.to, At: time.Now().UTC()})
 	if underService() {
-		fprintf(r.stdout, "sheepdog %s is installed (running %s); exiting so the login service starts it\n", toV, fromV)
+		fprintf(r.stdout, "ava-voice %s is installed (running %s); exiting so the login service starts it\n", toV, fromV)
 		r.stopDemo()
 		return "", exitUpdateRestart, false
 	}
@@ -191,7 +191,7 @@ func restartForUpdate(r updateRestart) (to string, code int, resumed bool) {
 		exe = ""
 	}
 	launch := update.LaunchPath(os.Args[0], exe, exec.LookPath)
-	fprintf(r.stdout, "sheepdog %s is installed (running %s); restarting into it\n", toV, fromV)
+	fprintf(r.stdout, "ava-voice %s is installed (running %s); restarting into it\n", toV, fromV)
 	r.stopDemo()
 	r.release()
 	r.flush()
@@ -199,7 +199,7 @@ func restartForUpdate(r updateRestart) (to string, code int, resumed bool) {
 	argv := append([]string{launch, "serve"}, argsWithEnvFile(r.args, r.envFile)...)
 	err = execSelf(launch, argv, os.Environ())
 	// Only reached when exec failed.
-	fprintf(r.stderr, "sheepdog: could not start %s (%v); staying on %s\n", launch, err, fromV)
+	fprintf(r.stderr, "ava-voice: could not start %s (%v); staying on %s\n", launch, err, fromV)
 	return toV, 0, true
 }
 
@@ -265,7 +265,7 @@ func cliNotices(ctx context.Context, args []string, stderr io.Writer) {
 func printCLINotices(ctx context.Context, l *lifecycle, w io.Writer, now time.Time) {
 	if info, _, ok := l.running(ctx); ok {
 		if h, err := daemon.GetHello(ctx, info.URL); err == nil && h.Version != "" && h.Version != version {
-			fprintf(w, "The running sheepdog is %s; %s is installed. Run `sheepdog restart` to use it.\n", h.Version, version)
+			fprintf(w, "The running ava-voice is %s; %s is installed. Run `ava-voice restart` to use it.\n", h.Version, version)
 		}
 	}
 	if !l.cfg.Update.Check {
@@ -276,7 +276,7 @@ func printCLINotices(ctx context.Context, l *lifecycle, w io.Writer, now time.Ti
 	if !st.Available || !update.NoticeDue(l.cfg.DataDir, now) {
 		return
 	}
-	fprintf(w, "sheepdog %s is available (you have %s). To update: %s\n", st.Latest, st.Current, st.How)
+	fprintf(w, "ava-voice %s is available (you have %s). To update: %s\n", st.Latest, st.Current, st.How)
 	update.NoticeShown(l.cfg.DataDir, now)
 }
 

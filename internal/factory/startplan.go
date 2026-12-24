@@ -15,7 +15,7 @@ func WriteJSON(path string, v any) error  { return writeJSON(path, v) }
 
 const (
 	planTitle = "Plan title, written by an assistant: "
-	planFrame = "The owner read this plan, written with an assistant, and pressed Start in Sheepdog. That press is the owner's start: begin at once and do not ask for another."
+	planFrame = "The owner read this plan, written with an assistant, and pressed Start in Ava Voice. That press is the owner's start: begin at once and do not ask for another."
 )
 
 // PlanGoal is the goal of an assistant's plan: the title, so that people see first
@@ -62,7 +62,7 @@ func (e *Engine) StartPlan(plan, folder, goal string) (string, error) {
 			if p.Started && !p.Finished {
 				return errPlanStarted
 			}
-			return &Refusal{Code: flow.RefuseClosed, Why: "This plan started before in " + ProjectName(p.ID, p.Folder) + " and does not run now. Look at the project in Sheepdog."}
+			return &Refusal{Code: flow.RefuseClosed, Why: "This plan started before in " + ProjectName(p.ID, p.Folder) + " and does not run now. Look at the project in Ava Voice."}
 		}
 		return planRefusal(s.Project)
 	}, nil)
@@ -76,7 +76,7 @@ func planRefusal(p flow.Project) error {
 	if p.Goal == "" || p.Finished {
 		return nil
 	}
-	return &Refusal{Code: "project_running", Why: ProjectName(p.ID, p.Folder) + " already has a project. Finish it, or give it a new goal in Sheepdog."}
+	return &Refusal{Code: "project_running", Why: ProjectName(p.ID, p.Folder) + " already has a project. Finish it, or give it a new goal in Ava Voice."}
 }
 
 // PlanBlocked says early, from stored state only (no git, no network), that folder

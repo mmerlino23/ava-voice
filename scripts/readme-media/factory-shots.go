@@ -406,7 +406,7 @@ func main() {
 	if strings.Contains(suggs, "/Users/") {
 		log.Fatalf("new-project: leaked /Users/ in folder suggestions: %s", suggs)
 	}
-	evalStr(`document.querySelector('button[data-sugg="/tmp/sheepdog-demo/notes"]').click()`)
+	evalStr(`document.querySelector('button[data-sugg="/tmp/ava-voice-demo/notes"]').click()`)
 	evalStr(`(() => {
 		const g = document.getElementById('np-goal');
 		g.value = 'Add full-text search and tag filters to the notes page';

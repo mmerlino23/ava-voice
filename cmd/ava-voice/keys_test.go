@@ -114,7 +114,7 @@ func TestKeysSetUsage(t *testing.T) {
 		code int
 		says string
 	}{
-		{[]string{}, 2, "usage: sheepdog keys set"},
+		{[]string{}, 2, "usage: ava-voice keys set"},
 		{[]string{"set", "AIzaSyPASTED-IN-THE-WRONG-PLACE"}, 2, "unknown provider"},
 		{[]string{"AIzaSyPASTED-IN-THE-WRONG-PLACE"}, 2, "unknown command"},
 		{[]string{"--help"}, 0, "aistudio.google.com"},
@@ -154,7 +154,7 @@ func TestKeysSetRestartsTheDaemon(t *testing.T) {
 	cfgPath, dataDir, _ := lifeSetup(t, "")
 	home, _ := fakeService(t)
 	origExe := osExecutable
-	osExecutable = func() (string, error) { return "/usr/local/bin/sheepdog", nil }
+	osExecutable = func() (string, error) { return "/usr/local/bin/ava-voice", nil }
 	defer func() { osExecutable = origExe }()
 	old := exec.Command("sleep", "30") // the "daemon": a child of this test
 	if err := old.Start(); err != nil {
@@ -169,7 +169,7 @@ func TestKeysSetRestartsTheDaemon(t *testing.T) {
 		t.Fatal(err)
 	}
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		_, _ = w.Write([]byte(`{"name":"sheepdog"}`))
+		_, _ = w.Write([]byte(`{"name":"ava-voice"}`))
 	}))
 	defer srv.Close()
 	lock, err := daemon.Acquire(dataDir)
@@ -183,8 +183,8 @@ func TestKeysSetRestartsTheDaemon(t *testing.T) {
 		restarted bool
 		says      string
 	}{
-		{"restart", nil, true, "sheepdog started again by the login service"},
-		{"--no-restart", []string{"--no-restart"}, false, "uses the key after a restart: sheepdog restart"},
+		{"restart", nil, true, "ava-voice started again by the login service"},
+		{"--no-restart", []string{"--no-restart"}, false, "uses the key after a restart: ava-voice restart"},
 	} {
 		if err := lock.Write(daemon.Info{PID: old.Process.Pid, URL: srv.URL}); err != nil {
 			t.Fatal(err)

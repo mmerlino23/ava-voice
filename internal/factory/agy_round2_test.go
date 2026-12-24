@@ -27,7 +27,7 @@ func startAgyReviewerRig(t *testing.T) (*agyRig, string, string, string) {
 		},
 	})
 	r.pass() // J7 coordinator
-	coordTok := (*r.runs)[0].Env["SHEEPDOG_RUN_TOKEN"]
+	coordTok := (*r.runs)[0].Env["AVA_VOICE_RUN_TOKEN"]
 	plan := `{"tasks":[{"id":"T1","estimate_lines":50,"title":"feat: agy review","brief":"Add item.go.",` + testScopeJSON + `,"outcomes":[{"text":"item exists","proved_by":"manual: item.go"}]}]}`
 	if err := r.eng.Report(coordTok, "plan apply", []byte(plan)); err != nil {
 		t.Fatalf("plan apply: %v", err)
@@ -35,7 +35,7 @@ func startAgyReviewerRig(t *testing.T) (*agyRig, string, string, string) {
 	r.pass() // N11 worktree
 	r.pass() // N23 worker
 	wt := r.state().Tasks[0].Attempts[0].Worktree
-	workerTok := r.last().Env["SHEEPDOG_RUN_TOKEN"]
+	workerTok := r.last().Env["AVA_VOICE_RUN_TOKEN"]
 	if err := os.WriteFile(filepath.Join(wt, "item.go"), []byte("package demo\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -287,7 +287,7 @@ func TestAntigravityPoolByModelFamily(t *testing.T) {
 	fake.set("antigravity", CommandOutput{Stdout: string(rawReal)})
 
 	rig.pass() // J7 coordinator
-	tok := (*rig.runs)[0].Env["SHEEPDOG_RUN_TOKEN"]
+	tok := (*rig.runs)[0].Env["AVA_VOICE_RUN_TOKEN"]
 	plan := `{"tasks":[` +
 		poolTask("T1", `,"request":{"worker":[{"cli":"agy","model":"claude-sonnet-5-5-medium","effort":"medium"}]}`) + `,` +
 		poolTask("T2", `,"request":{"worker":[{"cli":"agy","model":"gemini-4-carbon-medium","effort":"medium"}]}`) +
@@ -315,7 +315,7 @@ func TestAgyQuotedLimitDoesNotTriggerQuotaEndOrCooldown(t *testing.T) {
 		flow.RoleWorker: {{CLI: "agy", Model: agyWorkerModel, Effort: "medium"}},
 	})
 	r.pass() // J7 coordinator
-	tok := (*r.runs)[0].Env["SHEEPDOG_RUN_TOKEN"]
+	tok := (*r.runs)[0].Env["AVA_VOICE_RUN_TOKEN"]
 	plan := `{"tasks":[{"id":"T1","estimate_lines":50,"title":"feat: agy quote limit","brief":"Check world.go.",` + testScopeJSON + `,"outcomes":[{"text":"checked","proved_by":"manual: world.go"}]}]}`
 	if err := r.eng.Report(tok, "plan apply", []byte(plan)); err != nil {
 		t.Fatalf("plan apply: %v", err)

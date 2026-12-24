@@ -36,7 +36,7 @@ func (l *Link) answer(ctx context.Context, f frame) (status int, body string) {
 	defer func() {
 		if v := recover(); v != nil { // must not end the daemon
 			l.c.Log.Log("mcp", "mcp.panic", "", msg{"stack": string(debug.Stack())})
-			status, body = 422, "Sheepdog could not answer."
+			status, body = 422, "Ava Voice could not answer."
 		}
 	}()
 	l.mu.Lock()
@@ -185,7 +185,7 @@ func (l *Link) compare(ctx context.Context, conn *websocket.Conn, theirs []liste
 	return nil
 }
 
-var errUnsaved = errors.New("it is disconnected, but that could not be saved yet: is the disk full? Sheepdog keeps trying")
+var errUnsaved = errors.New("it is disconnected, but that could not be saved yet: is the disk full? Ava Voice keeps trying")
 
 // Disconnect ends a connection here at once, then there: now, or when the gateway answers again.
 func (l *Link) Disconnect(ctx context.Context, id string) error {

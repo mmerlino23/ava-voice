@@ -144,7 +144,7 @@ func TestStateBlockedCoordinatorPendingAgentAndPushTag(t *testing.T) {
 	paths, hcSrv := factory.Paths{DataDir: t.TempDir()}, hctest.New(t)
 	hcSrv.OnExec = hctest.GitExec
 	notesDir := filepath.Join(t.TempDir(), "notes")
-	for _, args := range [][]string{{"init", "-b", "main", notesDir}, {"-C", notesDir, "config", "--local", "sheepdog.projectId", projID}} {
+	for _, args := range [][]string{{"init", "-b", "main", notesDir}, {"-C", notesDir, "config", "--local", "ava-voice.projectId", projID}} {
 		if b, err := exec.Command("git", args...).CombinedOutput(); err != nil {
 			t.Fatalf("git %v: %v: %s", args, err, b)
 		}
@@ -161,7 +161,7 @@ func TestStateBlockedCoordinatorPendingAgentAndPushTag(t *testing.T) {
 	h.srv.deps.Factory = eng
 	startSupervisorRun(t, h)
 
-	labels := map[string]string{"sheepdog.project": projID, "sheepdog.role": flow.RoleCoordinator}
+	labels := map[string]string{"ava-voice.project": projID, "ava-voice.role": flow.RoleCoordinator}
 	h.herdr.SetScreen(coordPane, "claude", codexScreen(t), herdr.StateBlocked)
 	h.sup.HandleTransition(context.Background(), herdr.Transition{
 		PaneID: coordPane, From: herdr.StateWorking, To: herdr.StateBlocked, At: time.Now(),

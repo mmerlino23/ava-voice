@@ -87,7 +87,7 @@ func TestMutedLoggerWithoutAResolver(t *testing.T) {
 // factory.changed is never a notification event.
 func TestMutedLoggerMarksFactoryQuietTransitionsAndNotFactoryChanged(t *testing.T) {
 	mk := func(role string, to herdr.State) herdr.Transition {
-		return herdr.Transition{PaneID: "hc:1", From: herdr.StateWorking, To: to, At: time.Unix(1, 0).UTC(), Agent: "codex", Labels: map[string]string{"sheepdog.project": "proj-1", "sheepdog.role": role}}
+		return herdr.Transition{PaneID: "hc:1", From: herdr.StateWorking, To: to, At: time.Unix(1, 0).UTC(), Agent: "codex", Labels: map[string]string{"ava-voice.project": "proj-1", "ava-voice.role": role}}
 	}
 	for _, tc := range []struct {
 		name, typ string

@@ -14,7 +14,7 @@ import (
 // and no ready/plan/task/answer rules (KB-REV-4).
 func TestClaudeReviewerArgvRules(t *testing.T) {
 	const (
-		bin          = "/opt/bin/sheepdog"
+		bin          = "/opt/bin/ava-voice"
 		findingsPath = "/tmp/sd-factory/projects/p1/reports/T1-r1.draft.md"
 	)
 
@@ -61,7 +61,7 @@ func TestClaudeReviewerArgvRules(t *testing.T) {
 		}
 
 		for _, forbidden := range []string{
-			"Bash(sheepdog ",
+			"Bash(ava-voice ",
 			"report ask",
 			"report ready",
 			"factory plan",
@@ -74,11 +74,11 @@ func TestClaudeReviewerArgvRules(t *testing.T) {
 		}
 	})
 
-	t.Run("empty bin defaults to sheepdog", func(t *testing.T) {
+	t.Run("empty bin defaults to ava-voice", func(t *testing.T) {
 		argv := ClaudeReviewerArgv("opus", "high", "", findingsPath)
 		joined := strings.Join(argv, " ")
-		if !strings.Contains(joined, "Bash(sheepdog factory report review:*)") {
-			t.Errorf("empty bin argv = %q, want Bash(sheepdog factory report review:*)", joined)
+		if !strings.Contains(joined, "Bash(ava-voice factory report review:*)") {
+			t.Errorf("empty bin argv = %q, want Bash(ava-voice factory report review:*)", joined)
 		}
 	})
 
@@ -106,7 +106,7 @@ func TestClaudeReviewerArgvRules(t *testing.T) {
 // bin is absolute, and no ready/plan/task/answer rules.
 func TestClaudeRetroArgvRules(t *testing.T) {
 	const (
-		bin          = "/opt/bin/sheepdog"
+		bin          = "/opt/bin/ava-voice"
 		findingsPath = "/tmp/sd-factory/projects/p1/reports/T1-r4.draft.md"
 	)
 
@@ -158,7 +158,7 @@ func TestClaudeRetroArgvRules(t *testing.T) {
 
 		for _, forbidden := range []string{
 			"report review",
-			"Bash(sheepdog ",
+			"Bash(ava-voice ",
 			"report ask",
 			"report ready",
 			"factory plan",
@@ -171,11 +171,11 @@ func TestClaudeRetroArgvRules(t *testing.T) {
 		}
 	})
 
-	t.Run("empty bin defaults to sheepdog", func(t *testing.T) {
+	t.Run("empty bin defaults to ava-voice", func(t *testing.T) {
 		argv := ClaudeRetroArgv("opus", "high", "", findingsPath)
 		joined := strings.Join(argv, " ")
-		if !strings.Contains(joined, "Bash(sheepdog factory report retro:*)") {
-			t.Errorf("empty bin argv = %q, want Bash(sheepdog factory report retro:*)", joined)
+		if !strings.Contains(joined, "Bash(ava-voice factory report retro:*)") {
+			t.Errorf("empty bin argv = %q, want Bash(ava-voice factory report retro:*)", joined)
 		}
 	})
 
@@ -198,7 +198,7 @@ func TestClaudeRetroArgvRules(t *testing.T) {
 // TestClaudePlanReviewerArgvRules checks plan.md 11.2: only report plan-review
 // and one Edit(//<findingsPath>) rule in dontAsk mode.
 func TestClaudePlanReviewerArgvRules(t *testing.T) {
-	const bin, fp = "/opt/bin/sheepdog", "/tmp/sd-factory/projects/p1/reports/plan-r1.draft.md"
+	const bin, fp = "/opt/bin/ava-voice", "/tmp/sd-factory/projects/p1/reports/plan-r1.draft.md"
 	argv := ClaudePlanReviewerArgv("sonnet", "medium", bin, fp)
 	joined := strings.Join(argv, " ")
 	if len(argv) == 0 || !strings.Contains(joined, "DISABLE_AUTOUPDATER=1") || !strings.Contains(joined, "--permission-mode dontAsk") {
@@ -226,12 +226,12 @@ func TestClaudePlanReviewerArgvRules(t *testing.T) {
 	if len(edits) != 1 || !matchesClaudeAbsEditRule(edits[0], fp) {
 		t.Errorf("Edit rules = %q, want single Edit(//%s)", edits, fp)
 	}
-	for _, bad := range []string{"report review", "report retro", "Bash(sheepdog ", "report ask", "report ready", "factory plan", "factory task", "factory answer"} {
+	for _, bad := range []string{"report review", "report retro", "Bash(ava-voice ", "report ask", "report ready", "factory plan", "factory task", "factory answer"} {
 		if strings.Contains(allowed, bad) {
 			t.Errorf("--allowedTools= must not contain %q", bad)
 		}
 	}
-	if got := strings.Join(ClaudePlanReviewerArgv("sonnet", "medium", "", fp), " "); !strings.Contains(got, "Bash(sheepdog factory report plan-review:*)") {
+	if got := strings.Join(ClaudePlanReviewerArgv("sonnet", "medium", "", fp), " "); !strings.Contains(got, "Bash(ava-voice factory report plan-review:*)") {
 		t.Errorf("empty bin argv = %q", got)
 	}
 	for _, got := range [][]string{ClaudePlanReviewerArgv("", "medium", bin, fp), ClaudePlanReviewerArgv("sonnet", "", bin, fp), ClaudePlanReviewerArgv("sonnet", "medium", bin, ""), ClaudePlanReviewerArgv("sonnet", "medium", bin, "reports/plan-r1.draft.md")} {

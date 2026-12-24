@@ -75,8 +75,8 @@ func TestInvestigateProjectRunsFromRecordAndDelivers(t *testing.T) {
 	m.EventDefault = &braintest.Step{Text: braintest.Reply(spoken, "")}
 	h := newBrainHarness(t, m, func(c *Config) { c.Factory = factory.New(paths, nil); c.InvestigateSessionTTL = time.Hour })
 	h.sup.investigator = f
-	h.srv.SetAgent(herdr.AgentInfo{PaneID: "hc:coord-1", Agent: "claude", Status: herdr.StateIdle, Cwd: notesDir, Labels: map[string]string{"sheepdog.project": "proj-1a2b3c4d", "sheepdog.role": flow.RoleCoordinator}})
-	h.srv.SetAgent(herdr.AgentInfo{PaneID: "hc:w1", Agent: "codex", Status: herdr.StateWorking, Cwd: notesDir, Labels: map[string]string{"sheepdog.project": "proj-1a2b3c4d", "sheepdog.role": flow.RoleWorker}})
+	h.srv.SetAgent(herdr.AgentInfo{PaneID: "hc:coord-1", Agent: "claude", Status: herdr.StateIdle, Cwd: notesDir, Labels: map[string]string{"ava-voice.project": "proj-1a2b3c4d", "ava-voice.role": flow.RoleCoordinator}})
+	h.srv.SetAgent(herdr.AgentInfo{PaneID: "hc:w1", Agent: "codex", Status: herdr.StateWorking, Cwd: notesDir, Labels: map[string]string{"ava-voice.project": "proj-1a2b3c4d", "ava-voice.role": flow.RoleWorker}})
 
 	res, toolErr := sayToolPR6(t, h, m, "ask the notes factory why it split T8", braintest.FC(brain.ToolInvestigate, map[string]any{"agent": "the notes factory", "question": "Why was T8 split?"}))
 	if toolErr != "" {

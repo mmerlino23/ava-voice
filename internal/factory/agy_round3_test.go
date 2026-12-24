@@ -62,7 +62,7 @@ func TestAgyRound3AllRolesArgvSkipPermissionsAndNoGeminiKey(t *testing.T) {
 	assertAgySkipPermArgv(t, "coordinator", agyCoordModel, coordParams, "Ship agy support", "plan apply")
 
 	// 2. Worker launch (N11 -> N23).
-	coordTok := coordParams.Env["SHEEPDOG_RUN_TOKEN"]
+	coordTok := coordParams.Env["AVA_VOICE_RUN_TOKEN"]
 	plan := `{"tasks":[{"id":"T1","estimate_lines":50,"title":"feat: agy skip perms","brief":"Add hello.go.",` + testScopeJSON + `,"outcomes":[{"text":"hello exists","proved_by":"manual: hello.go"}]}]}`
 	if err := r.eng.Report(coordTok, "plan apply", []byte(plan)); err != nil {
 		t.Fatalf("plan apply: %v", err)
@@ -84,7 +84,7 @@ func TestAgyRound3AllRolesArgvSkipPermissionsAndNoGeminiKey(t *testing.T) {
 	gitIn(t, wt, "commit", "-m", "feat: add hello")
 	c1 := gitIn(t, wt, "rev-parse", "HEAD")
 	writePRJSON(t, r.gh, "pr.json", c1, greenRollup)
-	workerTok := workerParams.Env["SHEEPDOG_RUN_TOKEN"]
+	workerTok := workerParams.Env["AVA_VOICE_RUN_TOKEN"]
 	if err := r.eng.Report(workerTok, "ready", []byte(`{"head":"`+c1+`","proofs":[{"outcome":"hello exists","artifact":"hello.go"}],"touched":"hello.go","skipped":""}`)); err != nil {
 		t.Fatalf("ready: %v", err)
 	}

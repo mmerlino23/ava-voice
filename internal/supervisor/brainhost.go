@@ -192,7 +192,7 @@ func (h brainHost) ReadSession(ctx context.Context, paneID string) (brain.Sessio
 // model.
 var sessionMissingWhy = map[string]string{
 	workerlog.ReasonNotReported: "herdr has not reported a session for this pane",
-	workerlog.ReasonUnsupported: "this kind of agent keeps no session record sheepdog can read",
+	workerlog.ReasonUnsupported: "this kind of agent keeps no session record ava-voice can read",
 	workerlog.ReasonNotFound:    "its session record file was not found",
 	workerlog.ReasonUnreadable:  "its session record could not be read",
 }

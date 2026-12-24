@@ -27,7 +27,7 @@ func TestFactoryVoiceControlFinishedAndLiveStates(t *testing.T) {
 	eng.StartCheck = func(context.Context, factory.DoctorOptions) []onboard.Result { return nil }
 	mkRepo := func(id string) string {
 		r := filepath.Join(t.TempDir(), id)
-		for _, args := range [][]string{{"init", "-b", "main", r}, {"-C", r, "config", "--local", "sheepdog.projectId", id}} {
+		for _, args := range [][]string{{"init", "-b", "main", r}, {"-C", r, "config", "--local", "ava-voice.projectId", id}} {
 			if b, err := exec.Command("git", args...).CombinedOutput(); err != nil {
 				t.Fatalf("git %v: %v: %s", args, err, b)
 			}
@@ -39,7 +39,7 @@ func TestFactoryVoiceControlFinishedAndLiveStates(t *testing.T) {
 			t.Errorf(m, a...)
 		}
 	}
-	hcSrv.Add(hc.Terminal{Address: "coord-fin-live", Name: "sd-fin-live-coord", State: "live", Labels: map[string]string{"sheepdog.project": "fin-live", "sheepdog.role": flow.RoleCoordinator, "sheepdog.run": "r-fin"}})
+	hcSrv.Add(hc.Terminal{Address: "coord-fin-live", Name: "sd-fin-live-coord", State: "live", Labels: map[string]string{"ava-voice.project": "fin-live", "ava-voice.role": flow.RoleCoordinator, "ava-voice.run": "r-fin"}})
 	for _, s := range []flow.State{
 		{Seq: 2, Settings: flow.DefaultSettings(), Project: flow.Project{ID: "fin-live", Folder: mkRepo("fin-live"), Goal: "done live", Started: true, Finished: true, RunID: "coord-fin-live"}},
 		{Seq: 2, Settings: flow.DefaultSettings(), Project: flow.Project{ID: "fin-idle", Folder: mkRepo("fin-idle"), Goal: "done idle", Started: true, Finished: true}},

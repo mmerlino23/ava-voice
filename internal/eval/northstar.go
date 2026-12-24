@@ -44,7 +44,7 @@ func NorthStarRun(r SimRun, sc *SimScenario, evs []northstar.Event, o NorthStarO
 		switch l.Who {
 		case "ceo":
 			nr.User = append(nr.User, northstar.UserLine{AtMS: l.AtMS, Text: l.Text})
-		case "sheepdog", "push":
+		case "ava-voice", "push":
 			if strings.TrimSpace(l.Text) != "" {
 				nr.Speech = append(nr.Speech, northstar.Speech{AtMS: l.AtMS, Side: heard, Text: l.Text, Push: l.Who == "push"})
 			}

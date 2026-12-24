@@ -12,16 +12,16 @@ import (
 )
 
 func printConfigUsage(w io.Writer) {
-	fprintln(w, "usage: sheepdog config <show|init> [flags]")
+	fprintln(w, "usage: ava-voice config <show|init> [flags]")
 	fprintln(w, "")
 	fprintln(w, "  show     print the effective config (file + env), secrets redacted")
 	fprintln(w, "  init     write a commented config.toml template")
 	fprintln(w, "")
 	fprintln(w, "flags:")
-	fprintln(w, "  show --config PATH   config file to load (default ~/.config/sheepdog/config.toml)")
+	fprintln(w, "  show --config PATH   config file to load (default ~/.config/ava-voice/config.toml)")
 	fprintln(w, "  show --env-file PATH env file with the keys (default ./.env, else")
-	fprintln(w, "                       ~/.config/sheepdog/.env, as serve and doctor)")
-	fprintln(w, "  init --path PATH     template destination (default ~/.config/sheepdog/config.toml)")
+	fprintln(w, "                       ~/.config/ava-voice/.env, as serve and doctor)")
+	fprintln(w, "  init --path PATH     template destination (default ~/.config/ava-voice/config.toml)")
 	fprintln(w, "  init --force         overwrite an existing file")
 }
 
@@ -40,7 +40,7 @@ func runConfig(ctx context.Context, args []string, stdout, stderr io.Writer) int
 		printConfigUsage(stdout)
 		return 0
 	default:
-		fprintf(stderr, "sheepdog config: unknown subcommand %q\n\n", args[0])
+		fprintf(stderr, "ava-voice config: unknown subcommand %q\n\n", args[0])
 		printConfigUsage(stderr)
 		return 2
 	}
@@ -68,7 +68,7 @@ func runConfigShow(_ context.Context, args []string, stdout, stderr io.Writer) i
 	}
 	cfg, err := config.Load(*configPath)
 	if err != nil {
-		fprintf(stderr, "sheepdog config show: %v\n", err)
+		fprintf(stderr, "ava-voice config show: %v\n", err)
 		return 1
 	}
 	fprintln(stdout, cfg.String())
@@ -96,21 +96,21 @@ func runConfigInit(_ context.Context, args []string, stdout, stderr io.Writer) i
 	}
 	if !*force {
 		if _, err := os.Stat(dest); err == nil {
-			fprintf(stderr, "sheepdog config init: %s already exists; pass --force to overwrite\n", dest)
+			fprintf(stderr, "ava-voice config init: %s already exists; pass --force to overwrite\n", dest)
 			return 1
 		} else if !errors.Is(err, os.ErrNotExist) {
-			fprintf(stderr, "sheepdog config init: %v\n", err)
+			fprintf(stderr, "ava-voice config init: %v\n", err)
 			return 1
 		}
 	}
 	if err := os.MkdirAll(filepath.Dir(dest), 0o700); err != nil {
-		fprintf(stderr, "sheepdog config init: %v\n", err)
+		fprintf(stderr, "ava-voice config init: %v\n", err)
 		return 1
 	}
 	if err := os.WriteFile(dest, []byte(config.Template()), 0o600); err != nil {
-		fprintf(stderr, "sheepdog config init: %v\n", err)
+		fprintf(stderr, "ava-voice config init: %v\n", err)
 		return 1
 	}
-	fprintf(stdout, "sheepdog config init: wrote %s\n", dest)
+	fprintf(stdout, "ava-voice config init: wrote %s\n", dest)
 	return 0
 }

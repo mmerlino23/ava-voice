@@ -30,17 +30,17 @@ const (
 )
 
 func printVoiceTestUsage(w io.Writer) {
-	fprintln(w, "usage: sheepdog voice-test [flags]")
+	fprintln(w, "usage: ava-voice voice-test [flags]")
 	fprintln(w, "")
 	fprintln(w, "Streams a 16 kHz PCM16 mono WAV into a Gemini Live session in real time (20 ms")
 	fprintln(w, "frames), with the five voice tools stubbed by echo handlers, and writes every")
 	fprintln(w, "24 kHz audio chunk the model returns to a WAV file. Session events are printed")
 	fprintln(w, "to stderr as JSON lines; a summary goes to stdout on exit. Needs GEMINI_API_KEY")
 	fprintln(w, "(or gemini.api_key in the config); with gemini.backend")
-	fprintln(w, "= \"vertex\" (SHEEPDOG_GEMINI_BACKEND=vertex) VERTEX_API_KEY and VERTEX_PROJECT instead.")
+	fprintln(w, "= \"vertex\" (AVA_VOICE_GEMINI_BACKEND=vertex) VERTEX_API_KEY and VERTEX_PROJECT instead.")
 	fprintln(w, "")
 	fprintln(w, "flags:")
-	fprintln(w, "  --config PATH       config file (default ~/.config/sheepdog/config.toml)")
+	fprintln(w, "  --config PATH       config file (default ~/.config/ava-voice/config.toml)")
 	fprintln(w, "  --check             only connect and hear one sentence, once per provider with a key (before a release)")
 	fprintln(w, "  --in FILE           input WAV (16 kHz, PCM16, mono); silence is streamed after it ends")
 	fprintln(w, "  --out FILE          output WAV (24 kHz) for the model's audio")
@@ -87,7 +87,7 @@ func parseVoiceTestFlags(args []string, stderr io.Writer) (voiceTestOpts, int, b
 		return o, 2, false
 	}
 	if !o.check && o.in == "" && o.text == "" && o.push == "" {
-		fprintln(stderr, "sheepdog voice-test: need at least one of --in, --text, --push")
+		fprintln(stderr, "ava-voice voice-test: need at least one of --in, --text, --push")
 		return o, 2, false
 	}
 	return o, 0, true
@@ -113,12 +113,12 @@ func runVoiceTest(ctx context.Context, args []string, stdout, stderr io.Writer) 
 	}
 	urgency, err := parseUrgency(o.pushUrgency)
 	if err != nil {
-		fprintf(stderr, "sheepdog voice-test: %v\n", err)
+		fprintf(stderr, "ava-voice voice-test: %v\n", err)
 		return 2
 	}
 	cfg, err := config.Load(o.configPath)
 	if err != nil {
-		fprintf(stderr, "sheepdog: %v\n", err)
+		fprintf(stderr, "ava-voice: %v\n", err)
 		return 1
 	}
 	if o.check {
@@ -126,7 +126,7 @@ func runVoiceTest(ctx context.Context, args []string, stdout, stderr io.Writer) 
 	}
 	liveKey, vertex, missing := app.GeminiLive(cfg.Gemini)
 	if missing != "" {
-		fprintf(stderr, "sheepdog voice-test: no Gemini API key (backend %s: set %s)\n", cfg.Gemini.Backend, missing)
+		fprintf(stderr, "ava-voice voice-test: no Gemini API key (backend %s: set %s)\n", cfg.Gemini.Backend, missing)
 		return 2
 	}
 
@@ -134,7 +134,7 @@ func runVoiceTest(ctx context.Context, args []string, stdout, stderr io.Writer) 
 	if o.in != "" {
 		pcmIn, err = readInputWAV(o.in)
 		if err != nil {
-			fprintf(stderr, "sheepdog voice-test: %v\n", err)
+			fprintf(stderr, "ava-voice voice-test: %v\n", err)
 			return 2
 		}
 	}
@@ -142,13 +142,13 @@ func runVoiceTest(ctx context.Context, args []string, stdout, stderr io.Writer) 
 	if o.out != "" {
 		f, err := os.Create(o.out)
 		if err != nil {
-			fprintf(stderr, "sheepdog voice-test: %v\n", err)
+			fprintf(stderr, "ava-voice voice-test: %v\n", err)
 			return 1
 		}
 		defer func() { _ = f.Close() }()
 		outW, err = wav.NewWriter(f, outRate)
 		if err != nil {
-			fprintf(stderr, "sheepdog voice-test: %v\n", err)
+			fprintf(stderr, "ava-voice voice-test: %v\n", err)
 			return 1
 		}
 	}
@@ -169,15 +169,15 @@ func runVoiceTest(ctx context.Context, args []string, stdout, stderr io.Writer) 
 		Handler: echotools.Handler(),
 	}, logger)
 	if err != nil {
-		fprintf(stderr, "sheepdog voice-test: %v\n", err)
+		fprintf(stderr, "ava-voice voice-test: %v\n", err)
 		return 1
 	}
-	fprintf(stderr, "sheepdog voice-test: %s in=%s out=%s\n", cfg, o.in, o.out)
+	fprintf(stderr, "ava-voice voice-test: %s in=%s out=%s\n", cfg, o.in, o.out)
 
 	ctx, cancel := context.WithTimeout(ctx, o.maxDur)
 	defer cancel()
 	if err := sess.Start(ctx); err != nil {
-		fprintf(stderr, "sheepdog voice-test: start: %v\n", err)
+		fprintf(stderr, "ava-voice voice-test: start: %v\n", err)
 		if errors.Is(err, gemini.ErrRateLimited) {
 			return 3
 		}
@@ -191,7 +191,7 @@ func runVoiceTest(ctx context.Context, args []string, stdout, stderr io.Writer) 
 	_ = sess.Close()
 	if outW != nil {
 		if err := outW.Close(); err != nil {
-			fprintf(stderr, "sheepdog voice-test: out wav: %v\n", err)
+			fprintf(stderr, "ava-voice voice-test: out wav: %v\n", err)
 			code = 1
 		}
 	}

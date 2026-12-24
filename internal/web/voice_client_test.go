@@ -9,7 +9,7 @@ import (
 )
 
 func TestStateVoiceClient(t *testing.T) {
-	macClient := wsproto.ClientInfo{Name: "sheepdog-mac", Version: "test", Platform: "macos"}
+	macClient := wsproto.ClientInfo{Name: "ava-voice-mac", Version: "test", Platform: "macos"}
 	tests := []struct {
 		name         string
 		run          func(*testing.T, *harness) *VoiceClientInfo

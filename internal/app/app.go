@@ -382,7 +382,7 @@ func (a *App) Listen() error {
 		return err
 	}
 	if p := a.web.Port(); p > 0 {
-		a.factory.RunEnv["SHEEPDOG_WEB_PORT"] = strconv.Itoa(p)
+		a.factory.RunEnv["AVA_VOICE_WEB_PORT"] = strconv.Itoa(p)
 	}
 	return nil
 }

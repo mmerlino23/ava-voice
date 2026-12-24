@@ -211,7 +211,7 @@ func TestL6RetroShipMergesWhenPassingCoveringEmpty(t *testing.T) {
 		ctx := context.Background()
 		retroID, err := startRun(ctx, l.client, world.RunSpec{
 			Name: "retro-t1-4", Cwd: l.wt, Argv: []string{"sh"},
-			Labels: map[string]string{"sheepdog.run": "run-retro-ship", "sheepdog.role": flow.RoleRetro},
+			Labels: map[string]string{"ava-voice.run": "run-retro-ship", "ava-voice.role": flow.RoleRetro},
 		})
 		if err != nil {
 			t.Fatal(err)
@@ -584,7 +584,7 @@ func TestRetroHistoriesL3AndL5Engine(t *testing.T) {
 	runInitialFix := func(t *testing.T, edit func(*flow.State)) (*agyRig, string, string, string, string) {
 		t.Helper()
 		r, c1, workerTok := setupRetroRig(t, retroCand)
-		coordTok := (*r.runs)[0].Env["SHEEPDOG_RUN_TOKEN"]
+		coordTok := (*r.runs)[0].Env["AVA_VOICE_RUN_TOKEN"]
 		st0 := r.state()
 		workerID := st0.Tasks[0].Attempts[0].RunID
 		wt := st0.Tasks[0].Attempts[0].Worktree
@@ -605,7 +605,7 @@ func TestRetroHistoriesL3AndL5Engine(t *testing.T) {
 		if st.Tasks[0].LastRow != "N28" || st.Tasks[0].Attempts[0].Review == nil || st.Tasks[0].Attempts[0].Review.Round != 4 {
 			t.Fatalf("L11 initial retro did not start: LastRow=%q review=%+v", st.Tasks[0].LastRow, st.Tasks[0].Attempts[0].Review)
 		}
-		retroTok := r.last().Env["SHEEPDOG_RUN_TOKEN"]
+		retroTok := r.last().Env["AVA_VOICE_RUN_TOKEN"]
 		code := st.Tasks[0].Attempts[0].Review.Code
 
 		if err := r.eng.Report(retroTok, "retro", validRetroPayload(t, flow.VerdictFix, code, c1, "major: negative n returns wrong value\n")); err != nil {
@@ -656,7 +656,7 @@ func TestRetroHistoriesL3AndL5Engine(t *testing.T) {
 		if st.Tasks[0].LastRow != "N28" || st.Tasks[0].Attempts[0].Review == nil || st.Tasks[0].Attempts[0].Review.Round != 5 {
 			t.Fatalf("L5 delta retro did not start: LastRow=%q review=%+v", st.Tasks[0].LastRow, st.Tasks[0].Attempts[0].Review)
 		}
-		retroTok2 := r.last().Env["SHEEPDOG_RUN_TOKEN"]
+		retroTok2 := r.last().Env["AVA_VOICE_RUN_TOKEN"]
 		code2 := st.Tasks[0].Attempts[0].Review.Code
 
 		body2 := mustReviewPayload(t, map[string]any{
@@ -797,7 +797,7 @@ func TestRetroHistoriesL3AndL5Engine(t *testing.T) {
 		if st.Tasks[0].LastRow != "N28" || st.Tasks[0].Attempts[0].Review == nil || st.Tasks[0].Attempts[0].Review.Round != 5 {
 			t.Fatalf("L5 delta retro did not start: LastRow=%q review=%+v", st.Tasks[0].LastRow, st.Tasks[0].Attempts[0].Review)
 		}
-		retroTok2 := r.last().Env["SHEEPDOG_RUN_TOKEN"]
+		retroTok2 := r.last().Env["AVA_VOICE_RUN_TOKEN"]
 		code2 := st.Tasks[0].Attempts[0].Review.Code
 
 		if err := r.eng.Report(retroTok2, "retro", validRetroPayload(t, flow.VerdictShip, code2, c2, "")); err != nil {
@@ -963,7 +963,7 @@ func TestN22RetroFixHeldWhenWorkerEnded(t *testing.T) {
 		l, now, reportPath := seedEnded(t)
 		var launched []hc.RunParams
 		l.srv.OnRun = func(_ hc.Terminal, p hc.RunParams) {
-			if p.Labels["sheepdog.role"] == flow.RoleWorker {
+			if p.Labels["ava-voice.role"] == flow.RoleWorker {
 				launched = append(launched, p)
 			}
 		}

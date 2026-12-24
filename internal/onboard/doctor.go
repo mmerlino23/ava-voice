@@ -67,7 +67,7 @@ func Doctor(ctx context.Context, cfg config.Config, o DoctorOptions) []Result {
 				Name:   "login service",
 				Status: Warn,
 				Detail: fmt.Sprintf("installed unit PATH omits %s (GUI launches may miss herdr/hc)", strings.Join(missing, ", ")),
-				Fix:    "run: sheepdog service install",
+				Fix:    "run: ava-voice service install",
 			})
 		} else {
 			out = append(out, Result{Name: "login service", Status: OK, Detail: "installed, PATH includes user tool directories"})
@@ -217,30 +217,30 @@ func environmentChecks(cfg config.Config, env Environment, o DoctorOptions) []Re
 	case PanelNotApplicable:
 		out = append(out, Result{Name: "herdr-app panel", Status: Skip, Detail: "herdr-app not found"})
 	case PanelMissing:
-		out = append(out, Result{Name: "herdr-app panel", Status: Warn, Detail: "not installed", Fix: "sheepdog setup installs it"})
+		out = append(out, Result{Name: "herdr-app panel", Status: Warn, Detail: "not installed", Fix: "ava-voice setup installs it"})
 	case PanelOutdated:
-		out = append(out, Result{Name: "herdr-app panel", Status: Warn, Detail: "older than this sheepdog", Fix: "sheepdog setup installs it"})
+		out = append(out, Result{Name: "herdr-app panel", Status: Warn, Detail: "older than this ava-voice", Fix: "ava-voice setup installs it"})
 	case PanelCurrent:
-		out = append(out, Result{Name: "herdr-app panel", Status: OK, Detail: "matches this sheepdog"})
+		out = append(out, Result{Name: "herdr-app panel", Status: OK, Detail: "matches this ava-voice"})
 	}
 	if env.HerdrApp && env.Panel != PanelNotApplicable && env.Panel != PanelMissing && !env.PanelDocked {
 		out = append(out, Result{
 			Name:   "herdr-app layout",
 			Status: Warn,
 			Detail: fmt.Sprintf("the panel is installed but not docked in the layout herdr-app shows (%s)", env.ShownLayout),
-			Fix:    "sheepdog setup switches to the Sheepdog layout, or open the panel and choose Copy my layout",
+			Fix:    "ava-voice setup switches to the Ava Voice layout, or open the panel and choose Copy my layout",
 		})
 	}
 	if env.OS == "darwin" && env.HerdrApp {
 		const fix = "brew install --cask kccarlos/tap/sheepdog-app"
 		if env.SheepdogApp {
-			out = append(out, Result{Name: "Sheepdog.app", Status: OK, Detail: "installed"})
+			out = append(out, Result{Name: "Ava Voice.app", Status: OK, Detail: "installed"})
 		} else {
-			out = append(out, Result{Name: "Sheepdog.app", Status: Warn, Detail: "not installed", Fix: fix})
+			out = append(out, Result{Name: "Ava Voice.app", Status: Warn, Detail: "not installed", Fix: fix})
 		}
 	}
 	if advice := AdviseBackend(cfg, env); advice.Ask {
-		out = append(out, Result{Name: "herdr backend", Status: Warn, Detail: advice.Why, Fix: "run sheepdog setup to choose"})
+		out = append(out, Result{Name: "herdr backend", Status: Warn, Detail: advice.Why, Fix: "run ava-voice setup to choose"})
 	}
 	if appEnv := strings.TrimSpace(o.HerdrAppHomeEnv); appEnv != "" {
 		def := ""
@@ -314,8 +314,8 @@ func checkGeminiKeys(ctx context.Context, ep Endpoints, cfg config.Config) []Res
 	}
 	out := []Result{CheckGeminiKey(ctx, ep, key)}
 	if len(cfg.Gemini.OldKeys) > 0 {
-		out = append(out, Result{Name: "extra gemini keys", Status: Warn, Detail: "sheepdog uses one Gemini key now: GEMINI_API_KEY, or else the first one it finds. Your other Gemini keys are not used any more",
-			Fix: "save the key you want with sheepdog keys set gemini, then delete GEMINI_API_KEY_1 to _9 and gemini.api_keys where you set them"})
+		out = append(out, Result{Name: "extra gemini keys", Status: Warn, Detail: "ava-voice uses one Gemini key now: GEMINI_API_KEY, or else the first one it finds. Your other Gemini keys are not used any more",
+			Fix: "save the key you want with ava-voice keys set gemini, then delete GEMINI_API_KEY_1 to _9 and gemini.api_keys where you set them"})
 	}
 	return out
 }
@@ -361,7 +361,7 @@ func checkOrchestrator(cfg config.Config) Result {
 		return Result{Name: name, Status: Skip, Detail: "off: no " + missing + " (you chose no voice for now)"}
 	}
 	if missing != "" {
-		r := Result{Name: name, Status: Fail, Detail: fmt.Sprintf("brain.provider %s has no %s: the orchestrator would be off", p, missing), Fix: "set " + missing + " (sheepdog setup), or pick another brain.provider", Command: "sheepdog setup", Person: true}
+		r := Result{Name: name, Status: Fail, Detail: fmt.Sprintf("brain.provider %s has no %s: the orchestrator would be off", p, missing), Fix: "set " + missing + " (ava-voice setup), or pick another brain.provider", Command: "ava-voice setup", Person: true}
 		if cmd := KeysSetCommand(missing); cmd != "" {
 			r.Command, r.Fix = cmd, "run "+cmd+" (it saves "+missing+"), or pick another brain.provider"
 		}

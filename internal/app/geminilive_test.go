@@ -32,7 +32,7 @@ func TestVoiceIssueNamesTheUnusedKeys(t *testing.T) {
 		{VoiceOpenAI, badKey, old, false},
 	} {
 		got := voiceIssueText(tc.provider, tc.err, time.Second, tc.g.OldKeysNote())
-		if strings.Contains(got, "sheepdog keys set gemini") != tc.want {
+		if strings.Contains(got, "ava-voice keys set gemini") != tc.want {
 			t.Errorf("%s, %v: %q, want the command: %v", tc.provider, tc.err, got, tc.want)
 		}
 	}

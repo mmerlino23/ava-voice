@@ -126,8 +126,8 @@ func TestGenaiModelUsesV1beta(t *testing.T) {
 // SHEEPDOG_LIVE_CATALOG=1 and a key is set (the model list is a free
 // call; it is still one request, so it is opt-in).
 func TestGenaiModelListModelsLive(t *testing.T) {
-	if os.Getenv("SHEEPDOG_LIVE_CATALOG") != "1" {
-		t.Skip("set SHEEPDOG_LIVE_CATALOG=1 to hit the real model list")
+	if os.Getenv("AVA_VOICE_LIVE_CATALOG") != "1" {
+		t.Skip("set AVA_VOICE_LIVE_CATALOG=1 to hit the real model list")
 	}
 	key := os.Getenv("GEMINI_API_KEY")
 	if key == "" {

@@ -599,7 +599,7 @@ func (e *Engine) acceptPlanReviewLocked(id string, s *flow.State, role string, a
 	if (verdict == flow.VerdictPass && len(findings) != 0) || (verdict == flow.VerdictChanges && len(findings) == 0) {
 		return e.refuse(id, "invalid_report", fmt.Sprintf("verdict %s does not match %d parsed finding(s).", verdict, len(findings)))
 	}
-	now, bin := e.now(), cmp.Or(e.Bin, "sheepdog")
+	now, bin := e.now(), cmp.Or(e.Bin, "ava-voice")
 	var open []string
 	for i := range findings {
 		if ti := slices.IndexFunc(s.Tasks, func(t flow.Task) bool { return t.ID == findings[i].Task }); ti >= 0 && flow.Ended(s.Tasks[ti]) {
@@ -1228,7 +1228,7 @@ func (e *Engine) acceptRecapDecideLocked(id string, s *flow.State, role string, 
 		if !rc.Amended {
 			return e.refuse(id, "not_allowed", "new is allowed only after plan amend changed the task's brief or outcomes since the recap opened.")
 		}
-		note := fmt.Sprintf("Closed by sheepdog factory: task %s starts a new attempt (%s).", t.ID, why)
+		note := fmt.Sprintf("Closed by ava-voice factory: task %s starts a new attempt (%s).", t.ID, why)
 		if a := flow.OpenAttempt(*t); a != nil {
 			ctx, cancel := context.WithTimeout(context.Background(), ghTimeout)
 			defer cancel()
@@ -1345,7 +1345,7 @@ func (e *Engine) acceptTaskLocked(id string, s *flow.State, role string, args js
 		}
 		if isN4 {
 			reason := map[bool]string{false: "PR closed", true: "PR on another base"}[otherBase]
-			note := fmt.Sprintf("Closed by sheepdog factory: retried after %s (%s).", reason, why)
+			note := fmt.Sprintf("Closed by ava-voice factory: retried after %s (%s).", reason, why)
 			ctx, cancel := context.WithTimeout(context.Background(), ghTimeout)
 			defer cancel()
 			if _, err := e.closeOpenPR(ctx, s.Project.Folder, *a, note); err != nil {
@@ -1621,7 +1621,7 @@ func (e *Engine) acceptAmendLocked(id string, s *flow.State, role string, args j
 		done = append(done, t.ID+" ("+strings.Join(what, ", ")+")"+capNote)
 		workerWhat := slices.DeleteFunc(slices.Clone(what), func(f string) bool { return f == "request" })
 		if a != nil && a.RunID != "" && len(workerWhat) > 0 {
-			rc := readyCmd(cmp.Or(e.Bin, "sheepdog"), t.Outcomes)
+			rc := readyCmd(cmp.Or(e.Bin, "ava-voice"), t.Outcomes)
 			msg := fmt.Sprintf("The plan changed for task %s (%s): %s\nTitle: %s\nBrief:\n%s\nOutcomes:\n%s\nEarlier review rounds no longer count. If your work must change, commit and run %s again; otherwise wait.",
 				t.ID, strings.Join(workerWhat, ", "), why, t.Title, cmp.Or(strings.TrimSpace(t.Brief), "(none)"), bullets(t.Outcomes), rc)
 			if dec, err := e.deliverWorkerLocked(ctx, id, t.ID, s, a, msg, false, ""); err != nil { // a restarted worker reads the new plan anyway

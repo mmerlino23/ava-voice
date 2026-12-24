@@ -16,7 +16,7 @@ func TestBrainTestFlagsAndValidation(t *testing.T) {
 	}{
 		{[]string{}, 2, "needs --question"},
 		{[]string{"--question", "q", "--state", "asleep"}, 2, "--state must be"},
-		{[]string{"--help"}, 0, "usage: sheepdog brain-test"},
+		{[]string{"--help"}, 0, "usage: ava-voice brain-test"},
 	}
 	for _, c := range cases {
 		var stderr bytes.Buffer
@@ -46,7 +46,7 @@ func TestBrainTestFlagsAndValidation(t *testing.T) {
 // screen fixture, orchestrator turn, events on stderr, reply on stdout.
 func TestBrainTestFakeEndToEnd(t *testing.T) {
 	noKeys(t)
-	t.Setenv("SHEEPDOG_DATA_DIR", t.TempDir())
+	t.Setenv("AVA_VOICE_DATA_DIR", t.TempDir())
 	var stdout, stderr bytes.Buffer
 	code := run(context.Background(), []string{"brain-test", "--fake", "--question", "what did auth say?", "--state", "working", "--fixture", "../../testdata/herdr/codex-working.screen.txt", "--say", "what did auth say?", "--config", "/nonexistent/config.toml"}, &stdout, &stderr)
 	if code != 0 {

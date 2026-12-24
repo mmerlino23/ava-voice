@@ -17,7 +17,7 @@ import (
 // judgeHelp is the --judge flag's help line.
 const judgeHelp = "  --judge KIND          judge backend: claude (default: Sonnet via `claude -p`, the\n" +
 	"                        subscription, no API key), vertex (gemini-3.1-flash-lite), ollama\n" +
-	"                        or fake; SHEEPDOG_JUDGE=kind[:model] sets the default"
+	"                        or fake; AVA_VOICE_JUDGE=kind[:model] sets the default"
 
 // judgeChoice is the judge kind and model: the flags when given, else
 // SHEEPDOG_JUDGE ("claude", "vertex:gemini-3.1-flash-lite"), else
@@ -26,7 +26,7 @@ func judgeChoice(kind, model string) (string, string) {
 	if kind != "" {
 		return kind, model
 	}
-	if env := strings.TrimSpace(os.Getenv("SHEEPDOG_JUDGE")); env != "" {
+	if env := strings.TrimSpace(os.Getenv("AVA_VOICE_JUDGE")); env != "" {
 		k, m, _ := strings.Cut(env, ":")
 		if model == "" {
 			model = m

@@ -20,7 +20,7 @@ func panelsyncInstallForTest(appHome string, src panelsync.Source) error {
 // fakeExe makes a file that stands in for this sheepdog binary.
 func fakeExe(t *testing.T) string {
 	t.Helper()
-	exe := filepath.Join(t.TempDir(), "sheepdog")
+	exe := filepath.Join(t.TempDir(), "ava-voice")
 	if err := os.WriteFile(exe, []byte("#!/bin/sh\n"), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -34,7 +34,7 @@ func fakeExe(t *testing.T) string {
 func TestUninstallHomebrewNamesTheTap(t *testing.T) {
 	fakeService(t)
 	fakeExe(t)
-	osExecutable = func() (string, error) { return "/nowhere/Cellar/sheepdog/1.0.0/bin/sheepdog", nil }
+	osExecutable = func() (string, error) { return "/nowhere/Cellar/ava-voice/1.0.0/bin/ava-voice", nil }
 	cfg, _, _ := lifeSetup(t, "")
 	code, out, errs := runCLI("uninstall", "--dry-run", "--config", cfg)
 	if code != 0 {
@@ -55,7 +55,7 @@ func TestUninstallWithoutServiceKeepData(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("exit %d: %s", code, errs)
 	}
-	for _, want := range []string{"sheepdog is not running", "login service: not installed", "kept " + cfg, "kept " + data} {
+	for _, want := range []string{"ava-voice is not running", "login service: not installed", "kept " + cfg, "kept " + data} {
 		if !strings.Contains(out, want) {
 			t.Errorf("output lacks %q:\n%s", want, out)
 		}
@@ -125,18 +125,18 @@ func TestUninstallRemovesServiceLinkAndAsks(t *testing.T) {
 func TestUninstallLeavesAForeignLink(t *testing.T) {
 	fakeService(t)
 	exe := fakeExe(t)
-	other := filepath.Join(t.TempDir(), "sheepdog")
+	other := filepath.Join(t.TempDir(), "ava-voice")
 	_ = os.WriteFile(other, nil, 0o755)
 	link := localBin()
 	_ = os.MkdirAll(filepath.Dir(link), 0o755)
 	_ = os.Remove(link)
 	_ = os.Symlink(other, link)
 	t.Cleanup(func() { _ = os.Remove(link) })
-	if msg := removeLocalBinLink(exe); !strings.Contains(msg, "points to another sheepdog") {
+	if msg := removeLocalBinLink(exe); !strings.Contains(msg, "points to another ava-voice") {
 		t.Errorf("msg %q", msg)
 	}
 	if _, err := os.Lstat(link); err != nil {
-		t.Error("a link to another sheepdog was removed")
+		t.Error("a link to another ava-voice was removed")
 	}
 }
 
@@ -199,16 +199,16 @@ func TestUninstallCleansHerdrAppAndSupportsDryRun(t *testing.T) {
 	if err := os.MkdirAll(appHome, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(appHome, "shared.json"), []byte(`{"layout":"sheepdog"}`), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(appHome, "shared.json"), []byte(`{"layout":"ava-voice"}`), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.MkdirAll(filepath.Join(appHome, "layouts"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(appHome, "layouts", "sheepdog.json"), src.Layout, 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(appHome, "layouts", "ava-voice.json"), src.Layout, 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(appHome, "layouts", "sheepdog.json.new"), src.Layout, 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(appHome, "layouts", "ava-voice.json.new"), src.Layout, 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if err := panelsyncInstallForTest(appHome, src); err != nil {
@@ -220,7 +220,7 @@ func TestUninstallCleansHerdrAppAndSupportsDryRun(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("dry-run exit %d: %s\n%s", code, errs, out)
 	}
-	if _, err := os.Stat(filepath.Join(appHome, "mods", "sheepdog", "main.js")); err != nil {
+	if _, err := os.Stat(filepath.Join(appHome, "mods", "ava-voice", "main.js")); err != nil {
 		t.Fatalf("dry-run deleted panel: %v", err)
 	}
 	if _, err := os.Stat(cfg); err != nil {
@@ -235,11 +235,11 @@ func TestUninstallCleansHerdrAppAndSupportsDryRun(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("uninstall exit %d: %s\n%s", code, errs, out)
 	}
-	if _, err := os.Stat(filepath.Join(appHome, "mods", "sheepdog")); !os.IsNotExist(err) {
-		t.Errorf("mods/sheepdog still exists: %v", err)
+	if _, err := os.Stat(filepath.Join(appHome, "mods", "ava-voice")); !os.IsNotExist(err) {
+		t.Errorf("mods/ava-voice still exists: %v", err)
 	}
-	if _, err := os.Stat(filepath.Join(appHome, "layouts", "sheepdog.json")); !os.IsNotExist(err) {
-		t.Errorf("layouts/sheepdog.json still exists: %v", err)
+	if _, err := os.Stat(filepath.Join(appHome, "layouts", "ava-voice.json")); !os.IsNotExist(err) {
+		t.Errorf("layouts/ava-voice.json still exists: %v", err)
 	}
 	sharedAfter, _ := os.ReadFile(filepath.Join(appHome, "shared.json"))
 	if !strings.Contains(string(sharedAfter), `"main"`) {

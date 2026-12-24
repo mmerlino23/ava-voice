@@ -238,9 +238,9 @@ func (e *Engine) execCleanup(ctx context.Context, id string, s *flow.State, ti i
 func closePRNote(t flow.Task) string {
 	switch {
 	case t.Split != nil:
-		return fmt.Sprintf("Closed by sheepdog factory: task %s was split into %s.", t.ID, strings.Join(t.Split.Children, ", "))
+		return fmt.Sprintf("Closed by ava-voice factory: task %s was split into %s.", t.ID, strings.Join(t.Split.Children, ", "))
 	case t.Dropped != nil:
-		return fmt.Sprintf("Closed by sheepdog factory: task %s was dropped (%s).", t.ID, t.Dropped.Why)
+		return fmt.Sprintf("Closed by ava-voice factory: task %s was dropped (%s).", t.ID, t.Dropped.Why)
 	default:
 		return ""
 	}

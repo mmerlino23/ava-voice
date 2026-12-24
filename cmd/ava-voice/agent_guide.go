@@ -12,10 +12,10 @@ import (
 func runAgentGuide(args []string, stdout, stderr io.Writer) int {
 	if len(args) > 0 {
 		if args[0] == "-h" || args[0] == "--help" || args[0] == "help" {
-			fprintln(stderr, "usage: sheepdog agent-guide   (the guide an AI agent follows to set sheepdog up for you)")
+			fprintln(stderr, "usage: ava-voice agent-guide   (the guide an AI agent follows to set ava-voice up for you)")
 			return 0
 		}
-		fprintln(stderr, "sheepdog agent-guide: takes no arguments")
+		fprintln(stderr, "ava-voice agent-guide: takes no arguments")
 		return 2
 	}
 	_, _ = stdout.Write(herdrsheepdog.AgentGuide)

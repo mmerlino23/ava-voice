@@ -48,7 +48,7 @@ func TestVoiceTestFlagsAndValidation(t *testing.T) {
 		code int
 		want string
 	}{
-		{"help", []string{"-h"}, 0, "usage: sheepdog voice-test"},
+		{"help", []string{"-h"}, 0, "usage: ava-voice voice-test"},
 		{"nothing to do", []string{"--config", noConfig}, 2, "need at least one of"},
 		{"check without a key", []string{"--config", noConfig, "--check"}, 2, ""},
 		{"bad urgency", []string{"--config", noConfig, "--text", "x", "--push-urgency", "loud"}, 2, "unknown urgency"},
