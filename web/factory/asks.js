@@ -17,7 +17,7 @@ export function pairBoxHTML(state = {}, id = 'pair-code') {
     `<form class="pair-form" data-pair-form="1"><label class="pair-lbl" for="${cid}">pairing code or link</label><div class="pair-row">` +
     `<input id="${cid}" name="code" type="text"${state.pairError ? ' class="bad"' : ''} autocomplete="one-time-code" placeholder="XXXX-XXXX" value="${esc(state.pairCode || '')}">` +
     `<button type="submit" class="ask-opt rec"${state.pairingBusy ? ' disabled' : ''}>${state.pairingBusy ? 'Pairing…' : 'Pair'}</button></div>${err}</form>` +
-    `<p class="muted">On a Mac without the menu-bar app? <a href="https://github.com/kccarlos/herdr-sheepdog/releases/latest">Download it</a></p></section>`;
+    `<p class="muted">On a Mac without the menu-bar app? <a href="https://github.com/mmerlino23/ava-voice/releases/latest">Download it</a></p></section>`;
 }
 
 export function renderAskCardsHTML(asks, state = {}) {

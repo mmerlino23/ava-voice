@@ -35,7 +35,7 @@ func HelpURL(rs []Result, version string) string {
 		if a != "" {
 			a = "#" + a
 		}
-		return "https://github.com/kccarlos/herdr-sheepdog/blob/" + version + "/docs/troubleshooting.md" + a
+		return "https://github.com/mmerlino23/ava-voice/blob/" + version + "/docs/troubleshooting.md" + a
 	}
 	return ""
 }

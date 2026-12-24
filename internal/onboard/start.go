@@ -206,7 +206,7 @@ const (
 	useDeepSeek = "DeepSeek may train on what it reads, unless you opt out by email."
 	dataNote    = "What you say and what your agents show goes to the companies you choose. Keys are saved only on this computer."
 	useVoice    = "With a free Gemini key, Google may use what the voice hears, and people may read it."
-	compareURL  = "https://github.com/kccarlos/herdr-sheepdog/blob/main/docs/models.md#starting-points-on-the-setup-page"
+	compareURL  = "https://github.com/mmerlino23/ava-voice/blob/windows/docs/models.md#starting-points-on-the-setup-page"
 	// TrialLine: the key does not show whether billing is on, so it says so.
 	TrialLine = "You are on the free trial, unless billing is on for your Gemini key. For daily use, add a DeepSeek or Anthropic key"
 )

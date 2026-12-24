@@ -74,7 +74,7 @@ export function projectRow(p) {
   return `<button class="row" data-project="${esc(p.id)}">${avatar('', 'fac')}<span class="grow"><span class="l1"><b class="cut">${esc(p.name || p.id)}</b><time>${p.blocked ? "Can't start, " : { stopped: 'Stopped, ', finished: 'Finished, ' }[p.state] || ''}${done} of ${total} done</time></span>${note}</span></button>`;
 }
 
-const HERDR_DOC = 'https://github.com/kccarlos/herdr-sheepdog/blob/main/docs/install.md#first-herdr';
+const HERDR_DOC = 'https://github.com/mmerlino23/ava-voice/blob/windows/docs/install.md#first-herdr';
 
 /** Now without agents: what is missing first, with one next step. local: the
  * browser is on the computer itself, the only place that opens Setup. */

@@ -185,7 +185,7 @@ func main() {
 		case strings.Contains(p.Request.Url, "voice-models"):
 			body = []byte(`{"models":["gemini-3.8-live","gemini-3.5-flash-live"],"default":"gemini-3.8-live"}`)
 		case strings.Contains(p.Request.Url, "qr.svg"):
-			png, err := qrcode.Encode("https://github.com/kccarlos/herdr-sheepdog", qrcode.Medium, 220)
+			png, err := qrcode.Encode("https://github.com/mmerlino23/ava-voice", qrcode.Medium, 220)
 			if err != nil {
 				log.Fatal(err)
 			}

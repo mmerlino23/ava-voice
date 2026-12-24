@@ -31,7 +31,7 @@ type VertexCreds struct {
 const VertexAPIURL = "https://console.cloud.google.com/apis/library/aiplatform.googleapis.com"
 
 // VertexKeyDocURL explains the key Vertex needs.
-const VertexKeyDocURL = "https://github.com/kccarlos/herdr-sheepdog/blob/main/docs/models.md#vertex-ai"
+const VertexKeyDocURL = "https://github.com/mmerlino23/ava-voice/blob/windows/docs/models.md#vertex-ai"
 
 // vertexBase is ep.VertexBase or the global Vertex host.
 func (e Endpoints) vertexBase() string {

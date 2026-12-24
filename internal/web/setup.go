@@ -32,10 +32,10 @@ import (
 // link (empty would make the page say the link is coming).
 const (
 	TestFlightURL  = "https://testflight.apple.com/join/bjCaFYgK"
-	IOSRepoURL     = "https://github.com/kccarlos/herdr-sheepdog/tree/main/ios"
+	IOSRepoURL     = "https://github.com/mmerlino23/ava-voice/tree/windows/ios"
 	GeminiKeyURL   = onboard.GeminiKeyURL
-	ModelsDocURL   = "https://github.com/kccarlos/herdr-sheepdog/blob/main/docs/models.md"
-	RemoteDocURL   = "https://github.com/kccarlos/herdr-sheepdog/blob/main/docs/remote-access.md"
+	ModelsDocURL   = "https://github.com/mmerlino23/ava-voice/blob/windows/docs/models.md"
+	RemoteDocURL   = "https://github.com/mmerlino23/ava-voice/blob/windows/docs/remote-access.md"
 	setupNotLocal  = "The setup page only opens on the computer ava-voice runs on. Open http://127.0.0.1:%s/setup there, or run `ava-voice setup` in its terminal."
 	setupFunnelMsg = "Tailscale Funnel is active on this computer (public internet). Run `tailscale funnel reset` in a terminal, then reload http://127.0.0.1:%s/setup."
 	phoneSeenFresh = 10 * time.Minute

@@ -1,7 +1,7 @@
 // Ask from Claude Code on the computer Ava Voice runs on (docs/commands.md): the whole page, for any
 // page. The page gives it an element, its style and, if it must sign in again, its fetch.
 const $ = (id) => document.getElementById(id);
-const DOCS = 'https://github.com/kccarlos/herdr-sheepdog/blob/main/docs/commands.md#ask-from-claude-code';
+const DOCS = 'https://github.com/mmerlino23/ava-voice/blob/windows/docs/commands.md#ask-from-claude-code';
 const REMOVE = 'claude mcp remove --scope user ava-voice';
 const box = (id, tag, text = '') => `<div class="copy"><${tag} id="cc-${id}">${text}</${tag}><button id="cc-copy-${id}" aria-describedby="cc-${id}">Copy</button></div><p id="cc-said-${id}" class="small muted" aria-live="polite"></p>`;
 const PAGE = `

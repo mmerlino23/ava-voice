@@ -47,7 +47,7 @@ func printDoctorUsage(w io.Writer) {
 	fprintln(w, "  --config PATH     config file (default ~/.config/ava-voice/config.toml)")
 	fprintln(w, "  --env-file PATH   env file (default ./.env, else ~/.config/ava-voice/.env, as serve)")
 	fprintln(w, "  --no-probe        skip the tool-calling probe (no tokens spent)")
-	fprintln(w, "  --json            the checks as JSON for an agent (fields: https://github.com/kccarlos/herdr-sheepdog/blob/main/docs/commands.md); same exit code")
+	fprintln(w, "  --json            the checks as JSON for an agent (fields: https://github.com/mmerlino23/ava-voice/blob/windows/docs/commands.md); same exit code")
 	fprintln(w, "  --report          print a diagnostic bundle for a bug report instead: versions,")
 	fprintln(w, "                    OS, config, doctor, status and the last log lines, with every")
 	fprintln(w, "                    secret, key and token redacted")
