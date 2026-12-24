@@ -309,10 +309,10 @@ type Server struct {
 	voiceModels voiceModelCache
 	// listen is the built-in hearing (listen.go).
 	listen *listener
-	log         logging.Logger
-	mux         *http.ServeMux
-	hub         *hub
-	term        *termServer
+	log    logging.Logger
+	mux    *http.ServeMux
+	hub    *hub
+	term   *termServer
 	// noAccessLogged are the folders web.spaces.no_access already named
 	// (path -> true), so a phone polling /api/spaces logs each once.
 	noAccessLogged sync.Map
