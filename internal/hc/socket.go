@@ -3,6 +3,7 @@ package hc
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"strconv"
 )
 
@@ -22,6 +23,10 @@ func DefaultSocket(getenv func(string) string, home string, uid int, isDir func(
 	session := getenv("HC_SESSION")
 	if session == "" {
 		session = "default"
+	}
+	if runtime.GOOS == "windows" {
+		// herdr-core on Windows listens on a named pipe, not a socket file.
+		return `\\.\pipe\herdr-core-` + getenv("USERNAME") + "-" + session + ".sock"
 	}
 	if runtimeDir := getenv("XDG_RUNTIME_DIR"); runtimeDir != "" {
 		return filepath.Join(runtimeDir, "herdr-core", session+".sock")

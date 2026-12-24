@@ -29,6 +29,7 @@ import (
 	"github.com/kccarlos/herdr-sheepdog/internal/brain"
 	"github.com/kccarlos/herdr-sheepdog/internal/config"
 	"github.com/kccarlos/herdr-sheepdog/internal/fsaccess"
+	"github.com/kccarlos/herdr-sheepdog/internal/hc"
 	"github.com/kccarlos/herdr-sheepdog/internal/pair"
 	"github.com/kccarlos/herdr-sheepdog/internal/push"
 	"github.com/kccarlos/herdr-sheepdog/internal/redact"
@@ -531,9 +532,12 @@ func HerdrTarget(h config.Herdr) (name, socket string) {
 	return "herdr-tui", h.Socket
 }
 
-// socketAnswers reports whether a unix socket accepts a connection.
+// socketAnswers reports whether a unix socket (or, on Windows, herdr-core's
+// named pipe) accepts a connection.
 func socketAnswers(socket string) bool {
-	conn, err := net.DialTimeout("unix", socket, time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+	defer cancel()
+	conn, err := hc.Dial(ctx, socket)
 	if err != nil {
 		return false
 	}

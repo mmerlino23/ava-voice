@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"net"
 	"time"
 )
 
@@ -42,7 +41,7 @@ func (c *Client) call(ctx context.Context, timeout time.Duration, method string,
 	callCtx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 
-	conn, err := (&net.Dialer{}).DialContext(callCtx, "unix", c.Socket)
+	conn, err := Dial(callCtx, c.Socket)
 	if err != nil {
 		return fmt.Errorf("hc: %s: dial %s: %w", method, c.Socket, err)
 	}

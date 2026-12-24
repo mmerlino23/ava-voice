@@ -13,13 +13,13 @@ import (
 	"runtime"
 	"strings"
 	"sync"
-	"syscall"
 	"time"
 
 	"github.com/kccarlos/herdr-sheepdog/internal/factory/flow"
 	"github.com/kccarlos/herdr-sheepdog/internal/factory/world"
 	"github.com/kccarlos/herdr-sheepdog/internal/hc"
 	"github.com/kccarlos/herdr-sheepdog/internal/onboard"
+	"github.com/kccarlos/herdr-sheepdog/internal/proc"
 	"github.com/kccarlos/herdr-sheepdog/internal/procprio"
 	"github.com/kccarlos/herdr-sheepdog/internal/redact"
 )
@@ -1256,7 +1256,7 @@ func SystemRunCommand(ctx context.Context, dir string, extraEnv []string, argv .
 	cmd.Dir = dir
 	cmd.Env = append(scrubChildEnv(os.Environ()), extraEnv...)
 	cmd.Stdin = nil
-	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+	cmd.SysProcAttr = proc.NewGroup()
 	cmd.WaitDelay = defaultWaitDelay
 
 	var stdout, stderr cappedBuffer
@@ -1279,7 +1279,7 @@ func SystemRunCommand(ctx context.Context, dir string, extraEnv []string, argv .
 	case <-ctx.Done():
 		timedOut = true
 		if cmd.Process.Pid > 0 {
-			_ = syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL)
+			_ = proc.KillGroup(cmd.Process.Pid)
 		}
 		<-done
 	case waitErr = <-done:

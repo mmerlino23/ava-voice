@@ -22,7 +22,6 @@ import (
 	"slices"
 	"strconv"
 	"strings"
-	"syscall"
 	"testing"
 	"time"
 	"unicode"
@@ -31,6 +30,7 @@ import (
 	"github.com/kccarlos/herdr-sheepdog/internal/factory/flow"
 	"github.com/kccarlos/herdr-sheepdog/internal/hc"
 	"github.com/kccarlos/herdr-sheepdog/internal/herdr"
+	"github.com/kccarlos/herdr-sheepdog/internal/proc"
 )
 
 // CodedError wraps an executor error with its section 8 failure class.
@@ -333,9 +333,9 @@ func StopLabeledRun(ctx context.Context, client *hc.Client, id, label string, cr
 		return nil
 	}
 	pid := 0
-	if !hc.IsRemote(t.Address) && t.PID != nil && *t.PID > 1 && *t.PID != os.Getpid() && *t.PID != syscall.Getpgrp() {
+	if !hc.IsRemote(t.Address) && t.PID != nil && *t.PID > 1 && *t.PID != os.Getpid() && *t.PID != proc.Pgrp() {
 		pid = *t.PID
-		_ = syscall.Kill(-pid, syscall.SIGTERM)
+		_ = proc.TermGroup(pid)
 	}
 	if _, err := client.Kill(ctx, id); err != nil && !errors.Is(err, hc.ErrNotFound) && !errors.Is(err, hc.ErrFinished) {
 		return hcFail(err)
@@ -345,13 +345,13 @@ func StopLabeledRun(ctx context.Context, client *hc.Client, id, label string, cr
 			return hcFail(rerr)
 		}
 		_, gerr := client.Get(ctx, id)
-		procGone := pid == 0 || (syscall.Kill(pid, 0) != nil && syscall.Kill(-pid, 0) != nil)
+		procGone := pid == 0 || (!proc.Exists(pid) && !proc.GroupExists(pid))
 		if errors.Is(gerr, hc.ErrNotFound) && procGone {
 			return nil
 		}
 		if i == 4 && pid > 0 {
-			_ = syscall.Kill(-pid, syscall.SIGKILL)
-			_ = syscall.Kill(pid, syscall.SIGKILL)
+			_ = proc.KillGroup(pid)
+			_ = proc.Kill(pid)
 		}
 		time.Sleep(25 * time.Millisecond)
 	}

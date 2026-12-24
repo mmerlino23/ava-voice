@@ -15,7 +15,6 @@ package daemon
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"net"
 	"net/http"
@@ -23,8 +22,9 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
-	"syscall"
 	"time"
+
+	"github.com/kccarlos/herdr-sheepdog/internal/proc"
 )
 
 // LogDir is the directory of the runtime log.
@@ -86,9 +86,9 @@ func Acquire(dataDir string) (*Lock, error) {
 	if err != nil {
 		return nil, err
 	}
-	if err := syscall.Flock(int(f.Fd()), syscall.LOCK_EX|syscall.LOCK_NB); err != nil {
+	if busy, err := tryLock(f, true); err != nil {
 		_ = f.Close()
-		if errors.Is(err, syscall.EWOULDBLOCK) {
+		if busy {
 			info, _ := readInfo(path)
 			return nil, &ErrRunning{Info: info}
 		}
@@ -116,7 +116,7 @@ func (l *Lock) Release() {
 		return
 	}
 	_ = l.f.Truncate(0)
-	_ = syscall.Flock(int(l.f.Fd()), syscall.LOCK_UN)
+	unlock(l.f)
 	_ = l.f.Close()
 	l.f = nil
 }
@@ -149,11 +149,11 @@ func Running(dataDir string) (Info, bool) {
 		return Info{}, false
 	}
 	defer func() { _ = f.Close() }()
-	if err := syscall.Flock(int(f.Fd()), syscall.LOCK_SH|syscall.LOCK_NB); err != nil {
+	if _, err := tryLock(f, false); err != nil {
 		info, _ := readInfo(path)
 		return info, true
 	}
-	_ = syscall.Flock(int(f.Fd()), syscall.LOCK_UN)
+	unlock(f)
 	return Info{}, false
 }
 
@@ -236,10 +236,4 @@ func LocalURL(bind string, port int) string {
 }
 
 // Alive reports whether a process with pid exists.
-func Alive(pid int) bool {
-	if pid <= 0 {
-		return false
-	}
-	err := syscall.Kill(pid, 0)
-	return err == nil || errors.Is(err, syscall.EPERM)
-}
+func Alive(pid int) bool { return proc.Alive(pid) }

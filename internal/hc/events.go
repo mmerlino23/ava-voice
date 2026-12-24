@@ -17,7 +17,7 @@ func (c *Client) Subscribe(ctx context.Context, filter SubscribeFilter) (*Subscr
 	callCtx, cancel := context.WithTimeout(ctx, c.timeout())
 	defer cancel()
 
-	conn, err := (&net.Dialer{}).DialContext(callCtx, "unix", c.Socket)
+	conn, err := Dial(callCtx, c.Socket)
 	if err != nil {
 		return nil, fmt.Errorf("hc: events.subscribe: dial %s: %w", c.Socket, err)
 	}

@@ -31,6 +31,7 @@ import (
 	"github.com/kccarlos/herdr-sheepdog/internal/config"
 	"github.com/kccarlos/herdr-sheepdog/internal/daemon"
 	"github.com/kccarlos/herdr-sheepdog/internal/onboard"
+	"github.com/kccarlos/herdr-sheepdog/internal/proc"
 	"github.com/kccarlos/herdr-sheepdog/internal/service"
 )
 
@@ -394,8 +395,8 @@ var spawnDetached = func(argv, env []string, stdio, dir string) (<-chan error, e
 	cmd.Stdout, cmd.Stderr = f, f
 	cmd.Dir = dir
 	cmd.Env = env
-	cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
-	if err := cmd.Start(); err != nil {
+	cmd, err = proc.StartDetached(cmd)
+	if err != nil {
 		return nil, err
 	}
 	ch := make(chan error, 1)
@@ -502,13 +503,13 @@ func (l *lifecycle) stop(ctx context.Context) int {
 		fprintf(l.errw, "sheepdog stop: %s names no process; nothing was signalled\n", daemon.PidFile(l.cfg.DataDir))
 		return 1
 	}
-	if err := syscall.Kill(info.PID, syscall.SIGTERM); err != nil && !errors.Is(err, syscall.ESRCH) {
+	if err := proc.Terminate(info.PID); err != nil {
 		fprintf(l.errw, "sheepdog stop: signal pid %d: %v\n", info.PID, err)
 		return 1
 	}
 	if !waitGone(ctx, l.cfg.DataDir, info.PID, stopTimeout) {
 		fprintf(l.errw, "sheepdog stop: pid %d did not exit within %s; killing it\n", info.PID, stopTimeout)
-		_ = syscall.Kill(info.PID, syscall.SIGKILL)
+		_ = proc.Kill(info.PID)
 		waitGone(ctx, l.cfg.DataDir, info.PID, 2*time.Second)
 	}
 	fprintf(l.out, "sheepdog stopped (pid %d)\n", info.PID)

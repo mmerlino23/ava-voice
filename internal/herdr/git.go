@@ -14,7 +14,9 @@ type GitCheckout struct {
 // GitInfo finds the git checkout dir is in (walking up to a .git) and
 // its branch from HEAD, without running git. ok is false outside one.
 func GitInfo(dir string) (GitCheckout, bool) {
-	for d := dir; d != "" && d != string(filepath.Separator) && d != "."; d = filepath.Dir(d) {
+	// prev stops the walk at a root filepath.Dir maps to itself (a Windows
+	// drive root such as F:\, which is not the separator).
+	for d, prev := dir, ""; d != "" && d != prev && d != string(filepath.Separator) && d != "."; d, prev = filepath.Dir(d), d {
 		dotgit := filepath.Join(d, ".git")
 		fi, err := os.Stat(dotgit)
 		if err != nil {

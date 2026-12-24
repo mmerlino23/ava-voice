@@ -6,8 +6,8 @@ import (
 	"os/exec"
 	"slices"
 	"strings"
-	"syscall"
 
+	"github.com/kccarlos/herdr-sheepdog/internal/proc"
 	"github.com/kccarlos/herdr-sheepdog/internal/procprio"
 )
 
@@ -48,7 +48,7 @@ func runCommand(ctx context.Context, argv []string, dir string, maxStdoutBytes i
 	cmd.Dir = dir
 	cmd.Env = scrubEnv(os.Environ(), withhold...)
 	cmd.Stdin = nil // exec.Cmd connects a nil Stdin to the null device
-	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+	cmd.SysProcAttr = proc.NewGroup()
 
 	out := &tailBuffer{max: maxStdoutBytes, headMax: stdoutHeadBytes}
 	errOut := &tailBuffer{max: stderrCapBytes}
@@ -99,7 +99,7 @@ func killGroup(pid int) {
 	if pid <= 0 {
 		return
 	}
-	_ = syscall.Kill(-pid, syscall.SIGKILL)
+	_ = proc.KillGroup(pid)
 }
 
 // scrubEnv removes daemon settings, names loaded from its env file, and

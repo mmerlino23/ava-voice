@@ -14,7 +14,6 @@ import (
 	"slices"
 	"strconv"
 	"strings"
-	"syscall"
 	"time"
 
 	"github.com/kccarlos/herdr-sheepdog/internal/config"
@@ -24,6 +23,7 @@ import (
 	"github.com/kccarlos/herdr-sheepdog/internal/factory/world"
 	"github.com/kccarlos/herdr-sheepdog/internal/hc"
 	"github.com/kccarlos/herdr-sheepdog/internal/onboard"
+	"github.com/kccarlos/herdr-sheepdog/internal/proc"
 )
 
 // factoryDoctorRunner is overridden in CLI tests so no test touches the real
@@ -588,7 +588,7 @@ func runProofs(ctx context.Context, git *world.Git, head string, proofs []flow.P
 		pctx, cancel := context.WithTimeout(ctx, proofTimeout)
 		cmd := exec.CommandContext(pctx, "sh", "-c", p.Command)
 		cmd.Dir, cmd.Stdout, cmd.Stderr, cmd.WaitDelay = topLevel, lw, lw, time.Second
-		cmd.SysProcAttr, cmd.Cancel = &syscall.SysProcAttr{Setpgid: true}, func() error { return syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL) }
+		cmd.SysProcAttr, cmd.Cancel = proc.NewGroup(), func() error { return proc.KillGroup(cmd.Process.Pid) }
 		runErr := cmd.Run()
 		var note string
 		var ee *exec.ExitError

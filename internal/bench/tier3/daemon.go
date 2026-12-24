@@ -12,8 +12,9 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
-	"syscall"
 	"time"
+
+	"github.com/kccarlos/herdr-sheepdog/internal/proc"
 )
 
 // DaemonOptions start a scratch daemon.
@@ -155,7 +156,7 @@ func StartDaemon(ctx context.Context, o DaemonOptions) (*Daemon, error) {
 		"SHEEPDOG_SUPERVISOR_PROJECT_ROOTS="+projectRoots(o),
 	)
 	cmd.Stdout, cmd.Stderr = o.Log, o.Log
-	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+	cmd.SysProcAttr = proc.NewGroup()
 	if err := cmd.Start(); err != nil {
 		return nil, fmt.Errorf("tier3: start daemon: %w", err)
 	}
@@ -256,11 +257,11 @@ func (d *Daemon) Stop() {
 	if d == nil || d.cmd.Process == nil {
 		return
 	}
-	_ = syscall.Kill(-d.cmd.Process.Pid, syscall.SIGTERM)
+	_ = proc.TermGroup(d.cmd.Process.Pid)
 	select {
 	case <-d.done:
 	case <-time.After(8 * time.Second):
-		_ = syscall.Kill(-d.cmd.Process.Pid, syscall.SIGKILL)
+		_ = proc.KillGroup(d.cmd.Process.Pid)
 		<-d.done
 	}
 }

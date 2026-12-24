@@ -8,7 +8,6 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
-	"syscall"
 	"time"
 )
 
@@ -35,9 +34,7 @@ func Identify(launch string) (ExeID, error) {
 		return ExeID{}, err
 	}
 	id := ExeID{Path: p, Size: st.Size(), MTime: st.ModTime()}
-	if sys, ok := st.Sys().(*syscall.Stat_t); ok {
-		id.Dev, id.Ino = uint64(sys.Dev), uint64(sys.Ino) //nolint:unconvert // Dev is int32 on darwin
-	}
+	id.Dev, id.Ino = fileID(st)
 	return id, nil
 }
 

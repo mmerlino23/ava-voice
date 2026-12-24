@@ -147,8 +147,7 @@ func openInRoot(root, rel string) (*os.File, error) {
 	if rel == "" {
 		rel = "."
 	}
-	// O_DIRECTORY: a FIFO or file fails at once instead of blocking.
-	f, err := rt.OpenFile(rel, os.O_RDONLY|syscall.O_DIRECTORY|syscall.O_NONBLOCK, 0)
+	f, err := rt.OpenFile(rel, folderOpenFlags, 0)
 	if err != nil {
 		return nil, err
 	}
