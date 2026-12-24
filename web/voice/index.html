@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Sheepdog</title>
+<title>Ava Voice</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="format-detection" content="telephone=no">
 <meta name="color-scheme" content="light dark">
@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="/static/shared.css">
 <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32.png">
-<meta name="apple-mobile-web-app-title" content="Sheepdog">
+<meta name="apple-mobile-web-app-title" content="Ava Voice">
 <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
 <link rel="stylesheet" href="/voice/dialog.css">
 <link rel="stylesheet" href="/voice/scan.css">
@@ -43,7 +43,7 @@ if (new URLSearchParams(location.search).get('dev') === '1') {
     <section aria-labelledby="auth-app-title">
       <h3 id="auth-app-title">In the app</h3>
       <p class="muted small">For iOS and iPadOS 26 or later.</p>
-      <a id="auth-app" class="button" href="#">Open in the Sheepdog app</a>
+      <a id="auth-app" class="button" href="#">Open in the Ava Voice app</a>
       <p class="small">Not installed yet? Get it, then come back here and open it.</p>
       <a id="auth-get" class="button" href="https://testflight.apple.com/join/bjCaFYgK" target="_blank" rel="noopener noreferrer">Get it from TestFlight</a>
     </section>
@@ -66,7 +66,7 @@ if (new URLSearchParams(location.search).get('dev') === '1') {
   <main class="pane list">
     <header class="top">
       <span class="logo" aria-hidden="true"></span>
-      <div class="grow"><h1 id="now-title" class="wordmark" tabindex="-1">sheepdog</h1><p class="mu sm cut"><span id="link" class="live wait" role="status">Connecting</span></p></div>
+      <div class="grow"><h1 id="now-title" class="wordmark" tabindex="-1">Ava Voice</h1><p class="mu sm cut"><span id="link" class="live wait" role="status">Connecting</span></p></div>
       <details id="add-menu" class="menu">
         <summary class="ib" aria-label="New agent and spaces"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
         <div><button data-space="agent">New agent</button><button data-go="spaces">Spaces</button></div>
@@ -76,7 +76,7 @@ if (new URLSearchParams(location.search).get('dev') === '1') {
     <div class="scroll">
       <div id="offline" class="toast" role="status" hidden>
         <b id="offline-title"></b>
-        <p class="sm">Is the computer awake? From another network, is Tailscale on? Sheepdog keeps trying.</p>
+        <p class="sm">Is the computer awake? From another network, is Tailscale on? Ava Voice keeps trying.</p>
         <button id="btn-try" class="pill2 quiet">Try now</button>
         <p id="offline-seen" class="sm mu"></p>
       </div>
@@ -163,7 +163,7 @@ if (new URLSearchParams(location.search).get('dev') === '1') {
     </div>
     <p id="send-off" class="sm mu" hidden></p>
     <div class="say">
-      <input id="text-input" aria-describedby="send-off" aria-label="Ask Sheepdog" placeholder="Ask Sheepdog" autocomplete="off" enterkeyhint="send">
+      <input id="text-input" aria-describedby="send-off" aria-label="Ask Ava" placeholder="Ask Ava" autocomplete="off" enterkeyhint="send">
       <button id="btn-connect" class="talk"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0013 0M12 18v3"/></svg>Talk</button>
       <button id="btn-text" class="talk send" aria-label="Send" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
     </div>
@@ -175,7 +175,7 @@ if (new URLSearchParams(location.search).get('dev') === '1') {
      counters, for the scripts. app.js puts it in place of the app. -->
 <template id="dev-page">
 <header>
-  <h1><span class="logo" aria-hidden="true"></span><span class="wordmark">sheepdog</span> <span class="page-name">voice</span></h1>
+  <h1><span class="logo" aria-hidden="true"></span><span class="wordmark">Ava Voice</span> <span class="page-name">voice</span></h1>
   <div class="indicator" title="WebSocket to the daemon"><span class="dot" id="ws-dot"></span><span id="ws-text">ws: idle</span></div>
   <div class="indicator" title="voice session in the daemon"><span class="dot" id="voice-dot"></span><span id="voice-text">voice: …</span></div>
   <span class="header-actions">
@@ -284,7 +284,7 @@ if (new URLSearchParams(location.search).get('dev') === '1') {
 <dialog id="mark-dialog" class="card-dialog" aria-labelledby="mark-title">
   <form method="dialog" class="card-body mark">
     <h2 id="mark-title">What happened?</h2>
-    <p class="mu sm">This saves the last 30 seconds, with what was said, on the computer Sheepdog runs on.</p>
+    <p class="mu sm">This saves the last 30 seconds, with what was said, on the computer Ava Voice runs on.</p>
     <button value="paused" class="pill2 quiet">Paused</button>
     <button value="wrong_answer" class="pill2 quiet">Wrong answer</button>
     <button value="too_short" class="pill2 quiet">Too short</button>
@@ -343,7 +343,7 @@ if (new URLSearchParams(location.search).get('dev') === '1') {
   </form>
   <div class="card-body">
     <dl class="shortcuts-list">
-      <dt><kbd>/</kbd></dt><dd>Type to Sheepdog, or to the open agent</dd>
+      <dt><kbd>/</kbd></dt><dd>Type to Ava, or to the open agent</dd>
       <dt><kbd>T</kbd></dt><dd>Start a call</dd>
       <dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Previous or next agent, from the list in a wide window</dd>
       <dt><kbd>1</kbd>–<kbd>9</kbd></dt><dd>Pick an open question option</dd>
@@ -356,6 +356,7 @@ if (new URLSearchParams(location.search).get('dev') === '1') {
   </div>
 </dialog>
 
+<footer class="credit">Ava Voice by Merlino · Based on <a href="https://github.com/kccarlos/herdr-sheepdog" target="_blank" rel="noopener">Sheepdog by kccarlos</a> (MIT)</footer>
 <script type="module" src="/voice/app.js"></script>
 <script type="module" src="/static/update-banner.js"></script>
 </body>

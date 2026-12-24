@@ -20,14 +20,14 @@ const KNOWN = {
     steps: ['Press <b>Continue to Claude</b>.', 'Claude warns about a filled-in form and an unverified connector. Both are normal if the address begins with <b class="a-address"></b>. Only then press <b>Continue</b>, <b>Confirm and add</b> and <b class="a-last"></b>.', LOOK],
   },
   chatgpt: {
-    name: 'ChatGPT', full: 'ChatGPT or OpenAI Dots', app: true, last: 'Continue to Sheepdog',
+    name: 'ChatGPT', full: 'ChatGPT or OpenAI Dots', app: true, last: 'Continue to Ava Voice',
     plan: 'A Free account worked in our test. On Business, Enterprise or Edu, an admin must add it or allow you to.',
-    steps: ['Press <b>Continue</b>, then copy the address.', 'On chatgpt.com: <b>Plugins</b>, <b>Add</b>, <b>Add custom MCP server</b>. <b>Name</b>: Sheepdog. <b>Server URL</b>: the address.', 'Tick <b>I understand and want to continue</b>. Press <b>Create as a plugin</b>, then <b class="a-last"></b>.', LOOK],
+    steps: ['Press <b>Continue</b>, then copy the address.', 'On chatgpt.com: <b>Plugins</b>, <b>Add</b>, <b>Add custom MCP server</b>. <b>Name</b>: Ava Voice. <b>Server URL</b>: the address.', 'Tick <b>I understand and want to continue</b>. Press <b>Create as a plugin</b>, then <b class="a-last"></b>.', LOOK],
   },
   grok: {
     name: 'Grok', full: 'Grok or Grok Bot', app: true, last: 'Add MCP',
     plan: 'A free account is enough on grok.com. Grok Bot needs an X Subscription: Premium, Super or Ultra. On Business or Enterprise, an admin must allow it first.',
-    steps: ['Press <b>Continue</b>, then copy the address.', 'On grok.com: settings, <b>Connect Apps</b>, <b>Add a custom connector</b>. <b>Name</b>: Sheepdog. <b>Server URL</b>: the address. Press <b class="a-last"></b>.', LOOK],
+    steps: ['Press <b>Continue</b>, then copy the address.', 'On grok.com: settings, <b>Connect Apps</b>, <b>Add a custom connector</b>. <b>Name</b>: Ava Voice. <b>Server URL</b>: the address. Press <b class="a-last"></b>.', LOOK],
   },
   gemini: {
     name: 'Gemini', note: 'gemini.google.com', last: 'Agree and continue',
@@ -45,7 +45,7 @@ for (const k of Object.values(KNOWN)) if (k.after) k.steps.push(k.after);
 const IDS = Object.keys(KNOWN);
 const name = (id) => (KNOWN[id] ? KNOWN[id].name : id);
 const names = (a) => IDS.filter((id) => a.connections.some((c) => c.assistant === id)).map(name).join(', ');
-const QUESTION = 'Ask Sheepdog how my herdr agents are doing.'; // with its name, or Gemini may look in the person's mail instead
+const QUESTION = 'Ask Ava how my herdr agents are doing.'; // with its name, or Gemini may look in the person's mail instead
 // list: "a", "a or b", "a, b, or c"; two get a comma too when one holds an "or" of its own.
 const list = (w) => (w.length < 2 ? w.join('') : w.slice(0, -1).join(', ') + (w.length > 2 || w.join().includes(' or ') ? ', or ' : ' or ') + w.at(-1));
 // such: "Claude", or "Claude, Grok, or Meta Muse": the short names of those that can be connected now.
@@ -63,13 +63,13 @@ const STEPS = `
     </div>
   </fieldset>
   <div class="pic">${PLUGGED_IN}</div>
-  <p>You start every plan yourself, in Sheepdog’s web app or its iPhone and iPad app.</p>
+  <p>You start every plan yourself, in Ava Voice’s web app or its iPhone and iPad app.</p>
   <dl class="gives">
     <div><dt>Gets</dt><dd>The names of this computer, your folders, agents and factory projects, their state and since when, what kind of thing waits for you, and whether a factory project runs in a folder. For a plan it sent, also how far it is: after you start it, the agent’s state, or each task’s title, step and pull request link.</dd></div>
-    <div><dt>Can</dt><dd>Send you a plan. It waits in Sheepdog until you press Start or Decline.</dd></div>
+    <div><dt>Can</dt><dd>Send you a plan. It waits in Ava Voice until you press Start or Decline.</dd></div>
     <div><dt>Never</dt><dd>Your screens, commands or questions.</dd></div>
     <div><dt>Cannot</dt><dd>Start, approve or answer anything.</dd></div>
-    <div><dt>On the way</dt><dd>It passes through <b id="assistants-host"></b>, a Cloudflare gateway, yours or the Sheepdog project’s shared one. The gateway reads it in passing and stores no questions, answers or plans; its code is open source. Cloudflare also sees IP addresses. This computer’s name and sign-in records are kept until you disconnect or 90 days unused, and Cloudflare can restore them for 30 more.</dd></div>
+    <div><dt>On the way</dt><dd>It passes through <b id="assistants-host"></b>, a Cloudflare gateway, yours or the Ava Voice project’s shared one. The gateway reads it in passing and stores no questions, answers or plans; its code is open source. Cloudflare also sees IP addresses. This computer’s name and sign-in records are kept until you disconnect or 90 days unused, and Cloudflare can restore them for 30 more.</dd></div>
   </dl>
   <p id="assistants-replaces"><span class="a-name"></span> is connected already. When you press Allow, the old connection ends.</p>
   <p id="assistants-plan" class="small muted"></p>
@@ -108,7 +108,7 @@ export function row(a) {
   const [c] = a.connections;
   const other = a.request && !a.request.ended;
   return {
-    what: c ? '' : `Add Sheepdog to ${list(a.offers.map((id) => KNOWN[id]?.full || name(id)))}. It can check on your herdr agents, and hand over the ideas you work out together.`,
+    what: c ? '' : `Add Ava Voice to ${list(a.offers.map((id) => KNOWN[id]?.full || name(id)))}. It can check on your herdr agents, and hand over the ideas you work out together.`,
     line: c ? '✓ ' + names(a) : '',
     bad: a.problem || '',
     note: other ? 'A sign-in from ' + time(a.request.opened_at) + ' is still open. A new one ends it.'
@@ -225,7 +225,7 @@ export function mountAssistants(el, { fetch = globalThis.fetch, changed = () => 
   async function example() {
     const id = last.connections[0].assistant;
     say('assistants-first', name(id));
-    say('assistants-idea', `Let’s work out an idea for ${folder || 'my project'}. Then send the plan to Sheepdog.`);
+    say('assistants-idea', `Let’s work out an idea for ${folder || 'my project'}. Then send the plan to Ava Voice.`);
     if (folder) return;
     folder = 'my project';
     const s = await fetch('/api/spaces', { cache: 'no-store' }).then((r) => r.json()).catch(() => ({}));
@@ -260,8 +260,8 @@ export function mountAssistants(el, { fetch = globalThis.fetch, changed = () => 
     const a = await call('GET', '');
     presses++;
     msg = r.status === 200 || r.status === 404 ? 'Disconnected.'
-      : r.status === 500 ? 'Disconnected, but not saved yet: is the disk full? Sheepdog keeps trying.'
-        : 'Sheepdog did not answer, so ' + who + ' may still be connected. Try again.';
+      : r.status === 500 ? 'Disconnected, but not saved yet: is the disk full? Ava Voice keeps trying.'
+        : 'Ava Voice did not answer, so ' + who + ' may still be connected. Try again.';
     if (a.status === 200) last = a;
     draw(true);
   }

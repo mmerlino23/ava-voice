@@ -61,7 +61,7 @@ export const otherQuestions = (cards) => cards.map(({ pending: q }) => `<button 
 const LOOK = { needs_you: ['b', 'ask'], working: ['w', 'work'], done: ['d', 'check'], not_running: ['', 'off'] };
 
 function agentRow(a, group, now, on) {
-  // Here only when no card asks for it: Sheepdog cannot send this answer.
+  // Here only when no card asks for it: Ava Voice cannot send this answer.
   const asks = group === 'needs_you' && a.state === 'blocked' && `Answer in its terminal${a.last_block?.question && !a.last_block.answered ? `: ${a.last_block.question}` : ''}`;
   const what = [a.unreachable && `Can't reach ${a.computer} right now`, asks, a.current_task, a.last_task, a.last_result?.spoken].map((s) => String(s || '').trim()).find(Boolean);
   const unread = group === 'done' && a.attention?.unread;
@@ -84,7 +84,7 @@ function noAgents(app, host, local) {
   if (app.herdr === 'socket' && !app.herdr_backends?.length) return hero('herdr is not running', `Your agents run in herdr. Install it or start it on ${esc(host)}.`, `<a class="pill2" href="${HERDR_DOC}" target="_blank" rel="noopener">Get herdr</a>`);
   if (v.mode !== 'off' && (v.setup_needed || v.problem)) return hero(v.setup_needed ? 'The voice has no key' : 'The voice is not connected', local ? 'Setup shows what it needs.' : `Open Setup on ${esc(host)}. It shows what the voice needs.`, local ? '<a class="pill2" href="/setup" target="_blank" rel="noopener">Open Setup</a>' : '');
   if (nobodyAnswers(app)) return hero('No agents yet', 'Start one here or in herdr. When it asks something, you answer it here with a click.', '<button class="pill2" data-space="agent">Start an agent</button>');
-  return hero('No agents yet', (v.mode === 'off' ? 'Type' : 'Say or type') + ' what you want done, and in which folder. Sheepdog starts an agent for it.', '<button class="pill2" data-space="agent">Start an agent</button>');
+  return hero('No agents yet', (v.mode === 'off' ? 'Type' : 'Say or type') + ' what you want done, and in which folder. Ava Voice starts an agent for it.', '<button class="pill2" data-space="agent">Start an agent</button>');
 }
 
 /** Now, below the questions: the conversation, then the agents by group. */
@@ -96,7 +96,7 @@ export function nowList({ app, asked, last, others = '', now, on, host = 'your c
   const down = app.herdr_backends?.length && app.herdr_backend && !app.herdr_backends.includes(app.herdr_backend);
   const names = app.herdr_backend === 'hc' ? ['herdr-core', 'herdr-tui'] : ['herdr-tui', 'herdr-core'];
   const empty = !(app.agents || []).length && !(app.factory || []).length;
-  return (down ? `<p class="bad sm">${names[0]} is not running on ${esc(host)}. Agents in ${names[1]} do not show here: Sheepdog is set up for ${names[0]}.</p>` : '') + others
+  return (down ? `<p class="bad sm">${names[0]} is not running on ${esc(host)}. Agents in ${names[1]} do not show here: Ava Voice is set up for ${names[0]}.</p>` : '') + others
     + section('Needs you', 'needs_you')
     + `<button class="row first" data-go="chat">${avatar('s', 'dog')}<span class="grow"><span class="l1"><b>Conversation</b><time>${last ? esc(last.time || 'now') : ''}</time></span><span class="mu cut">${esc(last ? last.text : nobodyAnswers(app) ? 'What your agents did' : 'Ask what is going on')}</span></span></button>`
     + section('Working', 'working')
@@ -115,7 +115,7 @@ export function conversationList(rows, { thinking = false, older = false, steps 
     switch (r.k) {
       case 'day': return `<p class="day">${text}</p>`;
       case 'me': return `<p class="me"><span class="sr">You: </span>${text}</p>${r.failed || r.late ? `<div class="unsent"><p class="bad sm">${r.failed ? `Not sent. ${esc(r.failed)}` : 'Not sent yet.'}</p><button class="pill2 quiet" data-retry="${Number(r.line)}">Try again</button></div>` : ''}`;
-      case 'dog': return `<div class="dogsay"><p class="who"><span class="logo"></span>Sheepdog</p><p>${text}</p>${r.detail ? `<details data-d="d${Number(r.id)}"><summary class="more" data-f="d${Number(r.id)}">Details</summary><div class="card-body">${renderMarkdown(r.detail)}</div></details>` : ''}</div>`;
+      case 'dog': return `<div class="dogsay"><p class="who"><span class="logo"></span>Ava</p><p>${text}</p>${r.detail ? `<details data-d="d${Number(r.id)}"><summary class="more" data-f="d${Number(r.id)}">Details</summary><div class="card-body">${renderMarkdown(r.detail)}</div></details>` : ''}</div>`;
       case 'fold': return `<details class="fold" data-d="f${Number(r.id)}"><summary class="ev ${r.icon}" data-f="f${Number(r.id)}">${icon(r.icon)}<span class="grow">${text.replace(/^\d+ (agent )?updates/, '<b>$&</b>')}${(r.peek || []).map((line) => `<span class="peek">${esc(line)}</span>`).join('')}</span><time>${esc(r.time)}</time></summary>${r.rows.map(row).join('')}</details>`;
       case 'card': return `<button class="pick" data-card="${Number(r.id)}">${avatar('', 'doc')}<b class="grow">${text}</b>${icon('right')}</button>`;
       default: return `<p class="ev ${r.icon}">${icon(r.icon)}<span class="grow">${text}</span><time>${esc(r.time)}</time></p>`;

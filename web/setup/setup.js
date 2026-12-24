@@ -63,7 +63,7 @@ function setResult(el, status, text) {
 }
 
 const AWAY = 'sheepdog is not answering. Try again when it is back.';
-const saveNote = () => { $('models-msg').textContent = state.voice.setup_needed ? '' : 'Restarts Sheepdog.'; };
+const saveNote = () => { $('models-msg').textContent = state.voice.setup_needed ? '' : 'Restarts Ava Voice.'; };
 
 async function loadState() {
   try {
@@ -224,7 +224,7 @@ function renderRows() {
   $('talk-box').classList.toggle('hidden', first || !!s.voice.problem);
   $('talk').classList.toggle('primary', running);
   $('models-show').classList.toggle('primary', !!t.bad);
-  setText($('talk'), s.voice.no_voice ? 'Open Sheepdog' : 'Talk to it');
+  setText($('talk'), s.voice.no_voice ? 'Open Ava Voice' : 'Talk to it');
   const n = talkNote(s.herdr, !!s.demo && !s.demo.running && (s.voice.status === 'connected' || s.keys.gemini), s.voice.no_voice);
   setText($('talk-note'), n.line);
   $('demo-start').classList.toggle('hidden', !n.offer);
@@ -244,7 +244,7 @@ function renderRows() {
   $('claude-code').classList.toggle('hidden', !claudeBoot || (!!a && !!a.waits)); // away while another one is being connected
   $('claude-web').classList.toggle('hidden', !a || !!a.code); // no gateway, or its list is damaged
   setText($('h-assistants'), a || !entered ? 'AI personal assistants' : 'Claude Code');
-  setText($('assistants-what'), a || !entered ? (a && a.what) || '' : 'Add Sheepdog to Claude Code. It can check on your herdr agents, and hand over the ideas you work out together.');
+  setText($('assistants-what'), a || !entered ? (a && a.what) || '' : 'Add Ava Voice to Claude Code. It can check on your herdr agents, and hand over the ideas you work out together.');
   setRow('assistants', { ...a, ...(shown && a && !a.code && { line: '', note: '' }) }); // open: the steps say it, unless the list is damaged
   setText($('assistants-show'), a && a.waits ? 'Continue' : 'Show');
   for (const name of FLOWS) {
@@ -795,7 +795,7 @@ async function saveModels() {
     return;
   }
   clearKeys();
-  $('models-msg').textContent = voice === 'none' ? 'Saved. Restarting Sheepdog…' : 'Saved. Restarting sheepdog with your keys…';
+  $('models-msg').textContent = voice === 'none' ? 'Saved. Restarting Ava Voice…' : 'Saved. Restarting Ava Voice with your keys…';
   const reloaded = await waitForReload(old, 20000);
   if (!reloaded) { btn.disabled = saving = false; renderRows(); $('models-msg').textContent = 'Saved, but sheepdog did not come back yet. Run `sheepdog status` in a terminal.'; return; }
   // The voice connects in the background: give it a few seconds.
@@ -913,7 +913,7 @@ const cameIn = () => listed.find((d) => d.id === code.by) || null; // code.by: t
 
 async function showCode(fresh) {
   const mine = ++codeSeq;
-  const ask = (q) => fetch('/api/pair' + q, { cache: 'no-store', signal: AbortSignal.timeout(8000) }).then((x) => x.json()).catch(() => ({ error: 'Sheepdog did not answer.' }));
+  const ask = (q) => fetch('/api/pair' + q, { cache: 'no-store', signal: AbortSignal.timeout(8000) }).then((x) => x.json()).catch(() => ({ error: 'Ava Voice did not answer.' }));
   let got = await ask(fresh ? '?new=1' : '');
   const via = pairVia(got.via);
   if (via && got.link) got = await ask('?via=' + via);

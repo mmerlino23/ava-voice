@@ -54,7 +54,7 @@ export function progress(project) {
   return { done: counts.done || 0, total };
 }
 
-const DEVICES = { ios: 'the Sheepdog app', macos: 'the Mac', web: 'another browser' };
+const DEVICES = { ios: 'the Ava Voice app', macos: 'the Mac', web: 'another browser' };
 
 /** The call strip: { s (its look), title, cap, act (its one button) }, or null
  * when there is no call. */
@@ -73,11 +73,11 @@ export function callView({ on, open, wasOpen, voice, muted, hold, held, speaking
   if (voice === 'reconnecting') return { s: 'wait', title: 'Reconnecting', cap: 'The call goes on by itself' };
   if (voice === 'connecting' || voice === '…') return { s: 'wait', title: 'Connecting', cap: 'The voice is starting' };
   if (speaking) return { s: 'speaking', title: 'Speaking', cap: words || 'Tap the circle to stop' };
-  if (hold && !muted) return { s: 'listening', title: 'You talk', cap: words || (held ? 'Let go to send to Sheepdog' : 'Tap the circle to send to Sheepdog') };
-  if (hold && !thinking) return { s: 'hold', title: 'Hold to talk', cap: 'Hold the circle and talk to Sheepdog' };
+  if (hold && !muted) return { s: 'listening', title: 'You talk', cap: words || (held ? 'Let go to send to Ava' : 'Tap the circle to send to Ava') };
+  if (hold && !thinking) return { s: 'hold', title: 'Hold to talk', cap: 'Hold the circle and talk to Ava' };
   if (muted && !hold) return { s: 'muted', title: 'Muted', cap: 'You are not heard' };
   if (thinking) return { s: 'thinking', title: 'Thinking', cap: 'Asking your agents' };
-  return { s: 'listening', title: 'Listening', cap: words || 'Talk to Sheepdog' };
+  return { s: 'listening', title: 'Listening', cap: words || 'Talk to Ava' };
 }
 
 /** What to do about a microphone the browser did not give, or null. */
@@ -145,7 +145,7 @@ export function readActivity(events) {
   }
   return { replies, held: [...held.values()] };
 }
-/** Neither a voice nor an orchestrator is on: words typed to Sheepdog reach nobody. */
+/** Neither a voice nor an orchestrator is on: words typed to Ava Voice reach nobody. */
 export const nobodyAnswers = (app) => app?.voice?.mode === 'off' && !app.brain;
 
 const NONE = { replies: [], held: [] };
@@ -187,7 +187,7 @@ export function joinPage({ items, older }, page) {
     : { items: page.items, older: page.next_before };
 }
 
-const NOTICES = { start: 'Sheepdog restarted', reset: 'New conversation' };
+const NOTICES = { start: 'Ava Voice restarted', reset: 'New conversation' };
 
 /** The rows of the conversation, oldest first: day, me, dog, card or event.
  * `open` has the ids of the questions still on a card: the log calls one

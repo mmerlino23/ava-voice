@@ -60,7 +60,7 @@ export function deviceName(ua, touchPoints) {
 // there does the typed short code work (pair.go) and /debug answer.
 export const onThisComputer = (href) => /^(localhost|127(\.\d+){3}|\[::1\])$/.test(new URL(href).hostname);
 
-// appLink is the link that hands the pairing to the Sheepdog app.
+// appLink is the link that hands the pairing to the Ava Voice app.
 export function appLink(hash) {
   return 'sheepdog://pair#' + String(hash || '').replace(/^#/, '');
 }
@@ -86,8 +86,8 @@ export const MSG = {
   homeUsed: 'This link was already used or has expired. Scan a new code with the camera, tap Copy the link for the Home Screen app, then paste it here.',
   notLink: 'That is not a pairing link. Show a new code on your computer and copy its link.',
   other: 'That link is for another computer.',
-  choose: 'How do you want to use Sheepdog on this device?',
-  copied: 'Copied. Now open Sheepdog on the Home Screen, press Paste a link instead, and paste it there.',
+  choose: 'How do you want to use Ava Voice on this device?',
+  copied: 'Copied. Now open Ava Voice on the Home Screen, press Paste a link instead, and paste it there.',
   store: 'The browser did not open the storage where this page keeps its pairing.',
   revoked: 'This browser was removed on your computer. Scan the pairing code again to reconnect.',
 };

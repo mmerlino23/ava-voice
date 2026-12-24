@@ -11,7 +11,7 @@ export const SAY = {
   wait: 'Starting the camera. Allow it if the browser asks.',
   on: 'The camera is on. Point it at the code.',
   where: 'The code is on your computer: in the Phone row of its setup page, or run sheepdog pair.',
-  foreign: 'This is not a Sheepdog code.',
+  foreign: 'This is not a Ava Voice code.',
   silent: 'Your computer does not answer. Is it awake, and on the same network?',
   https: 'The camera works only on an https address. Open the address from the pairing code.',
 };

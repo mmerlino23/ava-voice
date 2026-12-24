@@ -7,7 +7,7 @@
    --primary (orange) is the one accent, so the primary buttons and the user's chat bubble use it;
    --herdr (blue) stays the colour of the herdr source and lane only. */
 :root {
-  --herdr: var(--working); --voice: var(--primary-text); --supervisor: var(--done); --llm: var(--thinking); --cli: var(--idle); --web: #c05621; --eventlog: var(--slate);
+  --herdr: var(--working); --voice: var(--primary-text); --supervisor: var(--done); --llm: var(--thinking); --cli: var(--idle); --web: #1E40AF; --eventlog: var(--slate);
   /* neutral surfaces, derived from the tokens so the page follows light and dark */
   --btn: var(--code); --btn-hover: color-mix(in srgb, var(--fg) 8%, var(--code)); --btn-line: color-mix(in srgb, var(--slate) 70%, var(--card));
   --tint-1: color-mix(in srgb, var(--fg) 3%, var(--card)); --tint-2: color-mix(in srgb, var(--fg) 7%, var(--card)); --tint-3: color-mix(in srgb, var(--fg) 11%, var(--card));
@@ -15,14 +15,14 @@
   --tint-thinking: color-mix(in srgb, var(--thinking) 8%, var(--card)); --tint-warn: color-mix(in srgb, var(--blocked) 10%, var(--card));
   --tint-push: color-mix(in srgb, var(--push) 8%, var(--card));
   /* swimlane: one hue per lane (You = the web client's colour, the rest match their sources), a push accent, the latency ramp */
-  --lane-you: #c05621; --lane-voice: var(--orange-deep); --lane-sup: var(--done); --lane-herdr: var(--working); --push: #d53f8c;
-  --lat-ok: var(--done); --lat-warn: #d69e2e; --lat-slow: var(--danger);
+  --lane-you: #1E40AF; --lane-voice: var(--orange-deep); --lane-sup: var(--done); --lane-herdr: var(--working); --push: #d53f8c;
+  --lat-ok: var(--done); --lat-warn: #3B82F6; --lat-slow: var(--danger);
   /* supervisor tab: the orchestrator shares the Supervisor lane's hue; the meter's prompt sources and message kinds */
   --svp: var(--done); --svp-bg: color-mix(in srgb, var(--done) 12%, var(--card));
-  --src-embedded: var(--thinking); --src-override: #c05621; --src-dynamic: #b7791f;
-  --k-ceo: var(--working); --k-assistant: var(--slate); --k-push: #d53f8c; --k-worker: var(--idle); --k-note: #d69e2e; --k-request: #b7791f;
+  --src-embedded: var(--thinking); --src-override: #1E40AF; --src-dynamic: #3B82F6;
+  --k-ceo: var(--working); --k-assistant: var(--slate); --k-push: #d53f8c; --k-worker: var(--idle); --k-note: #3B82F6; --k-request: #3B82F6;
   --k-tool: var(--done); --k-result: color-mix(in srgb, var(--done) 60%, var(--card)); --k-reply: #276749; --k-compaction: var(--thinking); --k-pruned: color-mix(in srgb, var(--slate) 45%, var(--card)); --k-other: var(--line);
-  --k-promise: #dd6b20;
+  --k-promise: #2563EB;
 }
 * { box-sizing: border-box; }
 body { margin: 0; font-size: 13px; line-height: 1.45; }
@@ -446,9 +446,9 @@ td.task, td.block, td.result { max-width: 18em; overflow: hidden; text-overflow:
    name and tokens; linked pieces lit across the panes. */
 :root {
   --cx-system: var(--thinking); --cx-tools: #9f7aea; --cx-meta: var(--slate); --cx-shepherd: var(--working); --cx-audio: var(--slate);
-  --cx-voice: #b7791f; --cx-request: #c05621; --cx-brain: #276749; --cx-tool_call: var(--done); --cx-tool_result: var(--k-result);
+  --cx-voice: #3B82F6; --cx-request: #1E40AF; --cx-brain: #276749; --cx-tool_call: var(--done); --cx-tool_result: var(--k-result);
   --cx-worker: var(--idle); --cx-untrusted: var(--danger); --cx-push: #d53f8c; --cx-compaction: var(--thinking); --cx-pruned: var(--k-pruned); --cx-marker: var(--fg);
-  --cx-added: #38a169; --cx-changed: #d69e2e;
+  --cx-added: #38a169; --cx-changed: #3B82F6;
 }
 .cx-system { --cx: var(--cx-system); } .cx-tools { --cx: var(--cx-tools); } .cx-meta { --cx: var(--cx-meta); }
 .cx-shepherd { --cx: var(--cx-shepherd); } .cx-audio { --cx: var(--cx-audio); } .cx-voice { --cx: var(--cx-voice); }

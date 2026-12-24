@@ -18,7 +18,7 @@ export function createAddVoice(storage = globalThis.localStorage) {
       if (!app?.voice?.no_voice || app.demo) return '';
       if (!step && cards.some((c) => c.phase === 'answered')) to('show');
       if (step !== 'show') return '';
-      return `<p class="addvoice"><span class="grow">${local ? 'You can also talk to Sheepdog.' : `You can also talk to Sheepdog. To add a voice, open Setup on ${esc(host)}.`}</span>${local ? '<a class="pill2 quiet" href="/setup" target="_blank" rel="noopener" data-addvoice>Add a voice</a>' : ''}<button class="pill2 quiet" data-addvoice>Not now</button></p>`;
+      return `<p class="addvoice"><span class="grow">${local ? 'You can also talk to Ava.' : `You can also talk to Ava. To add a voice, open Setup on ${esc(host)}.`}</span>${local ? '<a class="pill2 quiet" href="/setup" target="_blank" rel="noopener" data-addvoice>Add a voice</a>' : ''}<button class="pill2 quiet" data-addvoice>Not now</button></p>`;
     },
     end: () => to('done'),
   };

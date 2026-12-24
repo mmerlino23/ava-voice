@@ -101,7 +101,7 @@ export function createFactory({ state, read, authedFetch, authDeps, tell, fail, 
     reading = false;
     if (of !== id) return void (id && changed());
     if (got) tasks = got.tasks || [];
-    trouble = got ? '' : 'The tasks could not be read. Sheepdog tries again.';
+    trouble = got ? '' : 'The tasks could not be read. Ava Voice tries again.';
     changed();
   }
 

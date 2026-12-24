@@ -1,4 +1,4 @@
-// The Settings screen of the app: the voice, the orchestrator, what Sheepdog
+// The Settings screen of the app: the voice, the orchestrator, what Ava Voice
 // tells you, notifications, spaces, the update and this browser. Keys and other devices are on
 // /setup, which only the computer itself opens.
 
@@ -12,7 +12,7 @@ const READ_MS = 30000; // a model list comes from its maker
 const CHANGE_MS = 60000; // the voice must say a sentence first
 
 // The computer's own words for these are for its log.
-const VOICE_WHY = { 409: 'the voice is connecting. Try again in a moment.', 502: 'this voice did not speak when Sheepdog tried it. The one you had stays. Pick another.' };
+const VOICE_WHY = { 409: 'the voice is connecting. Try again in a moment.', 502: 'this voice did not speak when Ava Voice tried it. The one you had stays. Pick another.' };
 
 const LEVELS = { quiet: 'Quiet: only what needs you', normal: 'Normal: also agents you used lately', chatty: 'Chatty: every agent that finishes' };
 const WAYS = { on: 'On', hour: 'Mute for 1 hour', morning: 'Mute until tomorrow morning', off: 'Mute until I turn them back on' };
@@ -58,12 +58,12 @@ export function settingsPage({ data, want = {}, said = {}, app, host, local = fa
   const off = (add) => `<p class="mu">Off ${app?.demo ? 'in the demo' : 'on this computer'}.${add && !app?.demo ? ` To add one, open Setup${local ? '' : ' on ' + esc(host)}.` : ''}</p>`;
   const model = (key, label, note) => (d) => (d.providers.length ? select(key, label, modelOptions(d.providers, d, want[key] ?? pick(d.provider, d.model)), note(d)) : off(key === 'voice' ? app?.voice?.no_voice : d.key));
   const u = app?.update, news = bannerModel(u && want.update ? { ...u, state: 'installing' } : u);
-  return part('voice', 'Voice', model('voice', 'Voice', (d) => lines(['Sheepdog tries it before it changes. A call goes on with the new voice.', ...old(d.providers)])))
+  return part('voice', 'Voice', model('voice', 'Voice', (d) => lines(['Ava Voice tries it before it changes. A call goes on with the new voice.', ...old(d.providers)])))
     + part('brain', 'Orchestrator', model('brain', 'Orchestrator', (d) => {
       const down = d.providers.find((p) => p.id === d.provider)?.down;
       return lines(['It thinks, and manages your agents.', down && `It does not work now: ${down}`, d.notice, ...old(d.providers)]);
     }))
-    + part('level', 'What Sheepdog tells you', (d) => select('level', 'What Sheepdog tells you', d.levels.map((l) => option(l, LEVELS[l] || l, want.level ?? d.chattiness)).join('')))
+    + part('level', 'What Ava Voice tells you', (d) => select('level', 'What Ava Voice tells you', d.levels.map((l) => option(l, LEVELS[l] || l, want.level ?? d.chattiness)).join('')))
     + (alerts ? `${h2('Notifications in this browser')}<p class="mu">${esc(alerts.text)}</p>${alerts.act ? `<p class="acts"><button class="pill2${alerts.act === 'off' ? ' quiet' : ''}" data-act="notify-${alerts.act}" aria-label="Turn ${alerts.act} notifications">Turn ${alerts.act}</button></p>` : ''}` : '')
     + (app?.demo ? '' : part('spaces', 'Notifications by space', (d) => (d.spaces.length ? d.spaces.map((s) => {
       const key = 'space:' + s.id, now = s.muted ? 'now' : 'on';

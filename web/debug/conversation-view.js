@@ -11,7 +11,7 @@ const STALL_MS = 10000;
 
 // What the voice calls itself (config voice.name), for its own bubbles;
 // setDogName is called with /api/state's voice.name.
-let dogName = 'Sheepdog';
+let dogName = 'Ava Voice';
 
 /** Sets the label used for the voice's bubbles (no-op for an empty name). */
 export function setDogName(name) {

@@ -1,4 +1,4 @@
-// Ask from Claude Code on the computer Sheepdog runs on (docs/commands.md): the whole page, for any
+// Ask from Claude Code on the computer Ava Voice runs on (docs/commands.md): the whole page, for any
 // page. The page gives it an element, its style and, if it must sign in again, its fetch.
 const $ = (id) => document.getElementById(id);
 const DOCS = 'https://github.com/kccarlos/herdr-sheepdog/blob/main/docs/commands.md#ask-from-claude-code';
@@ -9,7 +9,7 @@ const PAGE = `
 <ol class="guide">
   <li>Run this once in a terminal there:${box('add', 'code')}</li>
   <li>Ask in Claude Code:${box('ask', 'span', 'How are my herdr agents doing?')}</li>
-  <li>To hand over a plan, make it there, then say:${box('plan', 'span', 'Send this plan to Sheepdog')}<p class="small muted">It waits in the web app, and in the iPhone and iPad app. Nothing runs until you press Start.</p></li>
+  <li>To hand over a plan, make it there, then say:${box('plan', 'span', 'Send this plan to Ava Voice')}<p class="small muted">It waits in the web app, and in the iPhone and iPad app. Nothing runs until you press Start.</p></li>
 </ol>
 <dl class="gives">
   <div><dt>Gets</dt><dd>The names of this computer, your folders, agents and factory projects, their state and since when, and what kind of thing waits for you. After you start a plan, also each task’s title, step and pull request link.</dd></div>
@@ -39,7 +39,7 @@ export function mountClaudeCode(el, { fetch = globalThis.fetch } = {}) {
       const [state, hello] = await Promise.all([get('/api/state'), get('/api/hello')]);
       if (!state.mcp_url) return false;
       $('cc-add').textContent = 'claude mcp add --scope user --transport http sheepdog ' + state.mcp_url;
-      $('cc-computer').textContent = $('cc-other').textContent = (hello.computer && hello.computer.name) || 'the computer Sheepdog runs on';
+      $('cc-computer').textContent = $('cc-other').textContent = (hello.computer && hello.computer.name) || 'the computer Ava Voice runs on';
       return true;
     },
   };

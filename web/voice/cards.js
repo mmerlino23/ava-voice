@@ -31,7 +31,7 @@ export function cardBodyHTML(card) {
       return h + '<p class="muted small">Answer it in the question card on this page, or by voice.</p>';
     }
     case 'agent':
-      return `<p>${name}'s live window: open it in the Sheepdog app or in herdr.</p>`;
+      return `<p>${name}'s live window: open it in the Ava Voice app or in herdr.</p>`;
     default:
       return card.markdown ? renderMarkdown(card.markdown) : '';
   }

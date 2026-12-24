@@ -16,12 +16,12 @@ const NO_REPO = { no_cwd: 'Its folder is not known, or is on another computer.',
 const WHY = {
   no_agent: 'This agent has ended or was closed.',
   not_found: 'It is not there any more.',
-  outside: 'It leads out of the folder. Sheepdog shows only what is inside.',
+  outside: 'It leads out of the folder. Ava Voice shows only what is inside.',
   sensitive: 'Hidden, because it may hold secrets. Open it on your computer.',
   home_root: 'Your home folder cannot be opened here, only a folder inside it.',
-  private_root: "Sheepdog's own data cannot be opened here.",
+  private_root: "Ava Voice's own data cannot be opened here.",
   files_off: 'Files are turned off on your computer (web.files). Changes still work.',
-  denied: 'Your computer does not let Sheepdog read it.',
+  denied: 'Your computer does not let Ava Voice read it.',
 };
 
 const steps = (path) => String(path).split('/').map(encodeURIComponent).join('/');
@@ -148,7 +148,7 @@ export function createFiles({ state, authedFetch, tell, changed }) {
     const r = await authedFetch(address, { cache: 'no-store' }, READ_MS);
     const got = await r.json().catch(() => ({}));
     if (r.ok) return got;
-    const why = WHY[got.reason] || (got.error ? got.error[0].toUpperCase() + got.error.slice(1) + '.' : 'Sheepdog answered with an error (' + r.status + ').');
+    const why = WHY[got.reason] || (got.error ? got.error[0].toUpperCase() + got.error.slice(1) + '.' : 'Ava Voice answered with an error (' + r.status + ').');
     return { failed: why, reason: got.reason };
   }
 

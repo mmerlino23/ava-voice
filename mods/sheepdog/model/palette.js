@@ -4,8 +4,8 @@
 // from the sidebar's own colour, since `theme()` has no light flag. No herdr
 // imports: node tests it.
 
-export const AMBER_LIGHT = "#D98718";
-export const AMBER_DARK = "#F39C1F";
+export const AMBER_LIGHT = "#1D4ED8";
+export const AMBER_DARK = "#2563EB";
 
 // Whether a "#rrggbb" (or "#rrggbbaa") colour is light, by its relative
 // luminance. Anything else reads as dark, the common case for a dev tool.

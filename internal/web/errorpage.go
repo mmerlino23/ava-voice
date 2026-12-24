@@ -206,8 +206,8 @@ var errorLook = sync.OnceValue(func() (look struct {
 	look.tmpl = template.Must(template.New("error").Parse(string(read("error.html"))))
 	look.Brand = template.CSS(read("static/tokens.css"))
 	look.Wordmark = template.HTML(read("static/wordmark.svg"))
-	look.Logo = template.URL(data("image/webp", "static/logo-color-132.webp"))
-	look.Dog = template.URL(data("image/webp", "static/mascot-asks.webp"))
+	look.Logo = template.URL(data("image/svg+xml", "static/logo-color.svg"))
+	look.Dog = template.URL(data("image/svg+xml", "static/logo-color.svg"))
 	look.Icon = template.URL(data("image/png", "static/favicon-32.png"))
 	return look
 })

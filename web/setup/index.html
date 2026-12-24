@@ -15,14 +15,14 @@
 </head>
 <body>
 <header>
-  <h1><span class="logo" aria-hidden="true"></span><span class="wordmark">sheepdog</span> <span class="page-name">setup</span></h1>
+  <h1><span class="logo" aria-hidden="true"></span><span class="wordmark">Ava Voice</span> <span class="page-name">setup</span></h1>
 </header>
 
 <main id="main">
   <p id="offline" class="error hidden" role="alert">sheepdog is not answering. If it is restarting, this page reconnects by itself; otherwise run <code>sheepdog setup</code> again.</p>
 
   <button id="back" class="link hidden"><span aria-hidden="true">‹</span> All settings</button>
-  <h2 id="title" tabindex="-1" aria-live="polite">Set up Sheepdog</h2>
+  <h2 id="title" tabindex="-1" aria-live="polite">Set up Ava Voice</h2>
   <p id="title-bad" class="fail"></p>
   <div id="talk-box" class="hidden">
     <a class="button primary big" id="talk" href="/voice" target="_blank" rel="noopener">Talk to it</a>
@@ -37,7 +37,7 @@
   <!-- The Models form: here on a first visit, in the Models row after that (placeForm). -->
   <div id="form-first">
   <section class="hidden" id="models-form" aria-label="Models">
-    <div class="opts" id="start-grid" role="radiogroup" aria-label="How do you want to use Sheepdog?"></div>
+    <div class="opts" id="start-grid" role="radiogroup" aria-label="How do you want to use Ava Voice?"></div>
     <p class="small muted"><span id="data-note"></span> <a id="which-doc" href="#" target="_blank" rel="noopener">Compare the choices</a></p>
 
     <!-- setup.js moves the rest of the form into the chosen choice. -->
@@ -209,7 +209,7 @@
     <button id="phone-enable" aria-describedby="h-phone">Turn on</button>
     <div id="phone-body" class="body">
     <div id="phone-on">
-      <p id="app-first">Have the Sheepdog app? Scan the code there. <span class="muted">It finds this computer by itself, on Wi-Fi and with Tailscale.</span></p>
+      <p id="app-first">Have the Ava Voice app? Scan the code there. <span class="muted">It finds this computer by itself, on Wi-Fi and with Tailscale.</span></p>
       <div class="pair">
         <div>
           <div id="ways" role="radiogroup" aria-labelledby="ways-title">
@@ -220,7 +220,7 @@
           <p id="get-tailscale" class="small muted">Away from home too? Put <a href="https://tailscale.com/download" target="_blank" rel="noopener">Tailscale</a> on this computer and the phone.</p>
           <ol class="steps">
             <li>No app? Point the phone's camera at the code<span>Then open the link it shows.</span></li>
-            <li id="step-warning">The browser warns you. That is expected.<span>Sheepdog made its own certificate, so the browser does not know it.<br>Chrome: Advanced, then Proceed.<br>Safari: Show Details, then visit this website.<br>Firefox: Advanced, then Accept the Risk and Continue.</span></li>
+            <li id="step-warning">The browser warns you. That is expected.<span>Ava Voice made its own certificate, so the browser does not know it.<br>Chrome: Advanced, then Proceed.<br>Safari: Show Details, then visit this website.<br>Firefox: Advanced, then Accept the Risk and Continue.</span></li>
             <li><div id="step-done"></div><span>An iPhone or iPad first asks: this browser, or the app, which you can get there.</span></li>
           </ol>
         </div>
@@ -282,6 +282,7 @@
   </section>
   </div>
 </main>
+<footer class="credit">Ava Voice by Merlino · Based on <a href="https://github.com/kccarlos/herdr-sheepdog" target="_blank" rel="noopener">Sheepdog by kccarlos</a> (MIT)</footer>
 <script type="module" src="/setup/setup.js"></script>
 <script type="module" src="/static/update-banner.js"></script>
 </body>

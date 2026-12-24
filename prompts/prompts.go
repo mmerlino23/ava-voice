@@ -70,7 +70,7 @@ const logSource = "prompts"
 
 // DefaultName is the dog's name when config voice.name is empty
 // (dev/reference/roles.md "Names"); it must match config.DefaultVoiceName.
-const DefaultName = "Sheepdog"
+const DefaultName = "Ava"
 
 // AssistantVars builds assistant.md's substitutions: {name}, the dog's
 // own name, and {aliases}, the agents it herds. Every renderer of the

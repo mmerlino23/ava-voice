@@ -119,11 +119,11 @@ export function createApprovals({
       } else if (res.status === 409) {
         phases = { ...phases, [q.id]: { phase: 'gone', message: GONE, pending: q, at: now() } };
       } else {
-        const msg = (res.body && res.body.error) || `Sheepdog refused (${res.status}).`;
+        const msg = (res.body && res.body.error) || `Ava Voice refused (${res.status}).`;
         phases = { ...phases, [q.id]: { phase: 'open', error: msg } };
       }
     } catch (_) {
-      phases = { ...phases, [q.id]: { phase: 'open', error: 'Sheepdog did not answer. Try again.' } };
+      phases = { ...phases, [q.id]: { phase: 'open', error: 'Ava Voice did not answer. Try again.' } };
     }
     notify();
     await refresh();

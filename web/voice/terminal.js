@@ -205,7 +205,7 @@ export function createLive({ box, core, changed, leave, covered = () => 0, load 
     set(tries ? 'lost' : 'opening');
     const s = ws = new WebSocket(location.origin.replace(/^http/, 'ws') + '/term');
     s.binaryType = 'arraybuffer';
-    s.onopen = () => say('term-hello', { protocol: 1, client: { name: 'Sheepdog web', version: '1', platform: 'browser' } });
+    s.onopen = () => say('term-hello', { protocol: 1, client: { name: 'Ava Voice web', version: '1', platform: 'browser' } });
     s.onmessage = (e) => { if (s === ws) (typeof e.data === 'string' ? control(JSON.parse(e.data)) : frame(e.data)); };
     s.onclose = (e) => {
       if (s !== ws) return;

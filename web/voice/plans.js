@@ -13,7 +13,7 @@ const CHANGED = 'The plan changed. Read it again before you press Start.';
 const isOpen = (p) => p.state === 'waiting' || p.state === 'starting';
 const STATUS = {
   waiting: () => 'Nothing runs yet. It starts only when you press Start.',
-  starting: () => 'Sheepdog began to start this plan. Look whether it runs before you press Start.',
+  starting: () => 'Ava Voice began to start this plan. Look whether it runs before you press Start.',
   started: (p) => (p.project ? 'Started as a factory project.' : 'Started with one agent.'),
   declined: () => 'Declined. Nothing was started.',
   expired: (p) => `This plan expired. Nothing was started. Ask ${p.source} to send it again.`,
@@ -26,7 +26,7 @@ export function planRows(plans) {
     + open.map((p) => `<button class="q min" data-plan="${esc(p.id)}">${avatar('b', 'doc')}<span class="grow"><b class="cut">${esc(p.title)}</b><span class="mu sm">From ${esc(p.source)}, for ${esc(p.folder_name)}: ${p.state === 'starting' ? 'was starting' : 'nothing runs yet'}</span></span>${icon('right')}</button>`).join('');
 }
 
-/** The page of one plan. What the assistant wrote is inside .words, and nothing of Sheepdog's is. */
+/** The page of one plan. What the assistant wrote is inside .words, and nothing of Ava Voice's is. */
 export function planPage(c, host) {
   const p = c.plan;
   if (!p) return c.error ? `<div class="hero"><p role="alert">The plan did not load. ${esc(c.error)}</p><button class="pill2 quiet" data-act="again">Try again</button></div>` : '<p class="hero mu" role="status">Loading the plan…</p>';
@@ -43,7 +43,7 @@ function choices(c, host) {
   const a = c.advice;
   const option = (run, title, note) => `<button class="o${c.run === run ? ' go' : ''}" data-run="${esc(run)}" aria-pressed="${c.run === run}"${c.busy ? ' disabled' : ''}><span class="grow">${esc(title)}<small>${note}</small></span>${c.run === run ? icon('check') : ''}</button>`;
   return h2('How to run it')
-    + (a ? `<p>Recommended: ${a.recommend === 'factory' ? 'Factory' : 'One agent'}. ${esc(a.reason)}</p>${fixOf(a.fix)}` : '<p>The start checks did not answer. Sheepdog checks again when you press Start.</p>')
+    + (a ? `<p>Recommended: ${a.recommend === 'factory' ? 'Factory' : 'One agent'}. ${esc(a.reason)}</p>${fixOf(a.fix)}` : '<p>The start checks did not answer. Ava Voice checks again when you press Start.</p>')
     + `<div class="opts">${option('factory', 'Factory', 'Plans tasks, reviews them and merges what passes')}${c.kinds.map((k) => option('agent:' + k.kind, 'One agent: ' + k.name, 'Works alone in the folder')).join('')}</div>`
     + (c.kinds.length ? '' : `<p class="mu sm">The agents on ${esc(host)} could not be listed, so only Factory is offered.</p>`)
     + (c.message ? `<p class="bad" role="alert">${esc(c.message)}</p>` : '') + (c.checks || []).map((r) => `<p class="sm"><b class="bad">${esc(r.name)}</b> ${esc(r.detail)}</p>${fixOf(r.fix)}`).join('');
@@ -72,7 +72,7 @@ export function createPlans({ $, fetch, local, signIn, pair, state, changed, tel
   async function call(path, body, { ms, key } = {}) {
     const r = await fetch('/api/' + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json', ...(key && { 'Idempotency-Key': key }) }, body: JSON.stringify(body) } : { cache: 'no-store' }, ms);
     const data = await r.json().catch(() => ({}));
-    if (!r.ok) throw Object.assign(new Error(data.error || `Sheepdog refused (${r.status}).`), { status: r.status, code: data.code, results: data.results });
+    if (!r.ok) throw Object.assign(new Error(data.error || `Ava Voice refused (${r.status}).`), { status: r.status, code: data.code, results: data.results });
     return data;
   }
 
@@ -186,8 +186,8 @@ export function createPlans({ $, fetch, local, signIn, pair, state, changed, tel
   function invite() {
     const app = state.appState;
     if (!web || web.connections?.length || inviteEnded || !app?.mcp_invite || !list || list.length || state.offline || !state.userDisconnected || openQuestions(app).length || !app.agents?.some((a) => a.last_result)) return '';
-    const [title, whom] = web.offers ? ['Add Sheepdog to your AI personal assistant', `Ask ${such(web)} how your herdr agents are doing, wherever you are`] : ['Add Sheepdog to Claude Code', 'Ask it how your herdr agents are doing'];
-    return `<section class="q gone invite" aria-label="${title}"><p class="t">${title}</p>${web.offers ? `<div class="pic">${PLUGGED_IN}</div>` : ''}<p class="mu">${esc(whom)}. Work out an idea with it, and Sheepdog gets your herdr agents to build it, once you press Start.</p><div class="acts"><a class="pill2" href="/setup#assistants" target="_blank" rel="noopener" data-invite>${web.offers ? 'Connect' : 'Show how'}</a><button class="pill2 quiet" data-invite>Not now</button></div></section>`;
+    const [title, whom] = web.offers ? ['Add Ava Voice to your AI personal assistant', `Ask ${such(web)} how your herdr agents are doing, wherever you are`] : ['Add Ava Voice to Claude Code', 'Ask it how your herdr agents are doing'];
+    return `<section class="q gone invite" aria-label="${title}"><p class="t">${title}</p>${web.offers ? `<div class="pic">${PLUGGED_IN}</div>` : ''}<p class="mu">${esc(whom)}. Work out an idea with it, and Ava Voice gets your herdr agents to build it, once you press Start.</p><div class="acts"><a class="pill2" href="/setup#assistants" target="_blank" rel="noopener" data-invite>${web.offers ? 'Connect' : 'Show how'}</a><button class="pill2 quiet" data-invite>Not now</button></div></section>`;
   }
 
   $('rest').addEventListener('click', (e) => {

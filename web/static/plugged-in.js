@@ -1,4 +1,4 @@
-// The small moving picture for "Add Sheepdog to your AI personal assistant": the setup page and the web app both use it.
+// The small moving picture for "Add Ava Voice to your AI personal assistant": the setup page and the web app both use it.
 // It needs tokens.css and fonts.css, plays once in 5 seconds and stands on its last frame. Add the class pm-wait to hold it.
 // It is drawn in rem, so it grows with the reader's text; its parent must be a .pic.
 export const PLUGGED_IN = `<style>
@@ -63,7 +63,7 @@ export const PLUGGED_IN = `<style>
 @keyframes pm-you{from{opacity:0;transform:translate(2.5rem,3.75rem)}}
 @keyframes pm-press{40%{transform:scale(.92);filter:brightness(.88)}}
 </style>
-<div class="pm pm-s" role="img" aria-label="Sheepdog plugs into your AI personal assistant. It can tell it how your herdr agents are doing. It gets the plan you worked out there. Once you press Start, Sheepdog hands the work to your herdr agents.">
+<div class="pm pm-s" role="img" aria-label="Ava Voice plugs into your AI personal assistant. It can tell it how your herdr agents are doing. It gets the plan you worked out there. Once you press Start, Ava Voice hands the work to your herdr agents.">
 <div class="pm-box pm-ch"><p class="pm-hd">AI personal<br>assistant</p><i class="pm-b pm-q" style="--at:1.1;top:6.75rem"></i><i class="pm-b" style="--at:2;top:7.875rem"></i><i class="pm-b pm-q" style="--at:2.3;top:8.875rem"></i><i class="pm-b" style="--at:2.5;top:10rem;width:56%"></i></div>
 <div class="pm-box pm-ag"><p class="pm-hd">herdr agents</p><p class="pm-rw pm-nd" style="--at:1.6;color:var(--t)">needs you</p><p class="pm-rw pm-wk" style="--at:1.7;color:var(--c)">working</p><p class="pm-rw pm-dn" style="--at:4.05"><span class="pm-sw"><i style="--at:4.6;color:var(--c)">built</i><i class="pm-fl" style="--at:4.05;--for:.65">building</i></span></p></div>
 <i class="pm-sk"></i><i class="pm-wi"></i><i class="pm-w1"></i><i class="pm-w2"></i><i class="pm-tr"><i class="pm-run" style="--at:1.2"></i><i class="pm-run pm-bk" style="--at:1.75"></i></i><i class="pm-rg"></i><span class="pm-dg"><img alt="" src="/static/logo-color.svg"></span>

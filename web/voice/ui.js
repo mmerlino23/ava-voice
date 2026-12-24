@@ -54,7 +54,7 @@ export function createUI({ state, approvals, openCard, say, loadOlder, retry, pl
   let down = false; // a finger is on a screen: drawn anew under it, its tap would be lost
   let late = false; // and something changed meanwhile
   let lifting; // the timer that ends it
-  let aim = ''; // whose words the field holds: an agent's pane, or '' for Sheepdog
+  let aim = ''; // whose words the field holds: an agent's pane, or '' for Ava Voice
   const places = {}; // how far down the lists were read: Safari forgets it when it hides them
   let page = 'now';
   const drafts = {}; // and the others', so that none reach the wrong one
@@ -135,7 +135,7 @@ export function createUI({ state, approvals, openCard, say, loadOlder, retry, pl
     if (state.itemsRead) {
       const reply = state.items.filter((it) => it?.kind === 'dog').at(-1);
       // In a call the voice says it.
-      if (reply && heard !== undefined && reply.id !== heard && state.userDisconnected) news.push('Sheepdog: ' + reply.text);
+      if (reply && heard !== undefined && reply.id !== heard && state.userDisconnected) news.push('Ava Voice: ' + reply.text);
       heard = reply?.id || 0;
     }
     if (news.length) tell(news.join('. '));
@@ -256,7 +256,7 @@ export function createUI({ state, approvals, openCard, say, loadOlder, retry, pl
     }
     const typed = $('text-input').value.trim() !== '', noVoice = state.appState?.voice?.mode === 'off';
     const to = agent.agent();
-    const asks = aim ? 'Tell ' + (to ? nameOf(to) : 'the agent') : 'Ask Sheepdog';
+    const asks = aim ? 'Tell ' + (to ? nameOf(to) : 'the agent') : 'Ask Ava';
     $('text-input').placeholder = state.offline ? 'Waiting for ' + host : asks;
     $('text-input').setAttribute('aria-label', asks);
     $('btn-connect').hidden = !state.userDisconnected || typed || strip() !== null || noVoice;

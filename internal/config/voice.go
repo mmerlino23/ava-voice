@@ -7,7 +7,7 @@ type Voice struct {
 	// A wanted voice whose key is missing is another state (setup mode).
 	Enabled bool `toml:"enabled"`
 	// Name is what the voice calls itself, substituted into
-	// prompts/assistant.md as {name} (default "Sheepdog").
+	// prompts/assistant.md as {name} (default "Ava").
 	Name string `toml:"name"`
 	// Provider is the voice model the daemon starts on: "gemini" (Gemini
 	// Live, [gemini]) or "openai" (GPT-Live, [voice.openai]). The initial
@@ -43,7 +43,7 @@ var GeminiSensitivities = []string{"low", "high", "default"}
 
 // DefaultVoiceName is the built-in voice.name: what the voice calls
 // itself (dev/reference/roles.md "Names").
-const DefaultVoiceName = "Sheepdog"
+const DefaultVoiceName = "Ava"
 
 // Gemini configures the voice session (plan §6).
 type Gemini struct {

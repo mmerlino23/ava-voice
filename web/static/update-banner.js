@@ -10,7 +10,7 @@ export const UPDATE_DOC = 'https://github.com/kccarlos/herdr-sheepdog/blob/main/
 export function bannerModel(u) {
   if (!u) return null;
   const to = u.restart_to || u.latest || 'the new version';
-  if (u.state === 'installing') return { key: 'installing:' + to, text: `Installing sheepdog ${to}… Sheepdog restarts when it is done.` };
+  if (u.state === 'installing') return { key: 'installing:' + to, text: `Installing Ava Voice ${to}… Ava Voice restarts when it is done.` };
   if (u.state === 'failed') return { key: 'failed:' + to, text: `The update to ${to} did not finish: ${u.error || 'no reason given'}. `, action: 'Try again' };
   if (u.restart_pending) return { key: 'restart:' + (u.restart_to || ''), text: `sheepdog ${to} is installed. `, action: 'Restart now' };
   if (!u.available || !u.latest) return null;

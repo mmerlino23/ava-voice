@@ -42,7 +42,7 @@ export function createNotify({ state, refresh, go }) {
 
   /** What Settings says, and what its button does: 'on', 'off' or nothing. */
   function view() {
-    if (mobile) return { text: 'Not on a phone or tablet: its browser stops this page when you leave it.' + (isAppleMobile(navigator.userAgent, navigator.maxTouchPoints) ? ' The Sheepdog app can notify you.' : '') };
+    if (mobile) return { text: 'Not on a phone or tablet: its browser stops this page when you leave it.' + (isAppleMobile(navigator.userAgent, navigator.maxTouchPoints) ? ' The Ava Voice app can notify you.' : '') };
     if (!window.isSecureContext) return { text: 'Browsers allow them only at an https address, or on the computer itself.' };
     if (!can()) return { text: 'This browser has none.' };
     if (asking) return { text: 'The browser asks you now. Press Allow.' };

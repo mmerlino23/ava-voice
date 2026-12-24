@@ -88,7 +88,7 @@ svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-widt
 .live-term.fills { scrollbar-width: none; } .live-term.fills::-webkit-scrollbar { display: none; } /* it would take columns, and give them back */
 .live-term .xterm-helper-textarea { font-size: 16px !important; } /* Safari zooms in on smaller ones */
 .live-term .xterm { width: max-content; min-width: 100%; }
-.keys [aria-pressed=true] { background: var(--orange); color: var(--ink); }
+.keys [aria-pressed=true] { background: var(--orange); color: #fff; }
 #agent-trouble { padding: 9px 16px; }
 /* Over the empty terminal: a line of its own would make it shorter, and the program there be resized twice. */
 #agent-trouble.mu { z-index: 1; height: 0; padding-block: 0; line-height: 38px; color: var(--cream); }
@@ -136,7 +136,7 @@ time { margin-left: auto; flex: none; font-size: .8125rem; color: var(--muted); 
 .opts { display: flex; flex-direction: column; gap: 8px; margin-top: 13px; } /* no grid: after a turn of the phone Safari keeps its old heights */
 .o { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 9px 16px; border-radius: 15px; font-weight: 500; background: color-mix(in srgb, var(--fg) 10%, var(--card)); }
 .o small { display: block; font-size: .875rem; font-weight: 400; color: var(--muted); }
-.o.rec { background: var(--orange); color: var(--ink); }
+.o.rec { background: var(--orange); color: #fff; }
 .o.rec small { color: inherit; }
 .o.dim { opacity: .4; }
 .o.go { background: var(--primary-soft); box-shadow: inset 0 0 0 2px var(--blocked); }
@@ -193,19 +193,19 @@ summary::-webkit-details-marker { display: none; }
 .unsent { align-self: flex-end; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px 12px; max-width: 94%; }
 .toast { display: grid; gap: 5px; margin: 6px 0 12px; }
 .toast button { justify-self: start; margin-top: 8px; }
-.nobody .say, .nobody .hints, .voiceless .aloud { display: none; } /* Sheepdog cannot answer, or not aloud */
+.nobody .say, .nobody .hints, .voiceless .aloud { display: none; } /* Ava Voice cannot answer, or not aloud */
 .say { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 9px; }
 #text-input { flex: 1 1 8rem; min-width: 0; min-height: 52px; padding: 0 18px; border-radius: 26px; background: var(--card); border: 1px solid var(--edge); }
 #text-input:focus { border-color: var(--fg); box-shadow: 0 0 0 1px var(--fg); }
 #text-input::placeholder { color: var(--muted); opacity: 1; }
-.talk { display: flex; align-items: center; gap: 7px; min-height: 52px; padding: 0 20px 0 15px; border-radius: 26px; background: var(--orange); color: var(--ink); font-weight: 600; flex: none; }
+.talk { display: flex; align-items: center; gap: 7px; min-height: 52px; padding: 0 20px 0 15px; border-radius: 26px; background: var(--orange); color: #fff; font-weight: 600; flex: none; }
 .talk:active { background: var(--orange-deep); }
 .talk.send { padding: 0 15px; }
 .talk.idle, .talk:disabled { background: var(--soft); color: var(--muted); }
 .call { display: flex; align-items: center; gap: 12px; min-height: 70px; padding: 9px 9px 9px 11px; border: 1px solid var(--line); border-radius: 22px; background: var(--card); }
 #call-title { font-weight: 600; line-height: 1.25; }
 #call-cap { font-size: .875rem; line-height: 1.35; color: var(--muted); }
-.orb { --c: var(--orange); position: relative; width: 50px; height: 50px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center; gap: 3px; background: var(--c); color: var(--ink); }
+.orb { --c: var(--orange); position: relative; width: 50px; height: 50px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center; gap: 3px; background: var(--c); color: #fff; }
 .orb { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; } /* it can be held */
 .orb i { width: 4px; height: 6px; border-radius: 2px; background: currentColor; transition: height .1s linear; }
 .orb::before { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--c); opacity: .35; }
@@ -218,7 +218,7 @@ summary::-webkit-details-marker { display: none; }
 .cb:not([aria-pressed=true]) .slash { display: none; }
 .cb[aria-pressed=true] { background: var(--fg); color: var(--bg); }
 .cb.end { background: var(--danger-bg); color: var(--danger); margin-left: -3px; }
-.pill2, a.button, #auth-start, #auth-browser, .card-head button, #btn-reload-now { display: inline-flex; align-items: center; min-height: 46px; padding: 0 18px; border-radius: 23px; font-weight: 600; background: var(--orange); color: var(--ink); flex: none; text-decoration: none; }
+.pill2, a.button, #auth-start, #auth-browser, .card-head button, #btn-reload-now { display: inline-flex; align-items: center; min-height: 46px; padding: 0 18px; border-radius: 23px; font-weight: 600; background: var(--orange); color: #fff; flex: none; text-decoration: none; }
 .pill2.quiet, a#auth-get, .card-head button { background: var(--card); color: var(--fg); border: 1px solid var(--edge); }
 
 /* A plan: the whole page on a phone, a third column on a wide window. */

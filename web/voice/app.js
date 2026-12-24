@@ -862,9 +862,9 @@ async function act(path, body, key = newIdempotencyKey(), method = 'POST', ms = 
   try {
     const r = await authedFetch(path, { method, headers: { 'Content-Type': 'application/json', 'Idempotency-Key': key }, body: JSON.stringify(body) }, ms);
     const m = await r.json().catch(() => ({}));
-    return r.ok ? m : { pane_id: m.pane_id, reason: m.reason, error: m.error || `Sheepdog answered with an error (${r.status}).` };
+    return r.ok ? m : { pane_id: m.pane_id, reason: m.reason, error: m.error || `Ava Voice answered with an error (${r.status}).` };
   } catch (_) {
-    return { error: 'Sheepdog does not answer.', lost: true };
+    return { error: 'Ava Voice does not answer.', lost: true };
   }
 }
 
@@ -902,7 +902,7 @@ async function askTyped(line) {
     if (line.turn !== turn) return;
     state.offline = true;
     render();
-    ui.tell('Not sent yet. Sheepdog does not answer.');
+    ui.tell('Not sent yet. Ava Voice does not answer.');
   }), LOOK_AFTER_MS);
   render();
   try {
@@ -915,10 +915,10 @@ async function askTyped(line) {
     // 409: a spoken turn took these words and answers them.
     if (!r.ok && r.status !== 409) {
       line.key = '';
-      line.failed = (await r.json().catch(() => ({}))).error || `Sheepdog refused (${r.status}).`;
+      line.failed = (await r.json().catch(() => ({}))).error || `Ava Voice refused (${r.status}).`;
     } else await loadConversation();
   } catch (_) {
-    if (line.turn === turn) line.failed = 'Sheepdog does not answer.';
+    if (line.turn === turn) line.failed = 'Ava Voice does not answer.';
   } finally {
     clearTimeout(look);
     if (line.turn === turn) {
@@ -940,7 +940,7 @@ function settleTyped() {
     const failed = line.failed;
     line.sent = false;
     line.failed = '';
-    if (failed && !state.items.some((it) => it.kind === 'dog' && it.id > item.id)) showError('Sheepdog has your words, but no answer came yet.' + why);
+    if (failed && !state.items.some((it) => it.kind === 'dog' && it.id > item.id)) showError('Ava Voice has your words, but no answer came yet.' + why);
   });
 }
 
@@ -1152,7 +1152,7 @@ function lockOutToAuthGate(gate) {
   disconnect();
   // Nothing of the agents stays in sight.
   for (const id of ['card-dialog', 'mark-dialog', 'plan-dialog', 'factory-ask', 'space-ask', 'shortcuts-dialog']) $(id).close?.();
-  document.title = pageTitle(0, DEV ? undefined : 'Sheepdog');
+  document.title = pageTitle(0, DEV ? undefined : 'Ava Voice');
   clearTimeout(state.eventsRetryTimer);
   state.eventsRetryTimer = 0;
   if (state.eventsSource) {
@@ -1292,7 +1292,7 @@ function renderApprovals() {
   if (!box) return;
   const cards = approvals.cards(state.appState);
   const waiting = openQuestions(state.appState).length;
-  document.title = pageTitle(waiting, DEV ? undefined : 'Sheepdog');
+  document.title = pageTitle(waiting, DEV ? undefined : 'Ava Voice');
   if (!DEV) return render();
   const html = renderApprovalCardsHTML(cards, approvals.busy());
   if (box.dataset.key !== html) {
@@ -1526,7 +1526,7 @@ function wireMark() {
     if (!dialog.returnValue) return;
     const r = await authedFetch('/api/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tag: dialog.returnValue, note: $('mark-note').value, client_ts: at }) }).catch(() => null);
     if (r?.ok) note('Noted.');
-    else showError('Not noted: Sheepdog does not answer.', 4000);
+    else showError('Not noted: Ava Voice does not answer.', 4000);
   });
 }
 

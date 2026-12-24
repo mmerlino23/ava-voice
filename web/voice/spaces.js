@@ -35,7 +35,7 @@ const busyIn = (s) => s.agents.filter((a) => /^(working|blocked)$/.test(a.state)
 
 const noAccess = (list = []) => {
   const denied = list.filter((b) => b.reason !== 'slow').map((b) => b.path);
-  return denied.length ? '<p class="warn sm">Your computer does not let Sheepdog read ' + esc(and(denied)) + '. Allow it there.</p>' : '';
+  return denied.length ? '<p class="warn sm">Your computer does not let Ava Voice read ' + esc(and(denied)) + '. Allow it there.</p>' : '';
 };
 const row = (s, note) => '<button class="row" data-go="spaces/' + esc(encodeURIComponent(s.id)) + '">' + avatar('', 'dir') + '<span class="grow"><b class="cut">' + esc(s.name) + '</b><span class="mu cut">' + esc(note) + '</span></span></button>';
 
