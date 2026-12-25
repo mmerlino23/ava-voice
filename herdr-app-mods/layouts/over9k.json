@@ -1,0 +1,312 @@
+{
+  "id": "root",
+  "cloned_from": {
+    "name": "main",
+    "version": "0.1.10"
+  },
+  "type": "row",
+  "children": [
+    {
+      "id": "sidebar",
+      "type": "column",
+      "children": [
+        {
+          "id": "brand",
+          "type": "block",
+          "content": {
+            "mod": "over9k-footer"
+          },
+          "size": {
+            "px": 46
+          },
+          "window_drag": true
+        },
+        {
+          "id": "sidebar-lists",
+          "type": "column",
+          "children": [
+            {
+              "id": "spaces",
+              "type": "block",
+              "content": {
+                "mod": "over9k"
+              },
+              "size": {
+                "weight": 1
+              },
+              "min": 90
+            }
+          ]
+        },
+        {
+          "id": "usage",
+          "type": "block",
+          "content": {
+            "mod": "over9k-usage"
+          },
+          "size": {
+            "px": 150
+          },
+          "hidden": true
+        },
+        {
+          "id": "sidebar-footer",
+          "type": "block",
+          "content": {
+            "mod": "over9k-footer",
+            "props": {
+              "footer": true,
+              "options": false
+            }
+          },
+          "size": {
+            "px": 69
+          }
+        }
+      ],
+      "size": {
+        "px": 268
+      },
+      "min": 44,
+      "max": 480,
+      "background": "chrome",
+      "resizable": false
+    },
+    {
+      "id": "work",
+      "type": "column",
+      "children": [
+        {
+          "id": "tabs",
+          "type": "block",
+          "content": {
+            "mod": "over9k-tabs-plus"
+          },
+          "size": {
+            "px": 42
+          },
+          "window_drag": true
+        },
+        {
+          "id": "work-body",
+          "type": "row",
+          "children": [
+            {
+              "id": "work-main",
+              "type": "stack",
+              "children": [
+                {
+                  "id": "main",
+                  "type": "block",
+                  "content": {
+                    "tab": "active",
+                    "pane": {
+                      "header": {
+                        "content": {
+                          "mod": "over9k-pane"
+                        },
+                        "reveal": "always",
+                        "height": 30,
+                        "position": "top"
+                      },
+                      "background": "background",
+                      "border": {
+                        "width": 1,
+                        "color": "border"
+                      },
+                      "focus": {
+                        "width": 1,
+                        "color": "accent"
+                      },
+                      "radius": 10,
+                      "gap": 8,
+                      "lone": true
+                    }
+                  }
+                },
+                {
+                  "id": "preview-full",
+                  "type": "block",
+                  "content": {
+                    "mod": "over9k-preview",
+                    "props": {
+                      "view": "full"
+                    }
+                  }
+                }
+              ],
+              "active": "main"
+            },
+            {
+              "id": "panel",
+              "type": "column",
+              "children": [
+                {
+                  "id": "panel-body",
+                  "type": "stack",
+                  "children": [
+                    {
+                      "id": "files",
+                      "type": "block",
+                      "content": {
+                        "mod": "files"
+                      }
+                    },
+                    {
+                      "id": "changes",
+                      "type": "column",
+                      "children": [
+                        {
+                          "id": "changes-list",
+                          "type": "block",
+                          "content": {
+                            "mod": "changes"
+                          },
+                          "size": {
+                            "weight": 3
+                          },
+                          "min": 120
+                        },
+                        {
+                          "id": "agent-prs",
+                          "type": "block",
+                          "content": {
+                            "mod": "over9k-prs"
+                          },
+                          "size": {
+                            "weight": 2
+                          },
+                          "min": 90
+                        }
+                      ]
+                    },
+                    {
+                      "id": "todos",
+                      "type": "block",
+                      "content": {
+                        "mod": "over9k-todos"
+                      }
+                    },
+                    {
+                      "id": "prompts",
+                      "type": "block",
+                      "content": {
+                        "mod": "over9k-prompts"
+                      }
+                    },
+                    {
+                      "id": "extensions",
+                      "type": "block",
+                      "content": {
+                        "mod": "over9k-extensions"
+                      }
+                    },
+                    {
+                      "id": "preview",
+                      "type": "block",
+                      "content": {
+                        "mod": "over9k-preview",
+                        "props": {
+                          "view": "side"
+                        }
+                      }
+                    },
+                    {
+                      "id": "asks",
+                      "type": "block",
+                      "content": {
+                        "mod": "asks"
+                      }
+                    },
+                    {
+                      "id": "stats",
+                      "type": "block",
+                      "content": {
+                        "mod": "machine-stats"
+                      }
+                    },
+                    {
+                      "id": "voice-panel",
+                      "type": "block",
+                      "content": {
+                        "mod": "voice",
+                        "props": {
+                          "view": "panel"
+                        }
+                      }
+                    }
+                  ],
+                  "active": "files"
+                }
+              ],
+              "size": {
+                "px": 368
+              },
+              "min": 280,
+              "max": 900,
+              "hidden": true
+            }
+          ],
+          "padding": 8,
+          "gap": 8
+        },
+        {
+          "id": "status-row",
+          "type": "row",
+          "children": [
+            {
+              "id": "back-forward",
+              "type": "block",
+              "content": {
+                "mod": "back-and-forward"
+              },
+              "size": {
+                "px": 76
+              }
+            },
+            {
+              "id": "status",
+              "type": "block",
+              "content": {
+                "mod": "workspace-status"
+              }
+            },
+            {
+              "id": "voice",
+              "type": "block",
+              "content": {
+                "mod": "voice"
+              },
+              "size": {
+                "px": 0
+              }
+            }
+          ],
+          "size": {
+            "px": 28
+          }
+        }
+      ],
+      "resizable": false
+    }
+  ],
+  "background": "canvas",
+  "terminal_padding": [
+    14,
+    12
+  ],
+  "divider": {
+    "width": 1,
+    "color": "border"
+  },
+  "titlebar": "none",
+  "traffic_lights": [
+    12,
+    16
+  ],
+  "preview": "layouts/over9k.svg",
+  "terminal_menu": "over9k-menu",
+  "link_handlers": [
+    "editor-links"
+  ]
+}

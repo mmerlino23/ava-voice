@@ -1,0 +1,11 @@
+{
+  "place": "none",
+  "title": "Ava Voice",
+  "palette": [
+    { "title": "Ava Voice", "command": "voice.open", "group": "Ava Voice", "words": "ava voice panel talk listen speak mic microphone" },
+    { "title": "Ava Voice: Listen on/off", "command": "voice.listen", "group": "Ava Voice", "words": "ava voice listen mic microphone dictate talk" },
+    { "title": "Ava Voice: Talk back on/off", "command": "voice.toggle", "group": "Ava Voice", "words": "ava voice talk back speak speaker mute unmute read aloud" },
+    { "title": "Ava Voice: Replay last", "command": "voice.replay", "group": "Ava Voice", "words": "ava voice replay again last message audio" },
+    { "title": "Ava Voice: Settings", "command": "voice.settings", "group": "Ava Voice", "words": "ava voice settings options pause" }
+  ]
+}
